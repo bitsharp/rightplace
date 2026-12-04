@@ -15,6 +15,8 @@ const rowSchema = z.object({
   posts_count: z.number().int().nullable(),
   is_me: z.boolean(),
   follow_state: z.enum(['none', 'pending', 'accepted']),
+  // Absent until the server has the bio migration; null for anyone who may not see it (not me, not linked).
+  bio: z.string().nullable().optional(),
 });
 
 // Public identity only (principle 1) plus counters the server releases to me and to accepted followers (principle 6).
@@ -28,6 +30,8 @@ export type ProfileSummary = {
   postsCount: number | null;
   isMe: boolean;
   followState: FollowState;
+  // Only for me and for people linked to me by an accepted follow (same rule as the photo); null otherwise.
+  bio: string | null;
 };
 
 // null when the person does not exist for me (blocked in either direction, or a deleted profile).
@@ -47,5 +51,6 @@ export async function fetchProfileSummary(userId: string): Promise<ProfileSummar
     postsCount: row.posts_count,
     isMe: row.is_me,
     followState: row.follow_state,
+    bio: row.bio ?? null,
   };
 }

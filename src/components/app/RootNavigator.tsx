@@ -126,6 +126,7 @@ const READY_SCREENS = [
   { name: 'profile/city' },
   { name: 'profile/map-view' },
   { name: 'profile/tag' },
+  { name: 'profile/bio' },
   { name: 'profile/personal' },
   { name: 'profile/about' },
   { name: 'profile/followers' },

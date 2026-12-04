@@ -43,6 +43,7 @@ export function PublicProfileHeader({
     <ProfileHeader
       handle={person.handle}
       meta={meta(person)}
+      bio={summary?.bio}
       avatar={
         <EnlargeablePhoto photo={avatarPhoto} size={86}>
           <Avatar

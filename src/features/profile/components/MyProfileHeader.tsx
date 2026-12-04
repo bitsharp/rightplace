@@ -36,6 +36,7 @@ export function MyProfileHeader({ handle, summary }: Props) {
           : null
       }
       layout="centered"
+      bio={summary?.bio}
       city={city}
       avatar={<AvatarEditor handle={handle} editor={avatar} size={AVATAR_SIZE} />}
       counters={{

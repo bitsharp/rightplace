@@ -11,6 +11,7 @@ const summary = (overrides: Partial<ProfileSummary> = {}): ProfileSummary => ({
   postsCount: null,
   isMe: false,
   followState: 'none',
+  bio: null,
   ...overrides,
 });
 

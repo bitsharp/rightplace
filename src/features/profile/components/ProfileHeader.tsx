@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
+import { LinkedText } from '@/components/ui/LinkedText';
 import { Text } from '@/components/ui/Text';
 import { colors, spacing } from '@/theme/tokens';
 
@@ -26,6 +27,8 @@ type Props = {
   // "row": photo and counters side by side (public profile); "centered": big photo on top, counters under the
   // identity (my profile)
   layout?: 'row' | 'centered';
+  // Only given when the server released it (me, or someone linked to me): up to 150 characters, 4 lines.
+  bio?: string | null;
   // My own map city only: never shown for other people (principle 1)
   city?: string | null;
   children?: ReactNode;
@@ -42,6 +45,7 @@ export function ProfileHeader({
   onOpenFollowing,
   layout = 'row',
   city,
+  bio,
   children,
 }: Props) {
   const centered = layout === 'centered';
@@ -69,6 +73,14 @@ export function ProfileHeader({
           </Text>
         ) : null}
         {city ? <CityLine city={city} /> : null}
+        {bio ? (
+          <LinkedText
+            testID="profile-bio"
+            text={bio}
+            variant="body14"
+            style={centered ? styles.bioCentered : undefined}
+          />
+        ) : null}
       </View>
       {centered ? counterRow : null}
       {children}
@@ -156,4 +168,5 @@ const styles = StyleSheet.create({
   identity: { gap: 2 },
   identityCentered: { gap: 2, alignItems: 'center' },
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  bioCentered: { textAlign: 'center' },
 });

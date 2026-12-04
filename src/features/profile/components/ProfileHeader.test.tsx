@@ -22,6 +22,26 @@ describe('ProfileHeader', () => {
     expect(screen.getByText('azioni')).toBeOnTheScreen();
   });
 
+  it('sotto @handle e fascia/genere mostra la descrizione, con i link cliccabili', async () => {
+    await render(
+      <ProfileHeader
+        {...base}
+        bio={'Rooftop il sabato\nwww.esempio.it'}
+        counters={{ posts: 3, followers: 12, following: 30 }}
+      />,
+    );
+    expect(screen.getByTestId('profile-bio')).toBeOnTheScreen();
+    expect(screen.getByText(/Rooftop il sabato/)).toBeOnTheScreen();
+    expect(screen.getByRole('link', { name: 'www.esempio.it' })).toBeOnTheScreen();
+  });
+
+  it('senza descrizione (o se il server non la concede) non disegna nulla', async () => {
+    await render(
+      <ProfileHeader {...base} bio={null} counters={{ posts: 3, followers: 12, following: 30 }} />,
+    );
+    expect(screen.queryByTestId('profile-bio')).toBeNull();
+  });
+
   it('mostra i tre contatori: post, follower, seguiti', async () => {
     await render(<ProfileHeader {...base} counters={{ posts: 3, followers: 12, following: 30 }} />);
     expect(screen.getByText('3')).toBeOnTheScreen();

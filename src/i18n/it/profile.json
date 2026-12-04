@@ -180,12 +180,24 @@
       "feedback": "Invia un feedback",
       "about": "Chi siamo",
       "terms": "Termini e condizioni",
-      "privacyPolicy": "Privacy Policy"
+      "privacyPolicy": "Privacy Policy",
+      "bio": "Descrizione"
     }
   },
   "about": {
     "title": "Chi siamo",
     "appName": "RightPlace",
     "version": "Versione {{version}}"
+  },
+  "bio": {
+    "title": "Descrizione",
+    "label": "Descrizione",
+    "placeholder": "Racconta in breve chi sei e cosa ti piace fare la sera.",
+    "counter": "{{count}}/{{max}}",
+    "save": "Salva",
+    "saved": "Descrizione salvata.",
+    "hint": "La vedono solo tu e le persone con cui hai un follow accettato (chi ti segue e chi segui), come la foto profilo. Massimo {{max}} caratteri e {{lines}} righe.",
+    "tooLong": "Al massimo {{max}} caratteri.",
+    "tooManyLines": "Al massimo {{lines}} righe."
   }
 }

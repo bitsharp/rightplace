@@ -7,6 +7,7 @@ export type SettingsRowKey =
   | 'city'
   | 'mapView'
   | 'tag'
+  | 'bio'
   | 'personal'
   | 'password'
   | 'creator'
@@ -25,6 +26,7 @@ export type SettingsTarget =
   | '/profile/city'
   | '/profile/map-view'
   | '/profile/tag'
+  | '/profile/bio'
   | '/profile/personal'
   | '/reset-password'
   | '/creator'
@@ -76,6 +78,7 @@ function accountRows({ creatorEnabled, isCreator }: Context): SettingsRow[] {
     row('city', 'map', '/profile/city'),
     row('mapView', 'map', '/profile/map-view'),
     row('tag', 'at', '/profile/tag'),
+    row('bio', 'document', '/profile/bio'),
     row('personal', 'profile', '/profile/personal'),
     row('password', 'lock', '/reset-password'),
     ...(creatorEnabled ? [creator] : []),

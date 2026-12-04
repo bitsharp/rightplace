@@ -32,8 +32,19 @@ describe('fetchProfileSummary', () => {
       postsCount: 3,
       isMe: false,
       followState: 'accepted',
+      bio: null,
     });
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_profile_summary', { p_user_id: 'u1' });
+  });
+
+  it('restituisce la descrizione quando il server la concede (io o un utente collegato)', async () => {
+    respondWith([row({ bio: 'Sabato al rooftop 🎉' })]);
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ bio: 'Sabato al rooftop 🎉' });
+  });
+
+  it('senza permesso (o prima del db push) la descrizione è null, mai un testo inventato', async () => {
+    respondWith([row({ bio: null })]);
+    await expect(fetchProfileSummary('u1')).resolves.toMatchObject({ bio: null });
   });
 
   it('per chi non ha il permesso i conteggi restano null (mai inventati a zero)', async () => {

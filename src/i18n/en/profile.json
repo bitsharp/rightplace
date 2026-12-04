@@ -180,12 +180,24 @@
       "feedback": "Send feedback",
       "about": "About us",
       "terms": "Terms and conditions",
-      "privacyPolicy": "Privacy Policy"
+      "privacyPolicy": "Privacy Policy",
+      "bio": "Bio"
     }
   },
   "about": {
     "title": "About us",
     "appName": "RightPlace",
     "version": "Version {{version}}"
+  },
+  "bio": {
+    "title": "Bio",
+    "label": "Bio",
+    "placeholder": "Say a few words about who you are and what you like to do at night.",
+    "counter": "{{count}}/{{max}}",
+    "save": "Save",
+    "saved": "Bio saved.",
+    "hint": "Only you and the people you have an accepted follow with (your followers and who you follow) can see it, like your profile photo. Up to {{max}} characters and {{lines}} lines.",
+    "tooLong": "At most {{max}} characters.",
+    "tooManyLines": "At most {{lines}} lines."
   }
 }

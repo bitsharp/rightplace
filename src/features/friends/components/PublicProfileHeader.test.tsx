@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import type { ProfileSummary } from '@/features/profile/summary/api';
+
 import type { SearchResult } from '../api';
 import { PublicProfileHeader } from './PublicProfileHeader';
 
@@ -16,6 +18,18 @@ const person: SearchResult = {
   tonightVenueName: null,
 };
 
+const baseSummary: ProfileSummary = {
+  handle: 'volpe.viola',
+  ageBand: '25-34',
+  gender: 'female',
+  isCreator: false,
+  followersCount: 1,
+  followingCount: 1,
+  postsCount: 1,
+  isMe: false,
+  followState: 'accepted',
+  bio: null,
+};
 const onMore = jest.fn();
 const renderHeader = (avatarPhoto?: { uri: string; cacheKey: string }, onMessage?: () => void) =>
   render(
@@ -26,6 +40,16 @@ const renderHeader = (avatarPhoto?: { uri: string; cacheKey: string }, onMessage
       onAction={jest.fn()}
       onMore={onMore}
       onMessage={onMessage}
+    />,
+  );
+
+const renderWithBio = (bio: string | null) =>
+  render(
+    <PublicProfileHeader
+      person={person}
+      summary={{ ...baseSummary, bio }}
+      onAction={jest.fn()}
+      onMore={onMore}
     />,
   );
 
@@ -42,6 +66,16 @@ describe('PublicProfileHeader', () => {
     await renderHeader();
     expect(screen.queryByRole('button', { name: 'profile:avatar.enlarge' })).toBeNull();
     expect(screen.queryByTestId('photo-viewer-list')).toBeNull();
+  });
+
+  it('mostra la descrizione quando il server l’ha concessa', async () => {
+    await renderWithBio('Rooftop il sabato');
+    expect(screen.getByText('Rooftop il sabato')).toBeOnTheScreen();
+  });
+
+  it('senza descrizione concessa non disegna nulla', async () => {
+    await renderWithBio(null);
+    expect(screen.queryByTestId('profile-bio')).toBeNull();
   });
 
   it('segnala o blocca è un bottone icona quadrato con etichetta accessibile che apre l’azione', async () => {
