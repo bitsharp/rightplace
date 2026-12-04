@@ -145,5 +145,12 @@
   },
   "coverArt": {
     "label": "Immagine illustrativa del locale"
+  },
+  "reply": {
+    "replyingTo": "Rispondi a {{handle}}",
+    "photo": "📷 Foto",
+    "unavailable": "Messaggio non disponibile",
+    "cancel": "Annulla risposta",
+    "openQuote": "Vai al messaggio citato"
   }
 }

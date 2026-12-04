@@ -145,5 +145,12 @@
   },
   "coverArt": {
     "label": "Illustration of a venue"
+  },
+  "reply": {
+    "replyingTo": "Replying to {{handle}}",
+    "photo": "📷 Photo",
+    "unavailable": "Message not available",
+    "cancel": "Cancel reply",
+    "openQuote": "Go to the quoted message"
   }
 }

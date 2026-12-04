@@ -14,6 +14,7 @@ const insertSchema = z.object({
   kind: z.enum(['text', 'photo']),
   text: z.string().nullable(),
   created_at: z.string(),
+  replied: z.boolean().optional(),
 });
 
 export const backoffMs = (attempt: number): number =>
@@ -35,6 +36,8 @@ export function parseInsertedMessage(
   const parsed = insertSchema.safeParse(payload);
   if (!parsed.success || parsed.data.room_id !== roomId) return { type: 'ignore' };
   const row = parsed.data;
+  // The quote is built by the server (visibility rules): a reply is reloaded, never rebuilt here.
+  if (row.replied) return { type: 'refetch' };
   const author =
     row.user_id === me.userId ? me : knownAuthors.find((person) => person.userId === row.user_id);
   if (!author) return { type: 'refetch' };

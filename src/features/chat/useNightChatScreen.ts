@@ -14,6 +14,7 @@ import { mentionableHandles } from './domain/mentions';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 
 import type { ChatMessage } from './domain/messages';
+import { replyTargetOf, type ReplyTarget } from './domain/replyQuote';
 import { usePhotoUrls, useMyChatRooms, useRoomMessages, useSendMessage } from './hooks';
 import { useToggleMessageLike } from './likeHooks';
 import { useFollowByHandle } from './useFollowByHandle';
@@ -54,6 +55,8 @@ export function useNightChatScreen(roomId: string) {
   );
   const [selected, setSelected] = useState<ChatMessage | null>(null);
   const [likersOf, setLikersOf] = useState<ChatMessage | null>(null);
+  // The message the next text will answer; sending (or the ✕) drops it.
+  const [replyingTo, setReplyingTo] = useState<ReplyTarget | null>(null);
   const likes = useToggleMessageLike(roomId);
   const follow = useFollowByHandle();
   // Same photos, same order as the "FOTO DELLA SERATA" strip.
@@ -78,7 +81,13 @@ export function useNightChatScreen(roomId: string) {
     ),
     myHandle: me.handle,
     expiryHours: room ? chatExpiryHours(room.expiresAt, new Date()) : null,
-    send: (text: string) => sender.send({ text }),
+    send: (text: string) => {
+      sender.send({ text, replyTo: replyingTo ?? undefined });
+      setReplyingTo(null);
+    },
+    replyingTo,
+    startReply: (message: ChatMessage) => setReplyingTo(replyTargetOf(message)),
+    cancelReply: () => setReplyingTo(null),
     retry: sender.retry,
     photoFlow,
     viewer,

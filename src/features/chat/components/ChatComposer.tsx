@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { ReplyBar } from '@/components/app/ReplyBar';
 import { Icon } from '@/components/ui/Icon';
 import { QuickEmojiBar } from '@/components/ui/QuickEmojiBar';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 import { typography } from '@/theme/typography';
 
+import type { ReplyTarget } from '../domain/replyQuote';
 import { useComposer } from '../useComposer';
 import { FollowChip } from './FollowChip';
 import { MentionSuggestions } from './MentionSuggestions';
@@ -18,6 +20,9 @@ type Props = {
   onSend: (text: string) => void;
   onPhoto: () => void;
   onFollow: (handle: string) => void;
+  // The message being answered (the screen owns it: sending clears it).
+  replyingTo?: ReplyTarget | null;
+  onCancelReply?: () => void;
 };
 
 export function ChatComposer({
@@ -28,6 +33,8 @@ export function ChatComposer({
   onSend,
   onPhoto,
   onFollow,
+  replyingTo,
+  onCancelReply,
 }: Props) {
   const composer = useComposer(followingHandles, mentionableHandles, myHandle);
   const trimmed = composer.text.trim();
@@ -38,6 +45,9 @@ export function ChatComposer({
   };
   return (
     <View style={styles.box}>
+      {replyingTo && onCancelReply ? (
+        <ReplyBar target={replyingTo} onCancel={onCancelReply} />
+      ) : null}
       <MentionSuggestions handles={composer.suggestions} onPick={composer.pickMention} />
       {composer.unknown.map((handle) => (
         <FollowChip

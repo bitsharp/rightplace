@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
@@ -44,9 +45,13 @@ async function open(rpc: Record<string, unknown> = {}) {
     ...rpc,
   });
   const { Wrapper } = createQueryWrapper();
-  await render(<DmThreadScreen threadId="t1" handle="volpe.viola" userId="u-volpe" />, {
-    wrapper: Wrapper,
-  });
+  // The app has one GestureHandlerRootView at the root (AppProviders); the swipe to reply needs it.
+  await render(
+    <GestureHandlerRootView>
+      <DmThreadScreen threadId="t1" handle="volpe.viola" userId="u-volpe" />
+    </GestureHandlerRootView>,
+    { wrapper: Wrapper },
+  );
 }
 
 describe('DmThreadScreen', () => {
@@ -151,5 +156,56 @@ describe('DmThreadScreen', () => {
       wrapper: Wrapper,
     });
     expect(await screen.findByText('dm:thread.closed')).toBeOnTheScreen();
+  });
+
+  describe('risposte', () => {
+    it('tocco lungo → Rispondi: la barra nomina l’autore e l’invio manda p_reply_to, poi la barra sparisce', async () => {
+      await open();
+      await fireEvent(await screen.findByText(/ci vediamo alle 11/), 'longPress');
+      await fireEvent.press(await screen.findByText('dm:actions.reply'));
+      expect(
+        await screen.findByText('ui:reply.replyingTo({"handle":"@volpe.viola"})'),
+      ).toBeOnTheScreen();
+      const input = screen.getByLabelText('dm:thread.placeholder');
+      await fireEvent.changeText(input, 'ok');
+      await fireEvent.press(screen.getByRole('button', { name: 'dm:thread.send' }));
+      await waitFor(() => expect(rpcCalls('send_dm')).toHaveLength(1));
+      expect(rpcCalls('send_dm')[0]?.[1]).toEqual({
+        p_thread: 't1',
+        p_text: 'ok',
+        p_reply_to: 'm1',
+      });
+      await waitFor(() => expect(screen.queryByTestId('reply-bar')).toBeNull());
+    });
+
+    it('la ✕ annulla la risposta e un invio successivo è normale', async () => {
+      await open();
+      await fireEvent(await screen.findByText(/ci vediamo alle 11/), 'longPress');
+      await fireEvent.press(await screen.findByText('dm:actions.reply'));
+      await fireEvent.press(await screen.findByRole('button', { name: 'ui:reply.cancel' }));
+      await fireEvent.changeText(screen.getByLabelText('dm:thread.placeholder'), 'ok');
+      await fireEvent.press(screen.getByRole('button', { name: 'dm:thread.send' }));
+      await waitFor(() => expect(rpcCalls('send_dm')).toHaveLength(1));
+      expect(rpcCalls('send_dm')[0]?.[1]).not.toHaveProperty('p_reply_to');
+    });
+
+    it('una risposta mostra la citazione e il tocco sulla citazione resta nella lista', async () => {
+      await open({
+        get_dm_messages: [
+          THEIRS,
+          {
+            ...MINE,
+            reply_to: {
+              id: 'm1',
+              author_handle: 'volpe.viola',
+              kind: 'text',
+              snippet: 'ci vediamo',
+            },
+          },
+        ],
+      });
+      expect(await screen.findByText('ci vediamo')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'ui:reply.openQuote' })).toBeOnTheScreen();
+    });
   });
 });

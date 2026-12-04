@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError } from '@/lib/rpcError';
 
+import { parseReplyQuote } from '@/features/chat/domain/replyQuote';
+
 import type { DmMessage } from './domain/messages';
 
-export type DmError = 'NOT_LINKED' | 'RATE_LIMITED' | 'INVALID_TEXT' | 'UNKNOWN';
+export type DmError = 'NOT_LINKED' | 'RATE_LIMITED' | 'INVALID_TEXT' | 'INVALID_REPLY' | 'UNKNOWN';
 
 export type DmThread = {
   threadId: string;
@@ -35,11 +37,17 @@ const messageSchema = z.object({
   sender_id: z.string(),
   text: z.string(),
   created_at: z.string(),
+  reply_to: z.unknown().optional(),
 });
 
 const sentSchema = z.object({ id: z.string(), created_at: z.string() });
 
-const DM_ERRORS: readonly DmError[] = ['NOT_LINKED', 'RATE_LIMITED', 'INVALID_TEXT'];
+const DM_ERRORS: readonly DmError[] = [
+  'NOT_LINKED',
+  'RATE_LIMITED',
+  'INVALID_TEXT',
+  'INVALID_REPLY',
+];
 
 export function dmErrorOf(error: unknown): DmError {
   if (!(error instanceof RpcError)) return 'UNKNOWN';
@@ -74,16 +82,23 @@ export async function fetchDmMessages(threadId: string, before?: string): Promis
     isMine: row.sender_is_me,
     text: row.text,
     createdAt: row.created_at,
+    replyTo: parseReplyQuote(row.reply_to),
   }));
 }
 
 export async function sendDm(
   threadId: string,
   text: string,
+  replyTo?: string,
 ): Promise<{ id: string; createdAt: string }> {
-  const rows = z
-    .array(sentSchema)
-    .parse(await callRpc<unknown>('send_dm', { p_thread: threadId, p_text: text }));
+  const rows = z.array(sentSchema).parse(
+    await callRpc<unknown>('send_dm', {
+      p_thread: threadId,
+      p_text: text,
+      // Only sent when replying: a server without the reply migration keeps accepting plain messages.
+      ...(replyTo ? { p_reply_to: replyTo } : {}),
+    }),
+  );
   const [sent] = rows;
   if (!sent) throw new RpcError('UNKNOWN');
   return { id: sent.id, createdAt: sent.created_at };

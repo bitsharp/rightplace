@@ -61,6 +61,7 @@
     "RATE_LIMITED": "You are writing too fast. Try again shortly.",
     "INVALID_TEXT": "The message must be 1 to 1000 characters.",
     "SELF": "You cannot message yourself.",
-    "INVALID_BIO": "The bio can be at most 150 characters and 4 lines."
+    "INVALID_BIO": "The bio can be at most 150 characters and 4 lines.",
+    "INVALID_REPLY": "You cannot reply to this message: it may no longer be available."
   }
 }

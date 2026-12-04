@@ -308,6 +308,55 @@ describe('chat di serata', () => {
   });
 });
 
+describe('risposte nella chat di serata', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  const open = () => renderApp('ready', '/night/r1/chat');
+  const seed = () =>
+    seedChatBackend({
+      rooms: [ARENA],
+      messages: [message('m1', VOLPE, 'a che ora arrivate?', 1)],
+      users: [VOLPE],
+      accepted: ['u-volpe'],
+    });
+
+  it('tocco lungo → Rispondi: la barra mostra a chi, l’invio manda p_reply_to e la barra sparisce', async () => {
+    seed();
+    await open();
+    await fireEvent(await screen.findByText('a che ora arrivate?'), 'longPress');
+    await fireEvent.press(await screen.findByText('chat:actions.reply'));
+    expect(
+      await screen.findByText('ui:reply.replyingTo({"handle":"@volpe.viola"})'),
+    ).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText('chat:composer.placeholder'), 'alle 11');
+    await fireEvent.press(screen.getByLabelText('chat:composer.send'));
+    await waitFor(() => expect(rpcCalls('send_chat_message')).toHaveLength(1));
+    expect(rpcCalls('send_chat_message')[0]?.[1]).toEqual({
+      p_room_id: 'r1',
+      p_text: 'alle 11',
+      p_photo_path: null,
+      p_reply_to: 'm1',
+    });
+    expect(screen.queryByTestId('reply-bar')).toBeNull();
+    // my reply shows the quote at once, before the server answers
+    expect(await screen.findByText('alle 11')).toBeOnTheScreen();
+    expect(screen.getAllByText('a che ora arrivate?').length).toBeGreaterThan(1);
+  });
+
+  it('la ✕ della barra annulla la risposta e l’invio dopo è un messaggio normale', async () => {
+    seed();
+    await open();
+    await fireEvent(await screen.findByText('a che ora arrivate?'), 'longPress');
+    await fireEvent.press(await screen.findByText('chat:actions.reply'));
+    await fireEvent.press(await screen.findByRole('button', { name: 'ui:reply.cancel' }));
+    expect(screen.queryByTestId('reply-bar')).toBeNull();
+    await fireEvent.changeText(screen.getByLabelText('chat:composer.placeholder'), 'ok');
+    await fireEvent.press(screen.getByLabelText('chat:composer.send'));
+    await waitFor(() => expect(rpcCalls('send_chat_message')).toHaveLength(1));
+    expect(rpcCalls('send_chat_message')[0]?.[1]).not.toHaveProperty('p_reply_to');
+  });
+});
+
 describe('tag nella chat', () => {
   it('suggerisce un autore visibile nella room anche se non lo seguo', async () => {
     seedChatBackend({

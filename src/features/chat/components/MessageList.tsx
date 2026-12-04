@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet } from 'react-native';
 
@@ -5,6 +6,7 @@ import { LikeSummary } from '@/components/app/LikeSummary';
 import { MessageBubble } from '@/components/app/MessageBubble';
 import { Button } from '@/components/ui/Button';
 import { MonoLabel } from '@/components/ui/MonoLabel';
+import { useScrollToMessage } from '@/components/app/useScrollToMessage';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { spacing } from '@/theme/tokens';
@@ -25,6 +27,8 @@ type Props = {
   // The heart: a double tap on a photo, or the menu. The server decides who may like what.
   onToggleLike: (message: ChatMessage) => void;
   onOpenLikers: (message: ChatMessage) => void;
+  // Swipe to the right on a delivered bubble. Absent = no swipe.
+  onReply?: (message: ChatMessage) => void;
 };
 
 // Inverted: the newest message sits at the bottom and the "chat created" event is the last item (the top).
@@ -39,10 +43,18 @@ export function MessageList({
   onOpenPhoto,
   onToggleLike,
   onOpenLikers,
+  onReply,
 }: Props) {
   const { t } = useTranslation('chat');
+  const listRef = useRef<FlatList>(null);
+  const scroll = useScrollToMessage(
+    listRef,
+    messages.map((message) => message.id),
+  );
   return (
     <FlatList
+      ref={listRef}
+      onScrollToIndexFailed={scroll.onScrollToIndexFailed}
       inverted
       data={messages}
       keyExtractor={(message) => message.id}
@@ -59,6 +71,9 @@ export function MessageList({
           onOpenPhoto={onOpenPhoto}
           onToggleLike={onToggleLike}
           onOpenLikers={onOpenLikers}
+          onReply={onReply}
+          onOpenQuote={scroll.scrollTo}
+          highlighted={scroll.highlightedId === item.id}
         />
       )}
       ListFooterComponent={
@@ -83,6 +98,9 @@ type ItemProps = {
   onOpenPhoto: (messageId: string) => void;
   onToggleLike: (message: ChatMessage) => void;
   onOpenLikers: (message: ChatMessage) => void;
+  onReply?: (message: ChatMessage) => void;
+  onOpenQuote: (messageId: string) => void;
+  highlighted: boolean;
 };
 
 // Delivered messages only: like, copy (mine included) and, on other people's, moderation.
@@ -97,6 +115,9 @@ function MessageItem({
   onOpenPhoto,
   onToggleLike,
   onOpenLikers,
+  onReply,
+  onOpenQuote,
+  highlighted,
 }: ItemProps) {
   const { t } = useTranslation('chat');
   const sending = message.pending === true;
@@ -129,6 +150,10 @@ function MessageItem({
             }
           : undefined
       }
+      quote={message.replyTo}
+      onOpenQuote={onOpenQuote}
+      highlighted={highlighted}
+      onSwipeReply={onReply && canOpenActions(message) ? () => onReply(message) : undefined}
       footer={
         line && message.topLiker ? (
           <LikeSummary

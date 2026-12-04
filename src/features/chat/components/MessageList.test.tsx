@@ -1,4 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { FlatList } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import type { ChatMessage } from '../domain/messages';
 import { MessageList } from './MessageList';
@@ -25,16 +28,18 @@ async function show(messages: ChatMessage[], overrides: Record<string, unknown> 
     ...overrides,
   };
   await render(
-    <MessageList
-      messages={messages}
-      photoUrls={{}}
-      avatarUrls={{}}
-      hasMore={false}
-      onLoadOlder={jest.fn()}
-      onRetry={jest.fn()}
-      onOpenPhoto={jest.fn()}
-      {...props}
-    />,
+    <GestureHandlerRootView>
+      <MessageList
+        messages={messages}
+        photoUrls={{}}
+        avatarUrls={{}}
+        hasMore={false}
+        onLoadOlder={jest.fn()}
+        onRetry={jest.fn()}
+        onOpenPhoto={jest.fn()}
+        {...props}
+      />
+    </GestureHandlerRootView>,
   );
   return props;
 }
@@ -107,5 +112,54 @@ describe('MessageList: like', () => {
     ]);
     await fireEvent(screen.getByLabelText('ui:photoViewer.open'), 'longPress');
     expect(onLongPress).toHaveBeenCalled();
+  });
+});
+
+const QUOTE = {
+  available: true as const,
+  id: 'm1',
+  authorHandle: 'gatto.blu',
+  kind: 'text' as const,
+  snippet: 'a che ora?',
+};
+
+describe('MessageList: risposte', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('mostra la citazione sopra la risposta', async () => {
+    await show([message('m2', { replyTo: QUOTE }), message('m1', { text: 'a che ora?' })]);
+    expect(screen.getByText('@gatto.blu')).toBeOnTheScreen();
+  });
+
+  it('toccare la citazione porta al messaggio originale, se è nella lista', async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation();
+    await show([message('m2', { replyTo: QUOTE }), message('m1', { text: 'a che ora?' })]);
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:reply.openQuote' }));
+    expect(scrollToIndex).toHaveBeenCalledWith(expect.objectContaining({ index: 1 }));
+  });
+
+  it('se il messaggio citato non è caricato la citazione non scorre da nessuna parte', async () => {
+    const scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation();
+    await show([message('m2', { replyTo: QUOTE })]);
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:reply.openQuote' }));
+    expect(scrollToIndex).not.toHaveBeenCalled();
+  });
+
+  it('scorrendo a destra una bolla consegnata si risponde a quel messaggio', async () => {
+    const onReply = jest.fn();
+    await show([message('m1')], { onReply });
+    await act(async () => {
+      fireGestureHandler(getByGestureTestId('swipe-reply'), [
+        { translationX: 10 },
+        { translationX: 90 },
+      ]);
+    });
+    expect(onReply).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+  });
+
+  it('un messaggio ancora in invio non si può citare', async () => {
+    const onReply = jest.fn();
+    await show([message('tmp-1', { isMine: true, pending: true })], { onReply });
+    expect(() => getByGestureTestId('swipe-reply')).toThrow();
   });
 });

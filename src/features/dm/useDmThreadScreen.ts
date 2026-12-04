@@ -2,6 +2,8 @@ import { useIsFocused, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { useAuthStore } from '@/features/auth/store/authStore';
+import { replyTargetOf, type ReplyTarget } from '@/features/chat/domain/replyQuote';
+import { useMyProfile } from '@/features/profile/hooks';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 
@@ -28,6 +30,9 @@ export function useDmThreadScreen(threadId: string, hint: Hint) {
   const markRead = useMarkDmRead();
   const avatars = useAvatarUrls([userId ?? undefined]);
   const [selected, setSelected] = useState<DmMessage | null>(null);
+  // The message the next text answers; a successful send (or the ✕) drops it, a failed one keeps it.
+  const [replyingTo, setReplyingTo] = useState<ReplyTarget | null>(null);
+  const myHandle = useMyProfile(meId).data?.handle ?? '';
 
   // Open, and every time something new arrives while the screen is in front: it is read.
   const newestId = loaded.messages[0]?.id ?? null;
@@ -51,7 +56,25 @@ export function useDmThreadScreen(threadId: string, hint: Hint) {
     closed,
     sendError: sender.error === 'NOT_LINKED' ? null : sender.error,
     isSending: sender.isSending,
-    send: (text: string, onSent: () => void) => sender.send(text, { onSuccess: onSent }),
+    send: (text: string, onSent: () => void) =>
+      sender.send(text, {
+        replyTo: replyingTo ?? undefined,
+        onSuccess: () => {
+          onSent();
+          setReplyingTo(null);
+        },
+      }),
+    replyingTo,
+    startReply: (message: DmMessage) =>
+      setReplyingTo(
+        replyTargetOf({
+          id: message.id,
+          handle: message.isMine ? myHandle : (handle ?? ''),
+          kind: 'text',
+          text: message.text,
+        }),
+      ),
+    cancelReply: () => setReplyingTo(null),
     selected,
     select: setSelected,
     openProfile: () => handle && router.push(`/u/${handle}`),

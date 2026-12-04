@@ -6,7 +6,7 @@ import { startRoomConnection } from '@/features/chat/roomConnection';
 
 import { appendDm, type DmMessage } from './domain/messages';
 import { DM_THREADS_KEY, DM_UNREAD_KEY, dmMessagesKey } from './keys';
-import { parseInsertedDm } from './realtime';
+import { isReplyInsert, parseInsertedDm } from './realtime';
 
 // Keeps the cached messages of an open conversation live. New rows are appended only to a list that was already
 // loaded: creating a partial cache would make the first real fetch look unnecessary.
@@ -20,9 +20,12 @@ export function useDmRealtime(threadId: string, meId: string) {
       onInsert: (row) => {
         const message = parseInsertedDm(row, threadId, meId);
         if (!message) return;
-        queryClient.setQueryData<DmMessage[]>(key, (list) =>
-          list ? appendDm(list, message) : list,
-        );
+        // The quote of a reply is built by the server: reload instead of showing the reply without it.
+        if (isReplyInsert(row)) void queryClient.invalidateQueries({ queryKey: key });
+        else
+          queryClient.setQueryData<DmMessage[]>(key, (list) =>
+            list ? appendDm(list, message) : list,
+          );
         void queryClient.invalidateQueries({ queryKey: DM_THREADS_KEY });
         void queryClient.invalidateQueries({ queryKey: DM_UNREAD_KEY });
       },

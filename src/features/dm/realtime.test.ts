@@ -1,4 +1,4 @@
-import { parseInsertedDm } from './realtime';
+import { isReplyInsert, parseInsertedDm } from './realtime';
 
 const row = (overrides: Record<string, unknown> = {}) => ({
   id: 'm1',
@@ -28,5 +28,17 @@ describe('parseInsertedDm', () => {
     expect(parseInsertedDm(row({ thread_id: 't2' }), 't1', 'me')).toBeNull();
     expect(parseInsertedDm({ id: 'm1' }, 't1', 'me')).toBeNull();
     expect(parseInsertedDm(null, 't1', 'me')).toBeNull();
+  });
+});
+
+describe('isReplyInsert', () => {
+  it('una risposta va riletta dal server: la citazione non viaggia nell’INSERT', () => {
+    expect(isReplyInsert(row({ replied: true, reply_to_id: 'm0' }))).toBe(true);
+  });
+
+  it('un messaggio normale o un payload strano no', () => {
+    expect(isReplyInsert(row({ replied: false }))).toBe(false);
+    expect(isReplyInsert(row())).toBe(false);
+    expect(isReplyInsert(null)).toBe(false);
   });
 });

@@ -61,6 +61,7 @@
     "RATE_LIMITED": "Stai scrivendo troppo in fretta. Riprova tra poco.",
     "INVALID_TEXT": "Il messaggio deve avere da 1 a 1000 caratteri.",
     "SELF": "Non puoi scrivere a te stesso.",
-    "INVALID_BIO": "La descrizione deve avere al massimo 150 caratteri e 4 righe."
+    "INVALID_BIO": "La descrizione deve avere al massimo 150 caratteri e 4 righe.",
+    "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile."
   }
 }

@@ -19,11 +19,12 @@ type Props = {
   onClose: () => void;
   onDone: (notice: MessageNotice) => void;
   onToggleLike: (message: ChatMessage) => void;
+  onReply: (message: ChatMessage) => void;
 };
 
 // Long press on a message: like, copy its text (mine too) and, on other people's, the moderation entry point
 // (principle 7): block asks for confirmation, report does not.
-export function MessageActionsSheet({ message, onClose, onDone, onToggleLike }: Props) {
+export function MessageActionsSheet({ message, onClose, onDone, onToggleLike, onReply }: Props) {
   return (
     <Sheet visible={message !== null} onClose={onClose}>
       {message ? (
@@ -33,13 +34,20 @@ export function MessageActionsSheet({ message, onClose, onDone, onToggleLike }: 
           onClose={onClose}
           onDone={onDone}
           onToggleLike={onToggleLike}
+          onReply={onReply}
         />
       ) : null}
     </Sheet>
   );
 }
 
-function Actions({ message, onClose, onDone, onToggleLike }: Props & { message: ChatMessage }) {
+function Actions({
+  message,
+  onClose,
+  onDone,
+  onToggleLike,
+  onReply,
+}: Props & { message: ChatMessage }) {
   const [confirming, setConfirming] = useState(false);
   const finish = (notice: MessageNotice) => {
     onClose();
@@ -55,6 +63,7 @@ function Actions({ message, onClose, onDone, onToggleLike }: Props & { message: 
       onReported={() => finish('reported')}
       onBlock={() => setConfirming(true)}
       onToggleLike={onToggleLike}
+      onReply={onReply}
     />
   );
 }
@@ -65,9 +74,10 @@ type ChoicesProps = {
   onReported: () => void;
   onBlock: () => void;
   onToggleLike: (message: ChatMessage) => void;
+  onReply: (message: ChatMessage) => void;
 };
 
-function Choices({ message, onClose, onReported, onBlock, onToggleLike }: ChoicesProps) {
+function Choices({ message, onClose, onReported, onBlock, onToggleLike, onReply }: ChoicesProps) {
   const { t } = useTranslation('chat');
   const report = useReportChatMessage();
   const copyable = message.kind === 'text' && Boolean(message.text);
@@ -78,6 +88,14 @@ function Choices({ message, onClose, onReported, onBlock, onToggleLike }: Choice
           ? t('actions.copyTitle')
           : t('actions.title', { handle: formatHandle(message.handle) })}
       </Text>
+      <Button
+        label={t('actions.reply')}
+        variant="ghost"
+        onPress={() => {
+          onReply(message);
+          onClose();
+        }}
+      />
       <Button
         label={t(message.likedByMe ? 'actions.unlike' : 'actions.like')}
         variant="ghost"

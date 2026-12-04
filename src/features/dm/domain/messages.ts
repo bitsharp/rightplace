@@ -1,3 +1,5 @@
+import type { ReplyQuote } from '@/features/chat/domain/replyQuote';
+
 // Same bound as the server (dm_messages.text check).
 export const MAX_DM_LENGTH = 1000;
 
@@ -7,6 +9,8 @@ export type DmMessage = {
   isMine: boolean;
   text: string;
   createdAt: string;
+  // What this message answers (absent on a server that does not know replies yet).
+  replyTo?: ReplyQuote | null;
 };
 
 // The server and the cache both list newest first, which is what an inverted list wants.

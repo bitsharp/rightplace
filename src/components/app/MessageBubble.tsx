@@ -9,8 +9,12 @@ import { Text } from '@/components/ui/Text';
 import { useDoubleTap } from '@/lib/useDoubleTap';
 import { colors, radius, spacing } from '@/theme/tokens';
 
+import type { ReplyQuote } from '@/features/chat/domain/replyQuote';
+
 import { HeartBurst } from './HeartBurst';
 import { PhotoFrame } from './PhotoFrame';
+import { ReplyQuoteView } from './ReplyQuote';
+import { SwipeToReply } from './SwipeToReply';
 
 type Content =
   | { kind: 'text'; text: string }
@@ -33,6 +37,13 @@ type Props = {
   onDoubleTapPhoto?: () => void;
   // Under the bubble: the likers line.
   footer?: ReactNode;
+  // The message this one answers, drawn above the bubble; a tap on it asks the list to scroll to the original.
+  quote?: ReplyQuote | null;
+  onOpenQuote?: (messageId: string) => void;
+  // Swipe to the right on the bubble: start a reply (the menu has the same entry). Absent = no swipe.
+  onSwipeReply?: () => void;
+  // Briefly true on the message a quote has just scrolled to.
+  highlighted?: boolean;
 };
 
 export function MessageBubble({
@@ -46,6 +57,10 @@ export function MessageBubble({
   onOpenPhoto,
   onDoubleTapPhoto,
   footer,
+  quote,
+  onOpenQuote,
+  onSwipeReply,
+  highlighted,
 }: Props) {
   const { t } = useTranslation('ui');
   const mine = author === 'me';
@@ -67,7 +82,7 @@ export function MessageBubble({
         ? photoPress
         : onOpenPhoto
       : undefined;
-  return (
+  const bubble = (
     <View testID="bubble-wrap" style={[styles.wrap, mine ? styles.mine : styles.theirs]}>
       {!mine && senderName ? (
         <View style={styles.sender}>
@@ -84,6 +99,7 @@ export function MessageBubble({
           </Text>
         </View>
       ) : null}
+      {quote ? <ReplyQuoteView quote={quote} onOpen={onOpenQuote} /> : null}
       <Pressable
         accessibilityRole={failed || opensPhoto ? 'button' : undefined}
         accessibilityLabel={opensPhoto ? t('photoViewer.open') : undefined}
@@ -92,9 +108,9 @@ export function MessageBubble({
         style={mine ? styles.mine : undefined}
       >
         {content.kind === 'text' ? (
-          <TextBubble mine={mine} text={content.text} />
+          <TextBubble mine={mine} text={content.text} highlighted={highlighted} />
         ) : (
-          <PhotoBubble mine={mine} burst={burst} {...content} />
+          <PhotoBubble mine={mine} burst={burst} highlighted={highlighted} {...content} />
         )}
       </Pressable>
       {status ? (
@@ -105,11 +121,28 @@ export function MessageBubble({
       {footer}
     </View>
   );
+  if (!onSwipeReply) return bubble;
+  return <SwipeToReply onReply={onSwipeReply}>{bubble}</SwipeToReply>;
 }
 
-function TextBubble({ mine, text }: { mine: boolean; text: string }) {
+function TextBubble({
+  mine,
+  text,
+  highlighted,
+}: {
+  mine: boolean;
+  text: string;
+  highlighted?: boolean;
+}) {
   return (
-    <View testID="bubble" style={[styles.bubble, mine ? styles.bubbleMine : styles.bubbleTheirs]}>
+    <View
+      testID="bubble"
+      style={[
+        styles.bubble,
+        mine ? styles.bubbleMine : styles.bubbleTheirs,
+        highlighted ? styles.highlighted : null,
+      ]}
+    >
       <LinkedText
         text={text}
         variant={mine ? 'body15Strong' : 'body15'}
@@ -126,9 +159,11 @@ function PhotoBubble({
   caption,
   uri,
   scene,
+  highlighted,
 }: {
   mine: boolean;
   burst: number;
+  highlighted?: boolean;
   caption?: string;
   uri?: string;
   scene?: number;
@@ -136,7 +171,9 @@ function PhotoBubble({
   const { t } = useTranslation('ui');
   return (
     <>
-      <View style={[styles.frame, { borderColor: mine ? colors.going : colors.border }]}>
+      <View
+        style={[styles.frame, { borderColor: mine || highlighted ? colors.going : colors.border }]}
+      >
         <PhotoFrame height={150} uri={uri} scene={scene} accessibilityLabel={caption} />
         <HeartBurst count={burst} />
         {caption ? <LinkedText text={caption} variant="body14" style={styles.caption} /> : null}
@@ -172,5 +209,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     backgroundColor: colors.surface,
   },
+  highlighted: { backgroundColor: colors.goingFill },
   caption: { paddingVertical: spacing.sm + 2, paddingHorizontal: spacing.md },
 });

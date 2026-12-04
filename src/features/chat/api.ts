@@ -5,6 +5,7 @@ import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
 import { supabase } from '@/lib/supabase';
 
 import type { ChatMessage } from './domain/messages';
+import { parseReplyQuote } from './domain/replyQuote';
 
 export type ChatRoom = {
   roomId: string;
@@ -50,6 +51,8 @@ const messageSchema = z.object({
   like_count: z.number().int().default(0),
   liked_by_me: z.boolean().default(false),
   top_liker: z.object({ user_id: z.string(), handle: z.string() }).nullable().default(null),
+  // Parsed by parseReplyQuote: anything odd is simply "no quote".
+  reply_to: z.unknown().optional(),
 });
 
 const sentSchema = z.object({ message_id: z.string(), created_at: z.string() });
@@ -95,6 +98,7 @@ export async function fetchRoomMessages(roomId: string, before?: string): Promis
     likeCount: row.like_count,
     likedByMe: row.liked_by_me,
     topLiker: row.top_liker && { userId: row.top_liker.user_id, handle: row.top_liker.handle },
+    replyTo: parseReplyQuote(row.reply_to),
   }));
 }
 
@@ -129,7 +133,7 @@ export async function fetchChatMessageLikers(
   return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.created_at }));
 }
 
-export type OutgoingMessage = { text: string } | { photoPath: string };
+export type OutgoingMessage = { text: string; replyTo?: string } | { photoPath: string };
 
 export async function sendChatMessage(
   roomId: string,
@@ -140,6 +144,8 @@ export async function sendChatMessage(
       p_room_id: roomId,
       p_text: 'text' in message ? message.text : null,
       p_photo_path: 'photoPath' in message ? message.photoPath : null,
+      // Only sent when replying: a server without the reply migration keeps accepting plain messages.
+      ...('replyTo' in message && message.replyTo ? { p_reply_to: message.replyTo } : {}),
     }),
   );
   const [sent] = rows;

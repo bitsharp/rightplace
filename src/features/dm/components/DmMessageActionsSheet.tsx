@@ -19,11 +19,12 @@ type Props = {
   handle: string | null;
   onClose: () => void;
   onDone: (notice: DmNotice) => void;
+  onReply: (message: DmMessage) => void;
 };
 
 // Long press on a message: copy (mine too) and, on the other person's, the moderation entry points
 // (principle 7): block asks for confirmation, report does not.
-export function DmMessageActionsSheet({ message, handle, onClose, onDone }: Props) {
+export function DmMessageActionsSheet({ message, handle, onClose, onDone, onReply }: Props) {
   return (
     <Sheet visible={message !== null} onClose={onClose}>
       {message ? (
@@ -33,6 +34,7 @@ export function DmMessageActionsSheet({ message, handle, onClose, onDone }: Prop
           handle={handle}
           onClose={onClose}
           onDone={onDone}
+          onReply={onReply}
         />
       ) : null}
     </Sheet>
@@ -41,7 +43,7 @@ export function DmMessageActionsSheet({ message, handle, onClose, onDone }: Prop
 
 type ActionsProps = Omit<Props, 'message'> & { message: DmMessage };
 
-function Actions({ message, handle, onClose, onDone }: ActionsProps) {
+function Actions({ message, handle, onClose, onDone, onReply }: ActionsProps) {
   const [confirming, setConfirming] = useState(false);
   const finish = (notice: DmNotice) => {
     onClose();
@@ -64,16 +66,17 @@ function Actions({ message, handle, onClose, onDone }: ActionsProps) {
       onClose={onClose}
       onReported={() => finish('reported')}
       onBlock={() => setConfirming(true)}
+      onReply={onReply}
     />
   );
 }
 
-type ChoicesProps = Pick<ActionsProps, 'message' | 'handle' | 'onClose'> & {
+type ChoicesProps = Pick<ActionsProps, 'message' | 'handle' | 'onClose' | 'onReply'> & {
   onReported: () => void;
   onBlock: () => void;
 };
 
-function Choices({ message, handle, onClose, onReported, onBlock }: ChoicesProps) {
+function Choices({ message, handle, onClose, onReported, onBlock, onReply }: ChoicesProps) {
   const { t } = useTranslation('dm');
   const report = useReportDm();
   return (
@@ -83,6 +86,14 @@ function Choices({ message, handle, onClose, onReported, onBlock }: ChoicesProps
           ? t('actions.copyTitle')
           : t('actions.title', { handle: formatHandle(handle ?? '') })}
       </Text>
+      <Button
+        label={t('actions.reply')}
+        variant="ghost"
+        onPress={() => {
+          onReply(message);
+          onClose();
+        }}
+      />
       <Button
         label={t('actions.copyText')}
         variant="ghost"

@@ -42,6 +42,7 @@ export function DmThreadScreen({ threadId, handle, userId }: Props) {
           hasMore={screen.hasMore}
           onLoadOlder={screen.loadOlder}
           onLongPress={screen.select}
+          onReply={screen.startReply}
         />
         {screen.sendError ? (
           <Text variant="body13" color="error">
@@ -54,7 +55,12 @@ export function DmThreadScreen({ threadId, handle, userId }: Props) {
               {t('thread.closed')}
             </Text>
           ) : (
-            <DmComposer onSend={screen.send} disabled={screen.isSending} />
+            <DmComposer
+              onSend={screen.send}
+              disabled={screen.isSending}
+              replyingTo={screen.replyingTo}
+              onCancelReply={screen.cancelReply}
+            />
           )}
         </ComposerDock>
       </KeyboardAvoidingView>
@@ -62,6 +68,7 @@ export function DmThreadScreen({ threadId, handle, userId }: Props) {
       <DmMessageActionsSheet
         message={screen.selected}
         handle={screen.handle}
+        onReply={screen.startReply}
         onClose={() => screen.select(null)}
         onDone={(done) => {
           setNotice(done);

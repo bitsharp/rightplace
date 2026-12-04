@@ -1,3 +1,5 @@
+import type { ReplyQuote } from './replyQuote';
+
 // The most recent person who liked a message, as the server shows it to me (my linked friends first).
 export type MessageLiker = { userId: string; handle: string };
 
@@ -13,6 +15,8 @@ export type ChatMessage = {
   likeCount?: number;
   likedByMe?: boolean;
   topLiker?: MessageLiker | null;
+  // What this message answers (absent on a server that does not know replies yet).
+  replyTo?: ReplyQuote | null;
   // Client-only states of a message I am sending (optimistic update).
   pending?: boolean;
   failed?: boolean;

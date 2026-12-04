@@ -33,7 +33,8 @@
     "reported": "Report sent. Thank you.",
     "blocked": "User blocked.",
     "copyText": "Copy text",
-    "copyTitle": "Message actions"
+    "copyTitle": "Message actions",
+    "reply": "Reply"
   },
   "profile": {
     "message": "Message",

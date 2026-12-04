@@ -58,6 +58,28 @@ describe('useSendMessage', () => {
     expect(cached(client)).toHaveLength(1);
   });
 
+  it('una risposta mostra subito la citazione e manda p_reply_to', async () => {
+    const release = holdRpc('send_chat_message', [
+      { message_id: 'real-1', created_at: '2026-11-07T22:01:00Z' },
+    ]);
+    const { result, client } = await setup();
+    result.current.send({
+      text: 'ok',
+      replyTo: { id: 'm0', handle: 'volpe.viola', kind: 'text', snippet: 'a che ora?' },
+    });
+    await waitFor(() => expect(cached(client)).toHaveLength(1));
+    expect(cached(client)[0]?.replyTo).toEqual({
+      available: true,
+      id: 'm0',
+      authorHandle: 'volpe.viola',
+      kind: 'text',
+      snippet: 'a che ora?',
+    });
+    release();
+    await waitFor(() => expect(cached(client)[0]?.id).toBe('real-1'));
+    expect(rpcCalls('send_chat_message')[0]?.[1]).toMatchObject({ p_reply_to: 'm0' });
+  });
+
   it("se l'invio fallisce il messaggio resta, segnato come non inviato", async () => {
     const release = holdRpc('send_chat_message', null);
     const { result, client } = await setup();

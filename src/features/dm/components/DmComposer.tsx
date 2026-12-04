@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { ReplyBar } from '@/components/app/ReplyBar';
 import { Icon } from '@/components/ui/Icon';
 import { QuickEmojiBar } from '@/components/ui/QuickEmojiBar';
+import type { ReplyTarget } from '@/features/chat/domain/replyQuote';
 import { useComposer } from '@/features/chat/useComposer';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 import { typography } from '@/theme/typography';
@@ -13,9 +15,11 @@ type Props = {
   // `onSent` runs once the server saved the message: only then the field is cleared, so a failed send keeps the text.
   onSend: (text: string, onSent: () => void) => void;
   disabled: boolean;
+  replyingTo?: ReplyTarget | null;
+  onCancelReply?: () => void;
 };
 
-export function DmComposer({ onSend, disabled }: Props) {
+export function DmComposer({ onSend, disabled, replyingTo, onCancelReply }: Props) {
   const { t } = useTranslation('dm');
   const composer = useComposer([], [], '');
   const trimmed = composer.text.trim();
@@ -25,6 +29,9 @@ export function DmComposer({ onSend, disabled }: Props) {
   };
   return (
     <View style={styles.box}>
+      {replyingTo && onCancelReply ? (
+        <ReplyBar target={replyingTo} onCancel={onCancelReply} />
+      ) : null}
       <QuickEmojiBar onPick={composer.insertEmoji} />
       <View style={styles.row}>
         <TextInput

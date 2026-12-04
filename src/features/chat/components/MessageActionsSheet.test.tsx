@@ -21,7 +21,12 @@ const message = (overrides: Partial<ChatMessage> = {}): ChatMessage => ({
   ...overrides,
 });
 
-async function open(target: ChatMessage, onToggleLike = jest.fn(), onClose = jest.fn()) {
+async function open(
+  target: ChatMessage,
+  onToggleLike = jest.fn(),
+  onClose = jest.fn(),
+  onReply = jest.fn(),
+) {
   const { Wrapper } = createQueryWrapper();
   await render(
     <MessageActionsSheet
@@ -29,11 +34,26 @@ async function open(target: ChatMessage, onToggleLike = jest.fn(), onClose = jes
       onClose={onClose}
       onDone={jest.fn()}
       onToggleLike={onToggleLike}
+      onReply={onReply}
     />,
     { wrapper: Wrapper },
   );
-  return { onToggleLike, onClose };
+  return { onToggleLike, onClose, onReply };
 }
+
+describe('MessageActionsSheet: Rispondi', () => {
+  it('la voce "Rispondi" avvia la risposta a quel messaggio e chiude il menu', async () => {
+    const { onReply, onClose } = await open(message());
+    await fireEvent.press(screen.getByText('chat:actions.reply'));
+    expect(onReply).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('si può rispondere anche a un proprio messaggio e a una foto', async () => {
+    await open(message({ isMine: true, kind: 'photo', text: null }));
+    expect(screen.getByText('chat:actions.reply')).toBeOnTheScreen();
+  });
+});
 
 describe('MessageActionsSheet: Mi piace', () => {
   it('su un messaggio senza il mio like propone "Mi piace" e lo mette', async () => {

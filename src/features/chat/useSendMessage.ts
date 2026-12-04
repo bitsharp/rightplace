@@ -13,10 +13,11 @@ import {
   type ChatMessage,
 } from './domain/messages';
 import { roomMessagesKey } from './keys';
+import { quoteOfTarget, type ReplyTarget } from './domain/replyQuote';
 import type { RealtimePerson } from './realtime';
 
 // `cleanUri` is the output of preparePhoto (EXIF-free JPEG, <= 1280 px), never the original picture.
-export type SendInput = { text: string } | { cleanUri: string };
+export type SendInput = { text: string; replyTo?: ReplyTarget } | { cleanUri: string };
 type Variables = { tempId: string; input: SendInput };
 
 function temporaryMessage({ tempId, input }: Variables, me: RealtimePerson): ChatMessage {
@@ -29,6 +30,7 @@ function temporaryMessage({ tempId, input }: Variables, me: RealtimePerson): Cha
     createdAt: new Date().toISOString(),
     isMine: true,
     pending: true,
+    replyTo: 'replyTo' in input && input.replyTo ? quoteOfTarget(input.replyTo) : null,
   };
 }
 
@@ -44,7 +46,8 @@ export function useSendMessage(roomId: string, me: RealtimePerson) {
 
   const mutation = useMutation({
     mutationFn: async ({ input }: Variables) => {
-      if ('text' in input) return sendChatMessage(roomId, { text: input.text });
+      if ('text' in input)
+        return sendChatMessage(roomId, { text: input.text, replyTo: input.replyTo?.id });
       return sendChatMessage(roomId, {
         photoPath: await uploadPhoto('chat-photos', me.userId, input.cleanUri),
       });

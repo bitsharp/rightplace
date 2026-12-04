@@ -8,6 +8,62 @@ import { colors } from '@/theme/tokens';
 import { MessageBubble } from './MessageBubble';
 import { PhotoFrame } from './PhotoFrame';
 
+const QUOTE = {
+  available: true as const,
+  id: 'm0',
+  authorHandle: 'gatto.blu',
+  kind: 'text' as const,
+  snippet: 'a che ora?',
+};
+
+describe('MessageBubble: risposte', () => {
+  it('mostra in alto la citazione del messaggio a cui risponde', async () => {
+    await render(
+      <MessageBubble author="me" content={{ kind: 'text', text: 'alle 11' }} quote={QUOTE} />,
+    );
+    expect(screen.getByText('@gatto.blu')).toBeOnTheScreen();
+    expect(screen.getByText('a che ora?')).toBeOnTheScreen();
+    expect(screen.getByText('alle 11')).toBeOnTheScreen();
+  });
+
+  it('senza citazione la bolla è quella di sempre', async () => {
+    await render(<MessageBubble author="me" content={{ kind: 'text', text: 'alle 11' }} />);
+    expect(screen.queryByTestId('reply-quote')).toBeNull();
+  });
+
+  it('la citazione non disponibile dice solo che non lo è', async () => {
+    await render(
+      <MessageBubble
+        author="other"
+        content={{ kind: 'text', text: 'ok' }}
+        quote={{ available: false, id: 'm0' }}
+      />,
+    );
+    expect(screen.getByText('ui:reply.unavailable')).toBeOnTheScreen();
+  });
+
+  it('toccare la citazione porta al messaggio originale', async () => {
+    const onOpenQuote = jest.fn();
+    await render(
+      <MessageBubble
+        author="me"
+        content={{ kind: 'text', text: 'alle 11' }}
+        quote={QUOTE}
+        onOpenQuote={onOpenQuote}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:reply.openQuote' }));
+    expect(onOpenQuote).toHaveBeenCalledWith('m0');
+  });
+
+  it('un messaggio evidenziato (appena raggiunto dalla citazione) cambia colore di sfondo', async () => {
+    await render(
+      <MessageBubble author="other" content={{ kind: 'text', text: 'ok' }} highlighted />,
+    );
+    expect(screen.getByTestId('bubble')).toHaveStyle({ backgroundColor: colors.goingFill });
+  });
+});
+
 describe('MessageBubble', () => {
   it('mostra i miei messaggi a destra, in viola, senza nome', async () => {
     await render(<MessageBubble author="me" content={{ kind: 'text', text: 'ciao' }} />);

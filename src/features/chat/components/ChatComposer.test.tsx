@@ -24,6 +24,28 @@ async function setup(props: Partial<React.ComponentProps<typeof ChatComposer>> =
   return { onSend, onPhoto, onFollow, input: screen.getByLabelText('chat:composer.placeholder') };
 }
 
+describe('ChatComposer: risposta', () => {
+  const target = { id: 'm1', handle: 'volpe.viola', kind: 'text' as const, snippet: 'a che ora?' };
+
+  it('con una risposta in corso mostra la barra "Rispondi a @handle" sopra il campo', async () => {
+    await setup({ replyingTo: target, onCancelReply: jest.fn() });
+    expect(screen.getByText('ui:reply.replyingTo({"handle":"@volpe.viola"})')).toBeOnTheScreen();
+    expect(screen.getByText('a che ora?')).toBeOnTheScreen();
+  });
+
+  it('la ✕ annulla la risposta', async () => {
+    const onCancelReply = jest.fn();
+    await setup({ replyingTo: target, onCancelReply });
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:reply.cancel' }));
+    expect(onCancelReply).toHaveBeenCalledTimes(1);
+  });
+
+  it('senza risposta in corso la barra non c’è', async () => {
+    await setup();
+    expect(screen.queryByTestId('reply-bar')).toBeNull();
+  });
+});
+
 describe('ChatComposer', () => {
   it('un autore visibile nella room ma che non seguo è taggabile e mostra il chip Segui', async () => {
     const { input } = await setup();

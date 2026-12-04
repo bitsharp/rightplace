@@ -60,13 +60,63 @@ describe('fetchDmMessages', () => {
       },
     ]);
     await expect(fetchDmMessages('t1', '2026-11-24T21:00:00Z')).resolves.toEqual([
-      { id: 'm1', senderId: 'me', isMine: true, text: 'ciao', createdAt: '2026-11-24T20:00:00Z' },
+      {
+        id: 'm1',
+        senderId: 'me',
+        isMine: true,
+        text: 'ciao',
+        createdAt: '2026-11-24T20:00:00Z',
+        replyTo: null,
+      },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_dm_messages', {
       p_thread: 't1',
       p_before: '2026-11-24T21:00:00Z',
       p_limit: 50,
     });
+  });
+});
+
+describe('risposte nei DM', () => {
+  const row = (extra: Record<string, unknown> = {}) => ({
+    id: 'm2',
+    sender_is_me: false,
+    sender_id: 'u1',
+    text: 'ok',
+    created_at: '2026-11-24T20:01:00Z',
+    ...extra,
+  });
+
+  it('fetchDmMessages legge la citazione, anche non disponibile', async () => {
+    respondWith([
+      row({ reply_to: { id: 'm1', author_handle: 'lince.rosso', kind: 'text', snippet: 'ciao' } }),
+      row({ id: 'm3', reply_to: { unavailable: true } }),
+      row({ id: 'm4' }),
+    ]);
+    const rows = await fetchDmMessages('t1');
+    expect(rows[0]?.replyTo).toEqual({
+      available: true,
+      id: 'm1',
+      authorHandle: 'lince.rosso',
+      kind: 'text',
+      snippet: 'ciao',
+    });
+    expect(rows[1]?.replyTo).toEqual({ available: false, id: null });
+    expect(rows[2]?.replyTo ?? null).toBeNull();
+  });
+
+  it('sendDm passa p_reply_to solo quando si risponde', async () => {
+    respondWith([{ id: 'm9', created_at: '2026-11-24T20:01:00Z' }]);
+    await sendDm('t1', 'ok', 'm1');
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('send_dm', {
+      p_thread: 't1',
+      p_text: 'ok',
+      p_reply_to: 'm1',
+    });
+  });
+
+  it('INVALID_REPLY è un errore dei DM riconosciuto', () => {
+    expect(dmErrorOf(new RpcError('INVALID_REPLY'))).toBe('INVALID_REPLY');
   });
 });
 

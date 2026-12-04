@@ -90,6 +90,7 @@ describe('fetchRoomMessages', () => {
         likeCount: 0,
         likedByMe: false,
         topLiker: null,
+        replyTo: null,
       },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_room_messages', {
@@ -112,6 +113,54 @@ describe('fetchRoomMessages', () => {
   it('propaga NOT_ROOM_MEMBER come errore tipizzato', async () => {
     respondWith(null, { message: 'NOT_ROOM_MEMBER' });
     await expect(fetchRoomMessages('r1')).rejects.toEqual(new RpcError('NOT_ROOM_MEMBER'));
+  });
+});
+
+describe('risposte nella chat di serata', () => {
+  it('fetchRoomMessages legge la citazione visibile', async () => {
+    respondWith([
+      messageRow({
+        reply_to: { id: 'm0', author_handle: 'gatto.blu', kind: 'text', snippet: 'a che ora?' },
+      }),
+    ]);
+    const [message] = await fetchRoomMessages('r1');
+    expect(message?.replyTo).toEqual({
+      available: true,
+      id: 'm0',
+      authorHandle: 'gatto.blu',
+      kind: 'text',
+      snippet: 'a che ora?',
+    });
+  });
+
+  it('fetchRoomMessages legge la citazione non disponibile', async () => {
+    respondWith([messageRow({ reply_to: { id: 'm0', unavailable: true } })]);
+    const [message] = await fetchRoomMessages('r1');
+    expect(message?.replyTo).toEqual({ available: false, id: 'm0' });
+  });
+
+  it('prima del db push (nessun reply_to) o senza risposta il messaggio non ha citazione', async () => {
+    respondWith([messageRow(), messageRow({ message_id: 'm2', reply_to: null })]);
+    const rows = await fetchRoomMessages('r1');
+    expect(rows.map((row) => row.replyTo ?? null)).toEqual([null, null]);
+  });
+
+  it('sendChatMessage passa p_reply_to solo quando si risponde', async () => {
+    respondWith([{ message_id: 'm9', created_at: '2026-11-07T22:01:00Z' }]);
+    await sendChatMessage('r1', { text: 'ok', replyTo: 'm0' });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('send_chat_message', {
+      p_room_id: 'r1',
+      p_text: 'ok',
+      p_photo_path: null,
+      p_reply_to: 'm0',
+    });
+  });
+
+  it('INVALID_REPLY è un errore tipizzato', async () => {
+    respondWith(null, { message: 'INVALID_REPLY' });
+    await expect(sendChatMessage('r1', { text: 'x', replyTo: 'm0' })).rejects.toEqual(
+      new RpcError('INVALID_REPLY'),
+    );
   });
 });
 

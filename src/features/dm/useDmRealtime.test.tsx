@@ -54,6 +54,16 @@ describe('useDmRealtime', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: DM_UNREAD_KEY });
   });
 
+  it('una risposta ricarica i messaggi (la citazione la dà il server) invece di apparire senza', async () => {
+    const { client } = await setup();
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    fakeChannels[0]?.emitInsert({ ...insert, replied: true, reply_to_id: 'old' });
+    const cached = client.getQueryData<DmMessage[]>(dmMessagesKey('t1')) ?? [];
+    expect(cached.map((m) => m.id)).toEqual(['old']);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: dmMessagesKey('t1') });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: DM_THREADS_KEY });
+  });
+
   it('non crea una cache parziale se i messaggi non sono ancora stati caricati', async () => {
     const wrapper = createQueryWrapper();
     await renderHook(() => useDmRealtime('t1', 'me'), { wrapper: wrapper.Wrapper });

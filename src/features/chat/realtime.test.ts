@@ -44,6 +44,14 @@ describe('parseInsertedMessage', () => {
     });
   });
 
+  it('una risposta chiede di ricaricare: la citazione la costruisce il server, con le sue regole di visibilità', () => {
+    expect(
+      parseInsertedMessage(row({ replied: true, reply_to_id: 'm0' }), 'r1', me, known),
+    ).toEqual({
+      type: 'refetch',
+    });
+  });
+
   it("ignora i messaggi di un'altra stanza", () => {
     expect(parseInsertedMessage(row({ room_id: 'r2' }), 'r1', me, known)).toEqual({
       type: 'ignore',

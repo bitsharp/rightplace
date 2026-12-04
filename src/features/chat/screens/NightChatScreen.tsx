@@ -49,6 +49,7 @@ export function NightChatScreen({ roomId }: { roomId: string }) {
           onOpenPhoto={screen.viewer.open}
           onToggleLike={toggleLike}
           onOpenLikers={screen.openLikers}
+          onReply={screen.startReply}
         />
         <ComposerDock>
           <ChatComposer
@@ -59,6 +60,8 @@ export function NightChatScreen({ roomId }: { roomId: string }) {
             onSend={screen.send}
             onPhoto={screen.photoFlow.openSheet}
             onFollow={screen.follow}
+            replyingTo={screen.replyingTo}
+            onCancelReply={screen.cancelReply}
           />
         </ComposerDock>
       </KeyboardAvoidingView>
@@ -108,6 +111,7 @@ function ChatOverlays({ screen, notice, onNotice, onToggleLike }: OverlaysProps)
         onClose={() => screen.select(null)}
         onDone={onNotice}
         onToggleLike={onToggleLike}
+        onReply={screen.startReply}
       />
       <ChatLikersSheet message={screen.likersOf} onClose={() => screen.openLikers(null)} />
     </>

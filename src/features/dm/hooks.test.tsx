@@ -87,6 +87,32 @@ describe('useSendDm', () => {
     expect(invalidate).toHaveBeenCalledWith({ queryKey: DM_THREADS_KEY });
   });
 
+  it('una risposta parte con p_reply_to e mostra subito la citazione', async () => {
+    setFakeRpc({ send_dm: [{ id: 'm9', created_at: '2026-11-24T20:30:00Z' }] });
+    const { Wrapper, client } = createQueryWrapper();
+    client.setQueryData<DmMessage[]>(dmMessagesKey('t1'), []);
+    const { result } = await renderHook(() => useSendDm('t1', 'me'), { wrapper: Wrapper });
+    await act(async () => {
+      result.current.send('ok', {
+        replyTo: { id: 'm1', handle: 'volpe.viola', kind: 'text', snippet: 'ciao' },
+      });
+    });
+    await waitFor(() =>
+      expect(client.getQueryData<DmMessage[]>(dmMessagesKey('t1'))?.[0]?.replyTo).toEqual({
+        available: true,
+        id: 'm1',
+        authorHandle: 'volpe.viola',
+        kind: 'text',
+        snippet: 'ciao',
+      }),
+    );
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('send_dm', {
+      p_thread: 't1',
+      p_text: 'ok',
+      p_reply_to: 'm1',
+    });
+  });
+
   it('espone NOT_LINKED quando il legame è caduto', async () => {
     fakeSupabase.rpc.mockResolvedValueOnce({ data: null, error: { message: 'NOT_LINKED' } });
     const { Wrapper } = createQueryWrapper();

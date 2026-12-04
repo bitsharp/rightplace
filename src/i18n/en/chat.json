@@ -44,7 +44,8 @@
     "copyTitle": "Message actions",
     "like": "Like",
     "unlike": "Unlike",
-    "likeFailed": "We couldn't send your like. Try again."
+    "likeFailed": "We couldn't send your like. Try again.",
+    "reply": "Reply"
   },
   "back": "Back",
   "likes_one": "{{count}} like",

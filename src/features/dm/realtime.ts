@@ -8,6 +8,7 @@ const insertSchema = z.object({
   sender_id: z.string(),
   text: z.string(),
   created_at: z.string(),
+  replied: z.boolean().optional(),
 });
 
 // Realtime applies the table policy per subscriber (private.can_read_dm_thread): every INSERT that arrives is
@@ -27,4 +28,10 @@ export function parseInsertedDm(
     text: row.text,
     createdAt: row.created_at,
   };
+}
+
+// The quote of a reply is built by the server: an INSERT that is a reply makes the screen reload the thread.
+export function isReplyInsert(payload: unknown): boolean {
+  const parsed = insertSchema.safeParse(payload);
+  return parsed.success && parsed.data.replied === true;
 }

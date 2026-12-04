@@ -10,6 +10,7 @@ export type FakeMessage = {
   text?: string | null;
   created_at: string;
   is_mine?: boolean;
+  reply_to?: unknown;
 };
 
 export type FakeRoom = {
@@ -64,10 +65,13 @@ export function seedChatBackend(options: Options) {
       get_my_chat_rooms: () => options.rooms.map((room) => roomRow(room, newestFirst())),
       get_room_messages: () => newestFirst().map(messageRow),
       send_chat_message: (args: unknown) => {
-        const { p_text, p_photo_path } = args as {
+        const { p_text, p_photo_path, p_reply_to } = args as {
           p_text: string | null;
           p_photo_path: string | null;
+          p_reply_to?: string;
         };
+        // what get_room_messages would say about the quoted message (the real rule lives in SQL)
+        const quoted = messages.find((candidate) => candidate.id === p_reply_to);
         sent.push({ text: p_text, photoPath: p_photo_path });
         const id = `sent-${sent.length}`;
         const created = new Date().toISOString();
@@ -79,6 +83,14 @@ export function seedChatBackend(options: Options) {
           text: p_text,
           created_at: created,
           is_mine: true,
+          reply_to: quoted
+            ? {
+                id: quoted.id,
+                author_handle: quoted.handle,
+                kind: quoted.kind ?? 'text',
+                snippet: quoted.text?.slice(0, 80) ?? null,
+              }
+            : null,
         });
         return [{ message_id: id, created_at: created }];
       },
