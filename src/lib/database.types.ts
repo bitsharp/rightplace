@@ -51,6 +51,57 @@ export type Database = {
           },
         ];
       };
+      chat_message_likes: {
+        Row: {
+          created_at: string;
+          message_id: string;
+          room_id: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          message_id: string;
+          room_id: string;
+          user_id: string;
+        };
+        Update: {
+          created_at?: string;
+          message_id?: string;
+          room_id?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'chat_message_likes_message_id_fkey';
+            columns: ['message_id'];
+            isOneToOne: false;
+            referencedRelation: 'chat_messages';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_message_likes_room_id_fkey';
+            columns: ['room_id'];
+            isOneToOne: false;
+            referencedRelation: 'chat_rooms';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_message_likes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'chat_message_likes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       chat_messages: {
         Row: {
           created_at: string;
@@ -706,10 +757,52 @@ export type Database = {
           },
         ];
       };
+      post_comment_likes: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          user_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'post_comment_likes_comment_id_fkey';
+            columns: ['comment_id'];
+            isOneToOne: false;
+            referencedRelation: 'post_comments';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_comment_likes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'post_comment_likes_user_id_fkey';
+            columns: ['user_id'];
+            isOneToOne: false;
+            referencedRelation: 'public_profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       post_comments: {
         Row: {
           created_at: string;
           id: string;
+          parent_id: string | null;
           post_id: string;
           text: string;
           user_id: string;
@@ -718,6 +811,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           id?: string;
+          parent_id?: string | null;
           post_id: string;
           text: string;
           user_id: string;
@@ -725,11 +819,19 @@ export type Database = {
         Update: {
           created_at?: string;
           id?: string;
+          parent_id?: string | null;
           post_id?: string;
           text?: string;
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'post_comments_parent_id_fkey';
+            columns: ['parent_id'];
+            isOneToOne: false;
+            referencedRelation: 'post_comments';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'post_comments_post_id_fkey';
             columns: ['post_id'];
@@ -1364,7 +1466,7 @@ export type Database = {
     Functions: {
       accept_follow: { Args: { p_follower_id: string }; Returns: undefined };
       add_post_comment: {
-        Args: { p_post_id: string; p_text: string };
+        Args: { p_parent_id?: string; p_post_id: string; p_text: string };
         Returns: {
           comment_id: string;
           created_at: string;
@@ -1481,6 +1583,14 @@ export type Database = {
           name: string;
           typical_level: number;
           venue_id: string;
+        }[];
+      };
+      get_chat_message_likers: {
+        Args: { p_before?: string; p_limit?: number; p_message_id: string };
+        Returns: {
+          created_at: string;
+          handle: string;
+          user_id: string;
         }[];
       };
       get_chat_photo_paths: {
@@ -1747,6 +1857,14 @@ export type Database = {
           visible_from: string;
         }[];
       };
+      get_post_comment_likers: {
+        Args: { p_before?: string; p_comment_id: string; p_limit?: number };
+        Returns: {
+          created_at: string;
+          handle: string;
+          user_id: string;
+        }[];
+      };
       get_post_comments: {
         Args: { p_before?: string; p_limit?: number; p_post_id: string };
         Returns: {
@@ -1755,7 +1873,12 @@ export type Database = {
           created_at: string;
           handle: string;
           is_mine: boolean;
+          like_count: number;
+          liked_by_me: boolean;
+          parent_id: string;
+          reply_count: number;
           text: string;
+          top_liker: Json;
           user_id: string;
         }[];
       };
@@ -1815,8 +1938,11 @@ export type Database = {
           handle: string;
           is_mine: boolean;
           kind: string;
+          like_count: number;
+          liked_by_me: boolean;
           message_id: string;
           text: string;
+          top_liker: Json;
           user_id: string;
         }[];
       };
@@ -2023,10 +2149,24 @@ export type Database = {
         }[];
       };
       set_avatar: { Args: { p_path: string }; Returns: undefined };
+      set_chat_message_like: {
+        Args: { p_liked: boolean; p_message_id: string };
+        Returns: {
+          like_count: number;
+          liked_by_me: boolean;
+        }[];
+      };
       set_handle: { Args: { p_handle: string }; Returns: string };
       set_locale: { Args: { p_locale: string }; Returns: undefined };
       set_my_notification_prefs: { Args: { p_prefs: Json }; Returns: Json };
       set_my_phone_hash: { Args: { p_hash: string }; Returns: undefined };
+      set_post_comment_like: {
+        Args: { p_comment_id: string; p_liked: boolean };
+        Returns: {
+          like_count: number;
+          liked_by_me: boolean;
+        }[];
+      };
       set_post_like: {
         Args: { p_liked: boolean; p_post_id: string };
         Returns: {

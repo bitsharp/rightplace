@@ -297,7 +297,7 @@ select ok(not has_function_privilege('anon', 'get_post_target()', 'execute')
       and not has_function_privilege('anon', 'get_story_posts(uuid)', 'execute')
       and not has_function_privilege('anon', 'set_post_like(uuid,boolean)', 'execute')
       and not has_function_privilege('anon', 'get_post_comments(uuid,timestamptz,int)', 'execute')
-      and not has_function_privilege('anon', 'add_post_comment(uuid,text)', 'execute')
+      and not has_function_privilege('anon', 'add_post_comment(uuid,text,uuid)', 'execute')
       and not has_function_privilege('anon', 'delete_post_comment(uuid)', 'execute')
       and not has_function_privilege('anon', 'delete_post(uuid)', 'execute')
       and not has_function_privilege('anon', 'get_post_photo_paths(uuid[])', 'execute'),
