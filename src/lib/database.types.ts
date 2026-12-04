@@ -108,6 +108,8 @@ export type Database = {
           id: string;
           kind: string;
           photo_path: string | null;
+          replied: boolean;
+          reply_to_id: string | null;
           room_id: string;
           text: string | null;
           user_id: string;
@@ -118,6 +120,8 @@ export type Database = {
           id?: string;
           kind: string;
           photo_path?: string | null;
+          replied?: boolean;
+          reply_to_id?: string | null;
           room_id: string;
           text?: string | null;
           user_id: string;
@@ -127,11 +131,20 @@ export type Database = {
           id?: string;
           kind?: string;
           photo_path?: string | null;
+          replied?: boolean;
+          reply_to_id?: string | null;
           room_id?: string;
           text?: string | null;
           user_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'chat_messages_reply_to_id_fkey';
+            columns: ['reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'chat_messages';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'chat_messages_room_id_fkey';
             columns: ['room_id'];
@@ -342,6 +355,8 @@ export type Database = {
         Row: {
           created_at: string;
           id: string;
+          replied: boolean;
+          reply_to_id: string | null;
           sender_id: string;
           text: string;
           thread_id: string;
@@ -350,6 +365,8 @@ export type Database = {
         Insert: {
           created_at?: string;
           id?: string;
+          replied?: boolean;
+          reply_to_id?: string | null;
           sender_id: string;
           text: string;
           thread_id: string;
@@ -357,11 +374,20 @@ export type Database = {
         Update: {
           created_at?: string;
           id?: string;
+          replied?: boolean;
+          reply_to_id?: string | null;
           sender_id?: string;
           text?: string;
           thread_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: 'dm_messages_reply_to_id_fkey';
+            columns: ['reply_to_id'];
+            isOneToOne: false;
+            referencedRelation: 'dm_messages';
+            referencedColumns: ['id'];
+          },
           {
             foreignKeyName: 'dm_messages_sender_id_fkey';
             columns: ['sender_id'];
@@ -965,6 +991,7 @@ export type Database = {
       profiles: {
         Row: {
           avatar_path: string | null;
+          bio: string | null;
           birth_date: string | null;
           city_id: string | null;
           coarse_location: unknown;
@@ -989,6 +1016,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           avatar_path?: string | null;
+          bio?: string | null;
           birth_date?: string | null;
           city_id?: string | null;
           coarse_location?: unknown;
@@ -1012,6 +1040,7 @@ export type Database = {
         };
         Update: {
           avatar_path?: string | null;
+          bio?: string | null;
           birth_date?: string | null;
           city_id?: string | null;
           coarse_location?: unknown;
@@ -1656,6 +1685,7 @@ export type Database = {
         Returns: {
           created_at: string;
           id: string;
+          reply_to: Json;
           sender_id: string;
           sender_is_me: boolean;
           text: string;
@@ -1911,6 +1941,7 @@ export type Database = {
         Args: { p_user_id: string };
         Returns: {
           age_band: string;
+          bio: string;
           follow_state: string;
           followers_count: number;
           following_count: number;
@@ -1941,6 +1972,7 @@ export type Database = {
           like_count: number;
           liked_by_me: boolean;
           message_id: string;
+          reply_to: Json;
           text: string;
           top_liker: Json;
           user_id: string;
@@ -2135,14 +2167,14 @@ export type Database = {
         }[];
       };
       send_chat_message: {
-        Args: { p_photo_path?: string; p_room_id: string; p_text?: string };
+        Args: { p_photo_path?: string; p_reply_to?: string; p_room_id: string; p_text?: string };
         Returns: {
           created_at: string;
           message_id: string;
         }[];
       };
       send_dm: {
-        Args: { p_text: string; p_thread: string };
+        Args: { p_reply_to?: string; p_text: string; p_thread: string };
         Returns: {
           created_at: string;
           id: string;
@@ -2158,6 +2190,7 @@ export type Database = {
       };
       set_handle: { Args: { p_handle: string }; Returns: string };
       set_locale: { Args: { p_locale: string }; Returns: undefined };
+      set_my_bio: { Args: { p_bio: string }; Returns: string };
       set_my_notification_prefs: { Args: { p_prefs: Json }; Returns: Json };
       set_my_phone_hash: { Args: { p_hash: string }; Returns: undefined };
       set_post_comment_like: {

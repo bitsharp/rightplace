@@ -30,7 +30,7 @@ select ok(not has_table_privilege('authenticated', 'public.dm_messages', 'insert
       and not has_table_privilege('authenticated', 'public.dm_reads', 'select')
       and not has_table_privilege('authenticated', 'public.dm_reads', 'insert'),
   'nessuna scrittura diretta per authenticated, dm_reads chiusa');
-select ok(not has_function_privilege('anon', 'public.send_dm(uuid, text)', 'execute')
+select ok(not has_function_privilege('anon', 'public.send_dm(uuid, text, uuid)', 'execute')
       and not has_function_privilege('anon', 'public.open_dm_thread(text)', 'execute')
       and not has_function_privilege('anon', 'public.get_dm_threads(int)', 'execute')
       and not has_function_privilege('anon', 'public.get_dm_messages(uuid, timestamptz, int)', 'execute')

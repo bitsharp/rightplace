@@ -217,7 +217,7 @@ select ok(not has_function_privilege('authenticated', 'private.is_linked(uuid,uu
       and not has_function_privilege('anon', 'private.can_see_chat_author(uuid,uuid)', 'execute')
       and has_function_privilege('authenticated', 'private.can_see_chat_author(uuid,uuid)', 'execute'),
   'solo il wrapper con auth.uid() è eseguibile da authenticated (serve alla policy); anon e la regola con viewer esplicito no');
-select ok(not has_function_privilege('anon', 'send_chat_message(uuid,text,text)', 'execute')
+select ok(not has_function_privilege('anon', 'send_chat_message(uuid,text,text,uuid)', 'execute')
       and not has_function_privilege('anon', 'get_room_messages(uuid,timestamptz,int)', 'execute')
       and not has_function_privilege('anon', 'get_my_chat_rooms()', 'execute')
       and not has_function_privilege('anon', 'get_chat_photo_paths(uuid[])', 'execute'),

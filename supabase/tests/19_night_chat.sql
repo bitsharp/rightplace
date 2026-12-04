@@ -113,7 +113,7 @@ select is((select count(*)::int from private.storage_deletion_queue
 select ok(not has_function_privilege('authenticated', 'claim_storage_deletions(int)', 'execute')
       and not has_function_privilege('authenticated', 'complete_storage_deletions(bigint[])', 'execute'),
   'i client non possono svuotare la coda dei file');
-select ok(not has_function_privilege('anon', 'send_chat_message(uuid,text,text)', 'execute')
+select ok(not has_function_privilege('anon', 'send_chat_message(uuid,text,text,uuid)', 'execute')
       and not has_function_privilege('anon', 'get_room_messages(uuid,timestamptz,int)', 'execute')
       and not has_function_privilege('anon', 'get_my_chat_rooms()', 'execute')
       and not has_function_privilege('anon', 'get_chat_photo_paths(uuid[])', 'execute')
