@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Linking, StyleSheet } from 'react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Linking, StyleSheet, Text } from 'react-native';
 
 import { useLinkActions } from '@/lib/links/linkActionsStore';
 
@@ -212,5 +212,72 @@ describe('MessageBubble: foto', () => {
   it('senza azione di apertura la foto non è un bottone', async () => {
     await render(<MessageBubble author="other" content={{ kind: 'photo' }} />);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+});
+
+describe('MessageBubble: like', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  const photo = { kind: 'photo', uri: 'https://example.com/a.jpg' } as const;
+
+  it('sotto la bolla mostra quello che gli passa il chiamante (riga dei like)', async () => {
+    await render(
+      <MessageBubble
+        author="other"
+        senderName="@volpe.viola"
+        footer={<Text>2 likes</Text>}
+        content={{ kind: 'text', text: 'ciao' }}
+      />,
+    );
+    expect(screen.getByText('2 likes')).toBeOnTheScreen();
+  });
+
+  it('il doppio tocco sulla foto mette il like, mostra il cuore e non la apre', async () => {
+    const onDoubleTapPhoto = jest.fn();
+    const onOpenPhoto = jest.fn();
+    await render(
+      <MessageBubble
+        author="other"
+        senderName="@volpe.viola"
+        content={photo}
+        onOpenPhoto={onOpenPhoto}
+        onDoubleTapPhoto={onDoubleTapPhoto}
+      />,
+    );
+    expect(screen.queryByTestId('heart-burst')).toBeNull();
+    const target = screen.getByLabelText('ui:photoViewer.open');
+    await fireEvent.press(target);
+    await fireEvent.press(target);
+    expect(onDoubleTapPhoto).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('heart-burst')).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(onOpenPhoto).not.toHaveBeenCalled();
+  });
+
+  it('un tocco solo sulla foto la apre, un attimo dopo (il tempo di un secondo tocco)', async () => {
+    const onOpenPhoto = jest.fn();
+    await render(
+      <MessageBubble
+        author="other"
+        senderName="@volpe.viola"
+        content={photo}
+        onOpenPhoto={onOpenPhoto}
+        onDoubleTapPhoto={jest.fn()}
+      />,
+    );
+    await fireEvent.press(screen.getByLabelText('ui:photoViewer.open'));
+    expect(onOpenPhoto).not.toHaveBeenCalled();
+    await act(async () => jest.advanceTimersByTime(300));
+    expect(onOpenPhoto).toHaveBeenCalledTimes(1);
+  });
+
+  it('senza like sulle foto il tocco apre subito (come prima)', async () => {
+    const onOpenPhoto = jest.fn();
+    await render(
+      <MessageBubble author="other" senderName="@v" content={photo} onOpenPhoto={onOpenPhoto} />,
+    );
+    await fireEvent.press(screen.getByLabelText('ui:photoViewer.open'));
+    expect(onOpenPhoto).toHaveBeenCalledTimes(1);
   });
 });

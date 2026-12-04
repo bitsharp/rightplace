@@ -9,6 +9,9 @@ type Options = {
   roomId: string;
   source?: Source;
   onInsert: (row: unknown) => void;
+  // Night chat only: a like was added or removed in this room. Realtime applies the table policy per subscriber, so it
+  // only reaches people who may see the message and the person who liked; the data itself is re-read through the RPC.
+  onLikeChange?: () => void;
   // Called after any gap in the connection: messages sent meanwhile were never delivered, so reload them.
   onRecovered: () => void;
 };
@@ -52,25 +55,36 @@ class RoomChannel implements RoomConnection {
 
   private open() {
     const mine = ++this.generation;
-    const { roomId, onInsert } = this.options;
+    const { roomId, onInsert, onLikeChange } = this.options;
     const { table, column, channel } = this.options.source ?? {
       table: 'chat_messages',
       column: 'room_id',
       channel: `room:${roomId}`,
     };
-    this.channel = supabase
-      .channel(channel)
-      .on(
-        'postgres_changes',
-        {
-          event: 'INSERT',
-          schema: 'public',
-          table,
-          filter: `${column}=eq.${roomId}`,
-        },
-        (payload) => onInsert(payload.new),
-      )
-      .subscribe((status) => this.onStatus(mine, status));
+    const inserts = supabase.channel(channel).on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table,
+        filter: `${column}=eq.${roomId}`,
+      },
+      (payload) => onInsert(payload.new),
+    );
+    // A DELETE carries only the primary key, so it is not filtered by room: any change just means "re-read".
+    const withLikes = onLikeChange
+      ? inserts.on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'chat_message_likes',
+            filter: `room_id=eq.${roomId}`,
+          },
+          () => onLikeChange(),
+        )
+      : inserts;
+    this.channel = withLikes.subscribe((status) => this.onStatus(mine, status));
   }
 
   private onStatus(generation: number, status: Status) {

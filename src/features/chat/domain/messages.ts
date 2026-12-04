@@ -1,3 +1,6 @@
+// The most recent person who liked a message, as the server shows it to me (my linked friends first).
+export type MessageLiker = { userId: string; handle: string };
+
 export type ChatMessage = {
   id: string;
   userId: string;
@@ -6,6 +9,10 @@ export type ChatMessage = {
   text: string | null;
   createdAt: string;
   isMine: boolean;
+  // Absent on a message I am sending and on a server that does not know likes yet: read as 0 / false / none.
+  likeCount?: number;
+  likedByMe?: boolean;
+  topLiker?: MessageLiker | null;
   // Client-only states of a message I am sending (optimistic update).
   pending?: boolean;
   failed?: boolean;

@@ -59,12 +59,35 @@ const cached = (client: ReturnType<typeof createQueryWrapper>['client']) =>
   client.getQueryData<ChatMessage[]>(roomMessagesKey('r1')) ?? [];
 
 describe('useRoomRealtime', () => {
-  it('si iscrive agli INSERT di chat_messages filtrati per stanza', async () => {
+  it('si iscrive agli INSERT di chat_messages e ai like, filtrati per stanza (stesso canale)', async () => {
     await setup();
     expect(fakeSupabase.channel).toHaveBeenCalledWith('room:r1');
     expect(fakeChannels[0]?.filters).toEqual([
       { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'room_id=eq.r1' },
+      { event: '*', schema: 'public', table: 'chat_message_likes', filter: 'room_id=eq.r1' },
     ]);
+  });
+
+  it('un like (o un like tolto) in arrivo ricarica i messaggi una volta sola, anche a raffica', async () => {
+    const { client } = await setup();
+    jest.useFakeTimers();
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    fakeChannels[0]?.emitChange({ message_id: 'm1', room_id: 'r1' });
+    fakeChannels[0]?.emitChange({ message_id: 'm2', room_id: 'r1' });
+    expect(invalidate).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(500);
+    expect(invalidate).toHaveBeenCalledTimes(1);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: roomMessagesKey('r1') });
+  });
+
+  it('uscendo dalla chat un like in attesa non ricarica più nulla', async () => {
+    const { client, unmount } = await setup();
+    jest.useFakeTimers();
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    fakeChannels[0]?.emitChange({ message_id: 'm1', room_id: 'r1' });
+    await unmount();
+    jest.advanceTimersByTime(1000);
+    expect(invalidate).not.toHaveBeenCalled();
   });
 
   it("appende nella cache il messaggio di un autore già noto, con l'handle della cache", async () => {

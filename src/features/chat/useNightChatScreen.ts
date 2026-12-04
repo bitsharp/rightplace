@@ -15,6 +15,7 @@ import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 
 import type { ChatMessage } from './domain/messages';
 import { usePhotoUrls, useMyChatRooms, useRoomMessages, useSendMessage } from './hooks';
+import { useToggleMessageLike } from './likeHooks';
 import { useFollowByHandle } from './useFollowByHandle';
 import { useRoomRealtime } from './useRoomRealtime';
 
@@ -52,6 +53,8 @@ export function useNightChatScreen(roomId: string) {
     photos.map((m) => m.id),
   );
   const [selected, setSelected] = useState<ChatMessage | null>(null);
+  const [likersOf, setLikersOf] = useState<ChatMessage | null>(null);
+  const likes = useToggleMessageLike(roomId);
   const follow = useFollowByHandle();
   // Same photos, same order as the "FOTO DELLA SERATA" strip.
   const viewer = usePhotoViewerState(
@@ -81,6 +84,14 @@ export function useNightChatScreen(roomId: string) {
     viewer,
     selected,
     select: setSelected,
+    likersOf,
+    openLikers: setLikersOf,
+    // The server decides who may like what; a refusal puts the heart back and `onFailed` tells the person.
+    toggleLike: (message: ChatMessage, onFailed: () => void) =>
+      likes.mutate(
+        { messageId: message.id, liked: !(message.likedByMe ?? false) },
+        { onError: onFailed },
+      ),
     requestedHandles: follow.requested,
     follow: follow.follow,
     goBack: () => (router.canGoBack() ? router.back() : router.replace('/chat')),

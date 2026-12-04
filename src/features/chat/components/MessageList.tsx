@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet } from 'react-native';
 
+import { LikeSummary } from '@/components/app/LikeSummary';
 import { MessageBubble } from '@/components/app/MessageBubble';
 import { Button } from '@/components/ui/Button';
 import { MonoLabel } from '@/components/ui/MonoLabel';
@@ -8,6 +9,7 @@ import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { spacing } from '@/theme/tokens';
 
+import { messageLikeLine } from '../domain/messageLikes';
 import type { ChatMessage } from '../domain/messages';
 
 type Props = {
@@ -20,6 +22,9 @@ type Props = {
   onRetry: (messageId: string) => void;
   onLongPress: (message: ChatMessage) => void;
   onOpenPhoto: (messageId: string) => void;
+  // The heart: a double tap on a photo, or the menu. The server decides who may like what.
+  onToggleLike: (message: ChatMessage) => void;
+  onOpenLikers: (message: ChatMessage) => void;
 };
 
 // Inverted: the newest message sits at the bottom and the "chat created" event is the last item (the top).
@@ -32,6 +37,8 @@ export function MessageList({
   onRetry,
   onLongPress,
   onOpenPhoto,
+  onToggleLike,
+  onOpenLikers,
 }: Props) {
   const { t } = useTranslation('chat');
   return (
@@ -50,6 +57,8 @@ export function MessageList({
           onRetry={onRetry}
           onLongPress={onLongPress}
           onOpenPhoto={onOpenPhoto}
+          onToggleLike={onToggleLike}
+          onOpenLikers={onOpenLikers}
         />
       )}
       ListFooterComponent={
@@ -72,12 +81,12 @@ type ItemProps = {
   onRetry: (messageId: string) => void;
   onLongPress: (message: ChatMessage) => void;
   onOpenPhoto: (messageId: string) => void;
+  onToggleLike: (message: ChatMessage) => void;
+  onOpenLikers: (message: ChatMessage) => void;
 };
 
-function canOpenActions(message: ChatMessage): boolean {
-  if (message.pending || message.failed) return false;
-  return !message.isMine || message.kind === 'text';
-}
+// Delivered messages only: like, copy (mine included) and, on other people's, moderation.
+const canOpenActions = (message: ChatMessage): boolean => !message.pending && !message.failed;
 
 function MessageItem({
   message,
@@ -86,8 +95,12 @@ function MessageItem({
   onRetry,
   onLongPress,
   onOpenPhoto,
+  onToggleLike,
+  onOpenLikers,
 }: ItemProps) {
+  const { t } = useTranslation('chat');
   const sending = message.pending === true;
+  const line = messageLikeLine(message.likeCount);
   return (
     <MessageBubble
       author={message.isMine ? 'me' : 'other'}
@@ -102,12 +115,30 @@ function MessageItem({
       }
       status={message.failed ? 'failed' : sending ? 'sending' : undefined}
       onRetry={() => onRetry(message.id)}
-      // delivered messages only: copy (mine included) and, on other people's, moderation
       onLongPress={canOpenActions(message) ? () => onLongPress(message) : undefined}
       onOpenPhoto={
         message.kind === 'photo' && !sending && !message.failed
           ? () => onOpenPhoto(message.id)
           : undefined
+      }
+      // a double tap only ever likes: it never takes a like back by accident
+      onDoubleTapPhoto={
+        message.kind === 'photo' && canOpenActions(message)
+          ? () => {
+              if (!message.likedByMe) onToggleLike(message);
+            }
+          : undefined
+      }
+      footer={
+        line && message.topLiker ? (
+          <LikeSummary
+            label={t(line.key, line.params)}
+            accessibilityLabel={t('likesOpen')}
+            topLiker={message.topLiker}
+            photo={avatarPhotoFor(avatarUrls, message.topLiker.userId)}
+            onPress={() => onOpenLikers(message)}
+          />
+        ) : null
       }
       content={
         message.kind === 'photo'

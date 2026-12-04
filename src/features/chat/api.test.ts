@@ -2,11 +2,13 @@ import { RpcError } from '@/lib/rpcError';
 import { fakeSupabase } from '@/test/fakeSupabase';
 
 import {
+  fetchChatMessageLikers,
   fetchMyChatRooms,
   fetchPhotoUrls,
   fetchRoomMessages,
   reportMessage,
   sendChatMessage,
+  setChatMessageLike,
 } from './api';
 
 const respondWith = (data: unknown, error: unknown = null) =>
@@ -85,6 +87,9 @@ describe('fetchRoomMessages', () => {
         text: 'ciao',
         createdAt: '2026-11-07T22:00:00Z',
         isMine: true,
+        likeCount: 0,
+        likedByMe: false,
+        topLiker: null,
       },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_room_messages', {
@@ -174,6 +179,49 @@ describe('reportMessage', () => {
       p_target_kind: 'message',
       p_target_id: 'm1',
       p_reason: null,
+    });
+  });
+});
+
+describe('like ai messaggi', () => {
+  it('fetchRoomMessages legge conteggio, mio like e liker da mostrare', async () => {
+    respondWith([
+      messageRow({
+        like_count: 3,
+        liked_by_me: true,
+        top_liker: { user_id: 'u9', handle: 'orso.verde' },
+      }),
+    ]);
+    await expect(fetchRoomMessages('r1')).resolves.toMatchObject([
+      { likeCount: 3, likedByMe: true, topLiker: { userId: 'u9', handle: 'orso.verde' } },
+    ]);
+  });
+
+  it('setChatMessageLike manda lo stato voluto e restituisce il contatore del server', async () => {
+    respondWith([{ like_count: 2, liked_by_me: true }]);
+    await expect(setChatMessageLike('m1', true)).resolves.toEqual({
+      likeCount: 2,
+      likedByMe: true,
+    });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('set_chat_message_like', {
+      p_message_id: 'm1',
+      p_liked: true,
+    });
+  });
+
+  it('MESSAGE_NOT_FOUND è un errore tipizzato', async () => {
+    respondWith(null, { message: 'MESSAGE_NOT_FOUND' });
+    await expect(setChatMessageLike('m1', true)).rejects.toEqual(new RpcError('MESSAGE_NOT_FOUND'));
+  });
+
+  it('fetchChatMessageLikers converte l’elenco', async () => {
+    respondWith([{ user_id: 'u9', handle: 'orso.verde', created_at: '2026-12-04T12:00:00Z' }]);
+    await expect(fetchChatMessageLikers('m1')).resolves.toEqual([
+      { userId: 'u9', handle: 'orso.verde', likedAt: '2026-12-04T12:00:00Z' },
+    ]);
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_chat_message_likers', {
+      p_message_id: 'm1',
+      p_limit: 100,
     });
   });
 });

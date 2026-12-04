@@ -46,6 +46,10 @@ const messageSchema = z.object({
   text: z.string().nullable(),
   created_at: z.string(),
   is_mine: z.boolean(),
+  // Optional with neutral defaults: until the migration of prompt 27 is applied the server does not send them.
+  like_count: z.number().int().default(0),
+  liked_by_me: z.boolean().default(false),
+  top_liker: z.object({ user_id: z.string(), handle: z.string() }).nullable().default(null),
 });
 
 const sentSchema = z.object({ message_id: z.string(), created_at: z.string() });
@@ -88,7 +92,41 @@ export async function fetchRoomMessages(roomId: string, before?: string): Promis
     text: row.text,
     createdAt: row.created_at,
     isMine: row.is_mine,
+    likeCount: row.like_count,
+    likedByMe: row.liked_by_me,
+    topLiker: row.top_liker && { userId: row.top_liker.user_id, handle: row.top_liker.handle },
   }));
+}
+
+const likeSchema = z.object({ like_count: z.number().int(), liked_by_me: z.boolean() });
+const likerSchema = z.object({ user_id: z.string(), handle: z.string(), created_at: z.string() });
+
+export type MessageLikeResult = { likeCount: number; likedByMe: boolean };
+
+// Members of a live room who may see the author; the server answers MESSAGE_NOT_FOUND to anyone else.
+export async function setChatMessageLike(
+  messageId: string,
+  liked: boolean,
+): Promise<MessageLikeResult> {
+  const [row] = z
+    .array(likeSchema)
+    .parse(
+      await callRpc<unknown>('set_chat_message_like', { p_message_id: messageId, p_liked: liked }),
+    );
+  if (!row) throw new RpcError('UNKNOWN');
+  return { likeCount: row.like_count, likedByMe: row.liked_by_me };
+}
+
+// Only people I may see in that room (chat rule, no blocked pairs): the server decides, handles only.
+export async function fetchChatMessageLikers(
+  messageId: string,
+): Promise<{ userId: string; handle: string; likedAt: string }[]> {
+  const rows = z
+    .array(likerSchema)
+    .parse(
+      await callRpc<unknown>('get_chat_message_likers', { p_message_id: messageId, p_limit: 100 }),
+    );
+  return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.created_at }));
 }
 
 export type OutgoingMessage = { text: string } | { photoPath: string };

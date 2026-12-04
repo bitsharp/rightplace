@@ -7,6 +7,8 @@ import { roomMessagesKey } from './keys';
 import { parseInsertedMessage, type RealtimePerson } from './realtime';
 import { startRoomConnection } from './roomConnection';
 
+const LIKE_RELOAD_MS = 500;
+
 // Authors whose handle the loaded messages already carry (the server only returned people I may see).
 const authorsIn = (list: ChatMessage[] | undefined): RealtimePerson[] =>
   (list ?? []).map(({ userId, handle }) => ({ userId, handle }));
@@ -22,6 +24,8 @@ export function useRoomRealtime(roomId: string, me: RealtimePerson) {
 
   useEffect(() => {
     const key = roomMessagesKey(roomId);
+    // Likes arrive in bursts: one reload per half second is enough.
+    let likeTimer: ReturnType<typeof setTimeout> | undefined;
     const connection = startRoomConnection({
       roomId,
       onInsert: (row) => {
@@ -33,12 +37,20 @@ export function useRoomRealtime(roomId: string, me: RealtimePerson) {
           list ? appendMessage(list, outcome.message) : list,
         );
       },
+      onLikeChange: () => {
+        clearTimeout(likeTimer);
+        likeTimer = setTimeout(
+          () => void queryClient.invalidateQueries({ queryKey: key }),
+          LIKE_RELOAD_MS,
+        );
+      },
       onRecovered: () => void queryClient.invalidateQueries({ queryKey: key }),
     });
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') connection.reconnectNow();
     });
     return () => {
+      clearTimeout(likeTimer);
       appState.remove();
       connection.stop();
     };

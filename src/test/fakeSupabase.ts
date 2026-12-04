@@ -82,27 +82,34 @@ export type FakeChannel = {
   on: (type: string, filter: Record<string, unknown>, handler: ChangeHandler) => FakeChannel;
   subscribe: (callback?: (status: FakeRealtimeStatus) => void) => FakeChannel;
   emitInsert: (row: Record<string, unknown>) => void;
+  // Any change (INSERT or DELETE) on a subscription made with event '*', e.g. the likes of a chat.
+  emitChange: (row: Record<string, unknown>) => void;
   emitStatus: (status: FakeRealtimeStatus) => void;
 };
 
 export const fakeChannels: FakeChannel[] = [];
 
 function createFakeChannel(name: string): FakeChannel {
-  const handlers: ChangeHandler[] = [];
+  const handlers: { event: unknown; handler: ChangeHandler }[] = [];
   let onStatus: ((status: FakeRealtimeStatus) => void) | undefined;
   const channel: FakeChannel = {
     name,
     filters: [],
     on: (_type, filter, handler) => {
       channel.filters.push(filter);
-      handlers.push(handler);
+      handlers.push({ event: filter.event, handler });
       return channel;
     },
     subscribe: (callback) => {
       onStatus = callback;
       return channel;
     },
-    emitInsert: (row) => handlers.forEach((handler) => handler({ new: row })),
+    emitInsert: (row) =>
+      handlers
+        .filter(({ event }) => event === 'INSERT')
+        .forEach(({ handler }) => handler({ new: row })),
+    emitChange: (row) =>
+      handlers.filter(({ event }) => event === '*').forEach(({ handler }) => handler({ new: row })),
     emitStatus: (status) => onStatus?.(status),
   };
   fakeChannels.push(channel);

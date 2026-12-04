@@ -41,7 +41,17 @@
     "reported": "Segnalazione inviata. Grazie.",
     "blocked": "Utente bloccato.",
     "copyText": "Copia testo",
-    "copyTitle": "Azioni sul messaggio"
+    "copyTitle": "Azioni sul messaggio",
+    "like": "Mi piace",
+    "unlike": "Non mi piace più",
+    "likeFailed": "Non riusciamo a mettere il like. Riprova."
   },
-  "back": "Indietro"
+  "back": "Indietro",
+  "likes_one": "{{count}} like",
+  "likes_other": "{{count}} like",
+  "likesOpen": "Vedi chi ha messo like",
+  "likedBy": "Piace a",
+  "noLikes": "Nessuno ha ancora messo like.",
+  "likersError": "Non riusciamo a caricare chi ha messo like.",
+  "close": "Chiudi"
 }

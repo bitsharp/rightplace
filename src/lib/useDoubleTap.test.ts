@@ -42,3 +42,38 @@ describe('useDoubleTap', () => {
     expect(onSingle).toHaveBeenCalledTimes(2);
   });
 });
+
+describe('useDoubleTap con singolo ritardato', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('un tocco solo parte dopo la finestra del doppio tocco', async () => {
+    const onSingle = jest.fn();
+    const { result } = await renderHook(() => useDoubleTap(jest.fn(), onSingle, true));
+    result.current();
+    expect(onSingle).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(300);
+    expect(onSingle).toHaveBeenCalledTimes(1);
+  });
+
+  it('due tocchi ravvicinati sono solo il doppio tocco: il singolo non parte', async () => {
+    const onDouble = jest.fn();
+    const onSingle = jest.fn();
+    const { result } = await renderHook(() => useDoubleTap(onDouble, onSingle, true));
+    result.current();
+    jest.advanceTimersByTime(150);
+    result.current();
+    jest.advanceTimersByTime(1000);
+    expect(onDouble).toHaveBeenCalledTimes(1);
+    expect(onSingle).not.toHaveBeenCalled();
+  });
+
+  it('smontando il componente il singolo in attesa non parte', async () => {
+    const onSingle = jest.fn();
+    const { result, unmount } = await renderHook(() => useDoubleTap(jest.fn(), onSingle, true));
+    result.current();
+    await unmount();
+    jest.advanceTimersByTime(1000);
+    expect(onSingle).not.toHaveBeenCalled();
+  });
+});

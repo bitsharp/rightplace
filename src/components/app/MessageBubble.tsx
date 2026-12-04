@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -5,8 +6,10 @@ import { Avatar, type AvatarPhoto } from '@/components/ui/Avatar';
 import { LinkedText } from '@/components/ui/LinkedText';
 import { MonoLabel } from '@/components/ui/MonoLabel';
 import { Text } from '@/components/ui/Text';
+import { useDoubleTap } from '@/lib/useDoubleTap';
 import { colors, radius, spacing } from '@/theme/tokens';
 
+import { HeartBurst } from './HeartBurst';
 import { PhotoFrame } from './PhotoFrame';
 
 type Content =
@@ -26,6 +29,10 @@ type Props = {
   onLongPress?: () => void;
   // Tap on a delivered photo opens it full screen.
   onOpenPhoto?: () => void;
+  // Double tap on a delivered photo: the like (a heart pops over it). With it, the single tap waits a moment.
+  onDoubleTapPhoto?: () => void;
+  // Under the bubble: the likers line.
+  footer?: ReactNode;
 };
 
 export function MessageBubble({
@@ -37,11 +44,29 @@ export function MessageBubble({
   onRetry,
   onLongPress,
   onOpenPhoto,
+  onDoubleTapPhoto,
+  footer,
 }: Props) {
   const { t } = useTranslation('ui');
   const mine = author === 'me';
   const failed = status === 'failed';
   const opensPhoto = !failed && content.kind === 'photo' && onOpenPhoto !== undefined;
+  const [burst, setBurst] = useState(0);
+  const photoPress = useDoubleTap(
+    () => {
+      setBurst((count) => count + 1);
+      onDoubleTapPhoto?.();
+    },
+    onOpenPhoto,
+    onDoubleTapPhoto !== undefined,
+  );
+  const onPress = failed
+    ? onRetry
+    : opensPhoto
+      ? onDoubleTapPhoto
+        ? photoPress
+        : onOpenPhoto
+      : undefined;
   return (
     <View testID="bubble-wrap" style={[styles.wrap, mine ? styles.mine : styles.theirs]}>
       {!mine && senderName ? (
@@ -62,14 +87,14 @@ export function MessageBubble({
       <Pressable
         accessibilityRole={failed || opensPhoto ? 'button' : undefined}
         accessibilityLabel={opensPhoto ? t('photoViewer.open') : undefined}
-        onPress={failed ? onRetry : opensPhoto ? onOpenPhoto : undefined}
+        onPress={onPress}
         onLongPress={onLongPress}
         style={mine ? styles.mine : undefined}
       >
         {content.kind === 'text' ? (
           <TextBubble mine={mine} text={content.text} />
         ) : (
-          <PhotoBubble mine={mine} {...content} />
+          <PhotoBubble mine={mine} burst={burst} {...content} />
         )}
       </Pressable>
       {status ? (
@@ -77,6 +102,7 @@ export function MessageBubble({
           {t(`chat.${status === 'failed' ? 'failed' : 'sending'}`)}
         </Text>
       ) : null}
+      {footer}
     </View>
   );
 }
@@ -96,11 +122,13 @@ function TextBubble({ mine, text }: { mine: boolean; text: string }) {
 
 function PhotoBubble({
   mine,
+  burst,
   caption,
   uri,
   scene,
 }: {
   mine: boolean;
+  burst: number;
   caption?: string;
   uri?: string;
   scene?: number;
@@ -110,6 +138,7 @@ function PhotoBubble({
     <>
       <View style={[styles.frame, { borderColor: mine ? colors.going : colors.border }]}>
         <PhotoFrame height={150} uri={uri} scene={scene} accessibilityLabel={caption} />
+        <HeartBurst count={burst} />
         {caption ? <LinkedText text={caption} variant="body14" style={styles.caption} /> : null}
       </View>
       {mine ? <MonoLabel>{t('chat.followersOnly')}</MonoLabel> : null}

@@ -14,15 +14,20 @@ import { PhotoViewer } from '@/components/app/PhotoViewer';
 import { ChatComposer } from '../components/ChatComposer';
 import { ComposerDock } from '../components/ComposerDock';
 import { ExpiryBanner } from '../components/ExpiryBanner';
-import { MessageActionsSheet } from '../components/MessageActionsSheet';
+import { ChatLikersSheet } from '../components/ChatLikersSheet';
+import { MessageActionsSheet, type MessageNotice } from '../components/MessageActionsSheet';
 import { MessageList } from '../components/MessageList';
 import { PhotoStrip } from '../components/PhotoStrip';
+import type { ChatMessage } from '../domain/messages';
 import { useNightChatScreen } from '../useNightChatScreen';
 import { useNotice } from '../useNotice';
 
 export function NightChatScreen({ roomId }: { roomId: string }) {
   const { t } = useTranslation('chat');
   const screen = useNightChatScreen(roomId);
+  const [notice, setNotice] = useNotice();
+  const toggleLike = (message: ChatMessage) =>
+    screen.toggleLike(message, () => setNotice('likeFailed'));
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <ChatHeader title={screen.title} onBack={screen.goBack} />
@@ -42,6 +47,8 @@ export function NightChatScreen({ roomId }: { roomId: string }) {
           onRetry={screen.retry}
           onLongPress={screen.select}
           onOpenPhoto={screen.viewer.open}
+          onToggleLike={toggleLike}
+          onOpenLikers={screen.openLikers}
         />
         <ComposerDock>
           <ChatComposer
@@ -55,19 +62,35 @@ export function NightChatScreen({ roomId }: { roomId: string }) {
           />
         </ComposerDock>
       </KeyboardAvoidingView>
-      <ChatOverlays screen={screen} />
+      <ChatOverlays
+        screen={screen}
+        notice={notice}
+        onNotice={setNotice}
+        onToggleLike={toggleLike}
+      />
     </SafeAreaView>
   );
 }
 
-function ChatOverlays({ screen }: { screen: ReturnType<typeof useNightChatScreen> }) {
+type OverlaysProps = {
+  screen: ReturnType<typeof useNightChatScreen>;
+  notice: MessageNotice | null;
+  onNotice: (notice: MessageNotice) => void;
+  onToggleLike: (message: ChatMessage) => void;
+};
+
+function ChatOverlays({ screen, notice, onNotice, onToggleLike }: OverlaysProps) {
   const { t } = useTranslation('chat');
   const { t: tUi } = useTranslation('ui');
-  const [notice, setNotice] = useNotice();
   const photoNotice = screen.photoFlow.notice;
   return (
     <>
-      {notice ? <Toast tone="success" message={t(`actions.${notice}`)} /> : null}
+      {notice ? (
+        <Toast
+          tone={notice === 'likeFailed' ? 'info' : 'success'}
+          message={t(`actions.${notice}`)}
+        />
+      ) : null}
       {photoNotice ? <Toast tone="info" message={tUi(`photoSource.${photoNotice}`)} /> : null}
       <PhotoSourceSheet
         visible={screen.photoFlow.sheetOpen}
@@ -83,8 +106,10 @@ function ChatOverlays({ screen }: { screen: ReturnType<typeof useNightChatScreen
       <MessageActionsSheet
         message={screen.selected}
         onClose={() => screen.select(null)}
-        onDone={setNotice}
+        onDone={onNotice}
+        onToggleLike={onToggleLike}
       />
+      <ChatLikersSheet message={screen.likersOf} onClose={() => screen.openLikers(null)} />
     </>
   );
 }

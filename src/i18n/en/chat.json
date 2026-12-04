@@ -41,7 +41,17 @@
     "reported": "Report sent. Thank you.",
     "blocked": "User blocked.",
     "copyText": "Copy text",
-    "copyTitle": "Message actions"
+    "copyTitle": "Message actions",
+    "like": "Like",
+    "unlike": "Unlike",
+    "likeFailed": "We couldn't send your like. Try again."
   },
-  "back": "Back"
+  "back": "Back",
+  "likes_one": "{{count}} like",
+  "likes_other": "{{count}} likes",
+  "likesOpen": "See who liked it",
+  "likedBy": "Liked by",
+  "noLikes": "Nobody has liked it yet.",
+  "likersError": "We couldn't load who liked it.",
+  "close": "Close"
 }

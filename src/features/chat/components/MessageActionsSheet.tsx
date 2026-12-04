@@ -12,27 +12,34 @@ import { spacing } from '@/theme/tokens';
 import type { ChatMessage } from '../domain/messages';
 import { useBlockChatUser, useReportChatMessage } from '../hooks';
 
-export type MessageNotice = 'reported' | 'blocked';
+export type MessageNotice = 'reported' | 'blocked' | 'likeFailed';
 
 type Props = {
   message: ChatMessage | null;
   onClose: () => void;
   onDone: (notice: MessageNotice) => void;
+  onToggleLike: (message: ChatMessage) => void;
 };
 
-// Long press on a message: copy its text (mine too) and, on other people's, the moderation entry point
+// Long press on a message: like, copy its text (mine too) and, on other people's, the moderation entry point
 // (principle 7): block asks for confirmation, report does not.
-export function MessageActionsSheet({ message, onClose, onDone }: Props) {
+export function MessageActionsSheet({ message, onClose, onDone, onToggleLike }: Props) {
   return (
     <Sheet visible={message !== null} onClose={onClose}>
       {message ? (
-        <Actions key={message.id} message={message} onClose={onClose} onDone={onDone} />
+        <Actions
+          key={message.id}
+          message={message}
+          onClose={onClose}
+          onDone={onDone}
+          onToggleLike={onToggleLike}
+        />
       ) : null}
     </Sheet>
   );
 }
 
-function Actions({ message, onClose, onDone }: Props & { message: ChatMessage }) {
+function Actions({ message, onClose, onDone, onToggleLike }: Props & { message: ChatMessage }) {
   const [confirming, setConfirming] = useState(false);
   const finish = (notice: MessageNotice) => {
     onClose();
@@ -47,6 +54,7 @@ function Actions({ message, onClose, onDone }: Props & { message: ChatMessage })
       onClose={onClose}
       onReported={() => finish('reported')}
       onBlock={() => setConfirming(true)}
+      onToggleLike={onToggleLike}
     />
   );
 }
@@ -56,9 +64,10 @@ type ChoicesProps = {
   onClose: () => void;
   onReported: () => void;
   onBlock: () => void;
+  onToggleLike: (message: ChatMessage) => void;
 };
 
-function Choices({ message, onClose, onReported, onBlock }: ChoicesProps) {
+function Choices({ message, onClose, onReported, onBlock, onToggleLike }: ChoicesProps) {
   const { t } = useTranslation('chat');
   const report = useReportChatMessage();
   const copyable = message.kind === 'text' && Boolean(message.text);
@@ -69,6 +78,14 @@ function Choices({ message, onClose, onReported, onBlock }: ChoicesProps) {
           ? t('actions.copyTitle')
           : t('actions.title', { handle: formatHandle(message.handle) })}
       </Text>
+      <Button
+        label={t(message.likedByMe ? 'actions.unlike' : 'actions.like')}
+        variant="ghost"
+        onPress={() => {
+          onToggleLike(message);
+          onClose();
+        }}
+      />
       {copyable ? (
         <Button
           label={t('actions.copyText')}

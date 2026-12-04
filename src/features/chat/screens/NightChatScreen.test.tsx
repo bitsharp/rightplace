@@ -23,6 +23,9 @@ jest.mock('../useNightChatScreen', () => ({
     follow: jest.fn(),
     select: jest.fn(),
     selected: null,
+    likersOf: null,
+    openLikers: jest.fn(),
+    toggleLike: jest.fn(),
     viewer: { photos: [], index: null, open: jest.fn(), close: jest.fn() },
     photoFlow: {
       sheetOpen: false,
