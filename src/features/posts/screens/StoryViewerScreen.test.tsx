@@ -126,4 +126,16 @@ describe('StoryViewerScreen', () => {
     expect(close.width).toBeGreaterThanOrEqual(heights.minTapTarget);
     expect(close.height).toBeGreaterThanOrEqual(heights.minTapTarget);
   });
+
+  it('la foto dell’autore nell’intestazione si ingrandisce con la pressione lunga (il tocco apre il profilo)', async () => {
+    mockAvatars.u1 = 'https://signed.test/a/u1';
+    await render(<StoryViewerScreen userId="u1" />);
+    const face = screen.getByRole('button', { name: 'ui:avatar.enlarge' });
+    await fireEvent.press(face);
+    expect(mockOpenAuthor).toHaveBeenCalledTimes(1);
+    await fireEvent(face, 'longPress');
+    // the screen is a native modal layer of its own: its own viewer host shows the photo
+    expect(screen.getAllByTestId('photo-viewer-modal')).toHaveLength(1);
+    delete mockAvatars.u1;
+  });
 });

@@ -1,6 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Platform } from 'react-native';
 
+import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
 import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 import { createQueryWrapper } from '@/test/queryWrapper';
 
@@ -21,6 +23,7 @@ const invoke = fakeSupabase.functions.invoke;
 const urls = (list: { userId: string; url: string }[]) => ({ data: { urls: list }, error: null });
 
 beforeEach(() => {
+  useAvatarViewer.setState({ photo: null, hosts: [] });
   jest.replaceProperty(Platform, 'OS', 'android');
   mockPick.mockResolvedValue({ status: 'cancelled' });
   invoke.mockResolvedValue(urls([]));
@@ -32,6 +35,7 @@ function Harness() {
     <>
       <AvatarEditor handle="lince.rosso" editor={editor} />
       <AvatarEditorNotice editor={editor} />
+      <AvatarViewerHost />
     </>
   );
 }

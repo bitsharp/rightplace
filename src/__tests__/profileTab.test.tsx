@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
 import { renderApp } from '@/test/appFlows';
 import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 import { seedFeedBackend, type FakePost } from '@/test/feedBackend';
@@ -70,6 +71,13 @@ describe('tab Profilo in stile Instagram', () => {
       screen.getByText('friends:meta({"age":"25–34","gender":"friends:gender.female"})'),
     ).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'profile:avatar.change' })).toBeOnTheScreen();
+  });
+
+  it('l’app monta un solo host del viewer delle foto profilo, alla radice', async () => {
+    seed();
+    await renderApp('ready', '/profile');
+    await screen.findByText('12');
+    expect(useAvatarViewer.getState().hosts).toHaveLength(1);
   });
 
   it('i contatori leggono il server: get_profile_summary del mio id', async () => {

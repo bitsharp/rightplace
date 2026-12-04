@@ -30,6 +30,8 @@ export function DmRow({ thread, avatarPhoto, onPress }: Props) {
         initial={handle.charAt(1)}
         size={44}
         photo={avatarPhoto}
+        enlarge="longPress"
+        onPress={() => onPress(thread)}
       />
       <View style={styles.body}>
         <Text variant="display17" numberOfLines={1}>

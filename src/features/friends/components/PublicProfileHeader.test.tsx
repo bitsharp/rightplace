@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
 import type { ProfileSummary } from '@/features/profile/summary/api';
 
 import type { SearchResult } from '../api';
@@ -33,14 +35,17 @@ const baseSummary: ProfileSummary = {
 const onMore = jest.fn();
 const renderHeader = (avatarPhoto?: { uri: string; cacheKey: string }, onMessage?: () => void) =>
   render(
-    <PublicProfileHeader
-      person={person}
-      summary={null}
-      avatarPhoto={avatarPhoto}
-      onAction={jest.fn()}
-      onMore={onMore}
-      onMessage={onMessage}
-    />,
+    <>
+      <PublicProfileHeader
+        person={person}
+        summary={null}
+        avatarPhoto={avatarPhoto}
+        onAction={jest.fn()}
+        onMore={onMore}
+        onMessage={onMessage}
+      />
+      <AvatarViewerHost />
+    </>,
   );
 
 const renderWithBio = (bio: string | null) =>
@@ -54,6 +59,8 @@ const renderWithBio = (bio: string | null) =>
   );
 
 describe('PublicProfileHeader', () => {
+  beforeEach(() => useAvatarViewer.setState({ photo: null, hosts: [] }));
+
   it('toccando la foto visibile la apre a schermo intero', async () => {
     await renderHeader({ uri: 'https://signed.test/u1', cacheKey: 'u1' });
     await fireEvent.press(screen.getByRole('button', { name: 'profile:avatar.enlarge' }));

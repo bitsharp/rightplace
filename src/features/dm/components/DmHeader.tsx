@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Avatar, type AvatarPhoto } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { enlargeBy } from '@/components/ui/enlargeBy';
 import { avatarIntent } from '@/features/friends/domain/avatarColor';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { colors, heights, spacing } from '@/theme/tokens';
@@ -41,6 +42,7 @@ export function DmHeader({ handle, avatarPhoto, onBack, onOpenProfile }: Props) 
           initial={shown.charAt(1)}
           size={40}
           photo={avatarPhoto}
+          {...enlargeBy(handle === null ? undefined : onOpenProfile)}
         />
         <Text accessibilityRole="header" variant="display17" numberOfLines={1} style={styles.name}>
           {shown}

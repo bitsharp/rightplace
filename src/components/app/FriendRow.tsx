@@ -9,6 +9,7 @@ import {
   type FollowButtonState,
   type FollowStatus,
 } from '@/features/friends/domain/followButton';
+import { enlargeBy } from '@/components/ui/enlargeBy';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { colors, heights, spacing } from '@/theme/tokens';
 
@@ -52,7 +53,12 @@ export function FriendRow({
       onLongPress={onLongPress}
       style={rowStyles.row}
     >
-      <Avatar intent={avatarIntent(handle)} initial={publicHandle.charAt(1)} photo={avatarPhoto} />
+      <Avatar
+        intent={avatarIntent(handle)}
+        initial={publicHandle.charAt(1)}
+        photo={avatarPhoto}
+        {...enlargeBy(onPress)}
+      />
       <View style={rowStyles.texts}>
         <Text variant="body15Strong" numberOfLines={1} ellipsizeMode="tail">
           {publicHandle}

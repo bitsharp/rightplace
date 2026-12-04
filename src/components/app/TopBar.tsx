@@ -64,7 +64,14 @@ export function TopBar({
           onPress={onOpenProfile}
           style={styles.handle}
         >
-          <Avatar intent="neutral" initial={handle.charAt(0)} size={24} photo={myPhoto} />
+          <Avatar
+            intent="neutral"
+            initial={handle.charAt(0)}
+            size={24}
+            photo={myPhoto}
+            enlarge="longPress"
+            onPress={onOpenProfile}
+          />
           <Text variant="display17">{formatHandle(handle)}</Text>
           <Icon name="chevronDown" size={12} strokeWidth={2.6} />
         </Pressable>
@@ -150,6 +157,7 @@ function StoryStrip({ stories, onOpenStory }: Pick<Props, 'stories' | 'onOpenSto
             tone={story.tone}
             seen={story.seen === true}
             photo={story.photo}
+            onPress={() => onOpenStory(story.id)}
           />
           <Text
             variant="body11Medium"

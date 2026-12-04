@@ -60,6 +60,8 @@ function ActivityRow({ item, photo, onPress, onOpenActor }: RowProps) {
           size={36}
           initial={item.actorHandle.replace(/^@/, '').charAt(0)}
           photo={photo}
+          enlarge="longPress"
+          onPress={onOpenActor}
         />
       </ProfileLink>
       <Pressable accessibilityRole="button" onPress={onPress} style={styles.target}>

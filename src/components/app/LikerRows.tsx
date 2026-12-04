@@ -30,6 +30,8 @@ export function LikerRows({ likers, avatarUrls, onOpenProfile }: Props) {
               size={36}
               initial={liker.handle.replace(/^@/, '').charAt(0)}
               photo={avatarPhotoFor(avatarUrls, liker.userId)}
+              enlarge="longPress"
+              onPress={() => onOpenProfile(liker.handle)}
             />
           </ProfileLink>
           <ProfileLink

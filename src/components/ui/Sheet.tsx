@@ -13,6 +13,7 @@ import {
 import { KeyboardAvoidingView, KeyboardProvider } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { shouldDismissSheet } from './sheetGesture';
@@ -107,6 +108,8 @@ export function Sheet({ visible, onClose, onDismiss, children }: Props) {
             </Animated.View>
           </View>
         </KeyboardAvoidingView>
+        {/* Avatars inside the sheet enlarge in a viewer presented from this Modal (see AvatarViewerHost). */}
+        <AvatarViewerHost />
       </KeyboardProvider>
     </Modal>
   );

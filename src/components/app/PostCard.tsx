@@ -8,6 +8,7 @@ import { Icon } from '@/components/ui/Icon';
 import { MonoLabel } from '@/components/ui/MonoLabel';
 import { ProfileLink } from '@/components/ui/ProfileLink';
 import { Text } from '@/components/ui/Text';
+import { enlargeBy } from '@/components/ui/enlargeBy';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { confirmFeedback } from '@/lib/haptics';
 import { colors, radius, spacing } from '@/theme/tokens';
@@ -63,6 +64,7 @@ export function PostCard({
             size={36}
             initial={handle.replace(/^@/, '').charAt(0)}
             photo={avatarPhoto}
+            {...enlargeBy(onOpenAuthor)}
           />
         </AuthorLink>
         <View style={styles.headerTexts}>

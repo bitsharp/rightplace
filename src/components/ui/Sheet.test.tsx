@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Platform, StyleSheet, Text } from 'react-native';
 
+import { Avatar } from './Avatar';
+import { useAvatarViewer } from './avatarViewerStore';
 import { Sheet } from './Sheet';
 
 const mockInsets = { top: 47, bottom: 34, left: 0, right: 0 };
@@ -102,5 +104,23 @@ describe('Sheet', () => {
     const scroll = screen.getByTestId('sheet-content');
     expect(scroll.props.keyboardShouldPersistTaps).toBe('handled');
     expect(screen.getByText('contenuto')).toBeOnTheScreen();
+  });
+});
+
+describe('Sheet: avatar ingrandibili dentro il foglio', () => {
+  it('il foglio ha il suo host: la foto si apre da dentro il Modal, un solo viewer', async () => {
+    useAvatarViewer.setState({ photo: null, hosts: [] });
+    await render(
+      <Sheet visible onClose={jest.fn()}>
+        <Avatar
+          intent="going"
+          initial="v"
+          photo={{ uri: 'https://signed.test/a/v', cacheKey: 'u' }}
+          enlarge="tap"
+        />
+      </Sheet>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:avatar.enlarge' }));
+    expect(screen.getAllByTestId('photo-viewer-modal')).toHaveLength(1);
   });
 });

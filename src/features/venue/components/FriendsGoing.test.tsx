@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
+
 import type { VenueFriend } from '../api';
 import { FriendsGoing } from './FriendsGoing';
 
@@ -97,5 +99,25 @@ describe('FriendsGoing', () => {
     );
     expect(screen.getByTestId('friend-faces')).toBeOnTheScreen();
     expect(screen.queryByTestId('avatar-image', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('i volti si ingrandiscono con la pressione lunga e il tocco apre sempre il profilo', async () => {
+    const onOpenFriend = jest.fn();
+    await render(
+      <FriendsGoing
+        friends={friends}
+        urls={{ 'u-volpe': 'https://signed.test/a/v' }}
+        onSeeAll={jest.fn()}
+        onOpenFriend={onOpenFriend}
+      />,
+    );
+    const face = screen.getByRole('button', { name: 'ui:avatar.enlarge' });
+    await fireEvent.press(face);
+    expect(onOpenFriend).toHaveBeenCalledWith('volpe.viola');
+    await fireEvent(face, 'longPress');
+    expect(useAvatarViewer.getState().photo).toEqual({
+      uri: 'https://signed.test/a/v',
+      cacheKey: 'u-volpe',
+    });
   });
 });

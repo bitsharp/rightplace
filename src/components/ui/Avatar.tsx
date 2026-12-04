@@ -1,9 +1,11 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState, type ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { colors, fonts } from '@/theme/tokens';
 
+import { useAvatarViewer } from './avatarViewerStore';
 import { Text } from './Text';
 
 export type AvatarIntent = 'going' | 'maybe' | 'neutral';
@@ -12,7 +14,17 @@ export type AvatarIntent = 'going' | 'maybe' | 'neutral';
 // stable name, and never on disk (principle 1: the photo is private to the owner and accepted followers).
 export type AvatarPhoto = { uri: string; cacheKey: string };
 
-type Props = {
+// Where a visible photo can be enlarged (full screen, one shared viewer: AvatarViewerHost):
+//  - 'tap' where tapping the avatar does nothing else;
+//  - 'longPress' where the tap already does something (opens a profile, a story...): `onPress` is that same action,
+//    because the avatar then sits between the touch and the row around it.
+// Without the prop, or with only the initial (no photo granted by the server), the avatar is inert.
+type EnlargeProps =
+  | { enlarge?: undefined; onPress?: undefined }
+  | { enlarge: 'tap'; onPress?: undefined }
+  | { enlarge: 'longPress'; onPress?: () => void };
+
+type Props = EnlargeProps & {
   intent: AvatarIntent;
   initial?: string;
   size?: number;
@@ -37,10 +49,11 @@ function usePhotoFailed(uri: string | undefined) {
   };
 }
 
-export function Avatar({ intent, initial, size = 44, photo, onPhotoSettled }: Props) {
+export function Avatar(props: Props) {
+  const { intent, initial, size = 44, photo, onPhotoSettled } = props;
   const { failed, markFailed } = usePhotoFailed(photo?.uri);
   const showPhoto = photo !== undefined && !failed;
-  return (
+  const circle = (
     <View
       testID="avatar"
       accessibilityElementsHidden
@@ -70,6 +83,40 @@ export function Avatar({ intent, initial, size = 44, photo, onPhotoSettled }: Pr
         </Text>
       ) : null}
     </View>
+  );
+  if (props.enlarge === undefined || !showPhoto) return circle;
+  return (
+    <Enlarger photo={photo} mode={props.enlarge} onPress={props.onPress}>
+      {circle}
+    </Enlarger>
+  );
+}
+
+type EnlargerProps = {
+  photo: AvatarPhoto;
+  mode: 'tap' | 'longPress';
+  onPress?: () => void;
+  children: ReactElement;
+};
+
+function Enlarger({ photo, mode, onPress, children }: EnlargerProps) {
+  const { t } = useTranslation('ui');
+  const open = useAvatarViewer((state) => state.open);
+  const enlarge = () => open(photo);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('avatar.enlarge')}
+      accessibilityHint={mode === 'longPress' ? t('avatar.enlargeHint') : undefined}
+      accessibilityActions={[{ name: 'enlarge', label: t('avatar.enlarge') }]}
+      onAccessibilityAction={enlarge}
+      // `disabled={false}` makes the avatar the touch target even without a tap action of its own
+      disabled={false}
+      onPress={mode === 'tap' ? enlarge : onPress}
+      onLongPress={mode === 'longPress' ? enlarge : undefined}
+    >
+      {children}
+    </Pressable>
   );
 }
 

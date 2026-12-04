@@ -152,5 +152,9 @@
     "unavailable": "Messaggio non disponibile",
     "cancel": "Annulla risposta",
     "openQuote": "Vai al messaggio citato"
+  },
+  "avatar": {
+    "enlarge": "Ingrandisci foto",
+    "enlargeHint": "Tieni premuto per ingrandire la foto profilo"
   }
 }

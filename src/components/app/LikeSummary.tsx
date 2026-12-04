@@ -34,6 +34,8 @@ export function LikeSummary({ label, accessibilityLabel, topLiker, photo, onPres
           size={18}
           initial={topLiker.handle.replace(/^@/, '').charAt(0)}
           photo={photo}
+          enlarge="longPress"
+          onPress={onPress}
         />
         <View style={styles.badge}>
           <Icon name="heart" size={10} color="going" filled />

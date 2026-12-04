@@ -14,8 +14,10 @@ import { useNotificationRuntime } from '@/features/notifications/useNotification
 import { useUsageTracking } from '@/features/usage/useUsageTracking';
 import { useCoarseLocationSync } from '@/features/profile/location';
 import { useDeviceLanguageSync } from '@/i18n/useDeviceLanguageSync';
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
 import { colors } from '@/theme/tokens';
 
+import { AvatarViewerHost } from './AvatarViewerHost';
 import { BootScreen } from './BootScreen';
 import { LinkActionsHost } from './LinkActionsHost';
 
@@ -45,6 +47,8 @@ function AppStack({ status }: { status: Exclude<SessionStatus, 'loading'> }) {
       <PrePermissionSheet />
       <LinkActionsHost />
       <FeedbackHost />
+      {/* The only profile-photo viewer of the app (one more inside each Modal that shows avatars). */}
+      <AvatarViewerHost />
       <AppScreens
         status={status}
         canOpenCreatorRoutes={canOpenCreatorRoutes}
@@ -156,6 +160,7 @@ function useClearCacheOnSignOut(userId: string | null) {
     if (userId === null) {
       queryClient.clear();
       resetSeenStories();
+      useAvatarViewer.getState().close();
     }
   }, [userId, queryClient]);
 }

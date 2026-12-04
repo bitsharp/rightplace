@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
 import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 import { createQueryWrapper } from '@/test/queryWrapper';
 
@@ -136,5 +137,28 @@ describe('ActivityScreen', () => {
     setFakeRpc({ get_my_activity: [] });
     await render(<ActivityScreen />, { wrapper: createQueryWrapper().Wrapper });
     expect(await screen.findByText('notifications:activity.empty')).toBeOnTheScreen();
+  });
+
+  it('la foto di chi ha agito si ingrandisce con la pressione lunga; chi chiede di seguire non ne ha una da mostrare', async () => {
+    setFakeRpc({ get_my_activity: ITEMS });
+    fakeSupabase.functions.invoke.mockResolvedValue({
+      data: {
+        urls: [
+          { userId: 'u-volpe.viola', url: 'https://signed.test/a/v' },
+          { userId: 'u-gatto.nero', url: 'https://signed.test/a/g' },
+        ],
+      },
+      error: null,
+    });
+    await render(<ActivityScreen />, { wrapper: createQueryWrapper().Wrapper });
+    const faces = await screen.findAllByRole('button', { name: 'ui:avatar.enlarge' });
+    expect(faces).toHaveLength(2);
+    await fireEvent.press(faces[0] as never);
+    expect(mockPush).toHaveBeenCalled();
+    await fireEvent(faces[1] as never, 'longPress');
+    expect(useAvatarViewer.getState().photo).toEqual({
+      uri: 'https://signed.test/a/g',
+      cacheKey: 'u-gatto.nero',
+    });
   });
 });

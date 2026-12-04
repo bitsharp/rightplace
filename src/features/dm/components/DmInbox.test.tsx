@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 
-import { setFakeRpc } from '@/test/fakeSupabase';
+import { useAvatarViewer } from '@/components/ui/avatarViewerStore';
+import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 import { createQueryWrapper } from '@/test/queryWrapper';
 
 import { DmInbox } from './DmInbox';
@@ -65,5 +66,21 @@ describe('DmInbox', () => {
     const { Wrapper } = createQueryWrapper();
     await render(<DmInbox />, { wrapper: Wrapper });
     expect(await screen.findByText('dm:inbox.loadError')).toBeOnTheScreen();
+  });
+
+  it('la foto dell’amico nella riga si ingrandisce con la pressione lunga e il tocco apre la conversazione', async () => {
+    fakeSupabase.functions.invoke.mockResolvedValue({
+      data: { urls: [{ userId: 'u-volpe', url: 'https://signed.test/a/v' }] },
+      error: null,
+    });
+    await open([thread()]);
+    const face = await screen.findByRole('button', { name: 'ui:avatar.enlarge' });
+    await fireEvent.press(face);
+    expect(mockPush).toHaveBeenCalled();
+    await fireEvent(face, 'longPress');
+    expect(useAvatarViewer.getState().photo).toEqual({
+      uri: 'https://signed.test/a/v',
+      cacheKey: 'u-volpe',
+    });
   });
 });

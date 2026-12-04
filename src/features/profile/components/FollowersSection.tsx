@@ -24,6 +24,8 @@ export function FollowersSection() {
   const followers = useFollowers();
   const remove = useRemoveFollower();
   const router = useRouter();
+  const openPerson = (personHandle: string) =>
+    router.push({ pathname: '/u/[handle]', params: { handle: personHandle } });
   // Only followers I follow back show their photo: the server decides, the others keep the initial.
   const avatars = useAvatarUrls(followers.data?.map((person) => person.userId) ?? []);
   if (!followers.data) return null;
@@ -38,15 +40,15 @@ export function FollowersSection() {
             <Pressable
               accessibilityRole="link"
               accessibilityLabel={handle}
-              onPress={() =>
-                router.push({ pathname: '/u/[handle]', params: { handle: person.handle } })
-              }
+              onPress={() => openPerson(person.handle)}
               style={styles.person}
             >
               <Avatar
                 intent={avatarIntent(person.handle)}
                 initial={handle.charAt(1)}
                 photo={avatarPhotoFor(avatars, person.userId)}
+                enlarge="longPress"
+                onPress={() => openPerson(person.handle)}
               />
               <View style={rowStyles.texts}>
                 <Text variant="body15Strong" numberOfLines={1} ellipsizeMode="tail">

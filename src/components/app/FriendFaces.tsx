@@ -38,15 +38,18 @@ export function FriendFaces({
   onPressFace,
 }: Props) {
   if (friends.length === 0) return null;
-  const avatarOf = (friend: FriendFace) => (
-    <Avatar
-      intent={avatarIntent(friend.handle)}
-      initial={friend.handle.charAt(0)}
-      size={size}
-      photo={avatarPhotoFor(urls, friend.userId)}
-      onPhotoSettled={onFaceSettled ? () => onFaceSettled(friend.userId) : undefined}
-    />
-  );
+  const avatarOf = (friend: FriendFace) => {
+    const common = {
+      intent: avatarIntent(friend.handle),
+      initial: friend.handle.charAt(0),
+      size,
+      photo: avatarPhotoFor(urls, friend.userId),
+      onPhotoSettled: onFaceSettled ? () => onFaceSettled(friend.userId) : undefined,
+    };
+    // Faces that link to a profile enlarge on a long press; a marker (no link) is one bitmap and never reacts.
+    if (!onPressFace) return <Avatar {...common} />;
+    return <Avatar {...common} enlarge="longPress" onPress={() => onPressFace(friend.handle)} />;
+  };
   const shown = friends.slice(0, max);
   const more = friends.length - shown.length;
   return (

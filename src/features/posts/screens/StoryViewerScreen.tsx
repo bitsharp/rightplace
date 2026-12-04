@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
 import { PhotoViewer } from '@/components/app/PhotoViewer';
 import { PhotoFrame } from '@/components/app/PhotoFrame';
 import { PostSocialActions } from '@/components/app/PostCard';
@@ -66,6 +67,8 @@ export function StoryViewerScreen({ userId }: { userId: string }) {
         )}
       />
       <CommentsSheet postId={viewer.commentsFor} onClose={() => viewer.openComments(null)} />
+      {/* A fullScreenModal is its own native layer: the face in the header enlarges in a viewer mounted here. */}
+      <AvatarViewerHost />
       <PhotoViewer
         photos={
           zoomed ? [{ id: zoomed.id, uri: viewer.photoUrls[zoomed.id], cacheKey: zoomed.id }] : []
@@ -100,6 +103,8 @@ function StoryHeader({ top, first, avatarUrls, onClose, onOpenAuthor }: HeaderPr
             size={36}
             initial={first.authorHandle.replace(/^@/, '').charAt(0)}
             photo={avatarPhotoFor(avatarUrls, first.authorId)}
+            enlarge="longPress"
+            onPress={onOpenAuthor}
           />
         </ProfileLink>
       ) : null}

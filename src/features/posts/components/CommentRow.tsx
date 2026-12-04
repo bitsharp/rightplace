@@ -62,6 +62,8 @@ export function CommentRow({
           size={isReply ? 24 : 28}
           initial={comment.handle.replace(/^@/, '').charAt(0)}
           photo={avatarPhotoFor(avatars, comment.userId)}
+          enlarge="longPress"
+          onPress={() => onOpenAuthor(comment)}
         />
       </ProfileLink>
       <View style={styles.body}>

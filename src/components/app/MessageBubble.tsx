@@ -92,6 +92,7 @@ export function MessageBubble({
               size={SENDER_AVATAR}
               initial={senderAvatar.initial}
               photo={senderAvatar.photo}
+              enlarge="tap"
             />
           ) : null}
           <Text variant="body12" color="maybe">
