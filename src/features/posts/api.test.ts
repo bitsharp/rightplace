@@ -4,6 +4,8 @@ import { fakeSupabase } from '@/test/fakeSupabase';
 import {
   addComment,
   createPost,
+  fetchCommentLikers,
+  setCommentLike,
   deleteComment,
   deletePost,
   fetchComments,
@@ -257,11 +259,16 @@ describe('commenti', () => {
     can_delete: true,
   };
 
-  it('fetchComments converte le righe e passa il cursore', async () => {
+  it('fetchComments converte le righe e passa il cursore (server senza i campi nuovi: valori neutri)', async () => {
     respondWith([commentRow]);
     await expect(fetchComments('p1', '2026-11-09T11:00:00Z')).resolves.toEqual([
       {
         id: 'c1',
+        parentId: null,
+        likeCount: 0,
+        likedByMe: false,
+        replyCount: 0,
+        topLiker: null,
         userId: 'u2',
         handle: 'gatto.blu',
         text: 'bella',
@@ -274,6 +281,64 @@ describe('commenti', () => {
       p_post_id: 'p1',
       p_before: '2026-11-09T11:00:00Z',
       p_limit: 30,
+    });
+  });
+
+  it('fetchComments legge risposte, like e il liker da mostrare', async () => {
+    respondWith([
+      {
+        ...commentRow,
+        comment_id: 'r1',
+        parent_id: 'c1',
+        like_count: 2,
+        liked_by_me: true,
+        reply_count: 0,
+        top_liker: { user_id: 'u3', handle: 'orso.verde' },
+      },
+    ]);
+    await expect(fetchComments('p1')).resolves.toMatchObject([
+      {
+        id: 'r1',
+        parentId: 'c1',
+        likeCount: 2,
+        likedByMe: true,
+        topLiker: { userId: 'u3', handle: 'orso.verde' },
+      },
+    ]);
+  });
+
+  it('addComment come risposta passa il commento principale', async () => {
+    respondWith([{ comment_id: 'c9', created_at: '2026-11-09T12:00:00Z' }]);
+    await addComment('p1', '@gatto.blu ciao', 'c1');
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('add_post_comment', {
+      p_post_id: 'p1',
+      p_text: '@gatto.blu ciao',
+      p_parent_id: 'c1',
+    });
+  });
+
+  it('setCommentLike manda lo stato voluto e restituisce il contatore del server', async () => {
+    respondWith([{ like_count: 3, liked_by_me: true }]);
+    await expect(setCommentLike('c1', true)).resolves.toEqual({ likeCount: 3, likedByMe: true });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('set_post_comment_like', {
+      p_comment_id: 'c1',
+      p_liked: true,
+    });
+  });
+
+  it('COMMENT_NOT_FOUND è un errore tipizzato', async () => {
+    respondWith(null, { message: 'COMMENT_NOT_FOUND' });
+    await expect(setCommentLike('c1', true)).rejects.toEqual(new RpcError('COMMENT_NOT_FOUND'));
+  });
+
+  it('fetchCommentLikers converte l’elenco di chi ha messo like', async () => {
+    respondWith([{ user_id: 'u3', handle: 'orso.verde', created_at: '2026-11-09T12:00:00Z' }]);
+    await expect(fetchCommentLikers('c1')).resolves.toEqual([
+      { userId: 'u3', handle: 'orso.verde', likedAt: '2026-11-09T12:00:00Z' },
+    ]);
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_post_comment_likers', {
+      p_comment_id: 'c1',
+      p_limit: 100,
     });
   });
 

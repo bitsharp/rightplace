@@ -3,7 +3,7 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-qu
 import { useManualRefresh } from '@/lib/useManualRefresh';
 
 import {
-  COMMENTS_PAGE_SIZE,
+  fetchCommentLikers,
   fetchComments,
   fetchFeedPage,
   fetchPost,
@@ -15,9 +15,12 @@ import {
   FEED_PAGE_SIZE,
   USER_POSTS_PAGE_SIZE,
 } from './api';
+import { groupThreads } from './domain/comments';
+import { nextCommentsCursor } from './domain/commentPages';
 import { nextCursor } from './domain/feedPages';
 import type { FeedCursor, PostComment } from './domain/types';
 import {
+  commentLikersKey,
   commentsKey,
   FEED_KEY,
   POST_TARGET_KEY,
@@ -29,6 +32,7 @@ import {
 } from './keys';
 
 export * from './keys';
+export * from './commentMutations';
 export * from './mutations';
 
 // Signed URLs live 1 hour: renew a little before.
@@ -119,18 +123,19 @@ export function useStoryPosts(userId: string, enabled = true) {
   });
 }
 
-// The server returns newest first; the sheet reads oldest first.
+// The server returns newest first; the sheet reads oldest first, each top-level comment followed by its replies.
 export function useComments(postId: string) {
   const query = useInfiniteQuery({
     queryKey: commentsKey(postId),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam }) => fetchComments(postId, pageParam),
-    getNextPageParam: (lastPage: PostComment[]) =>
-      lastPage.length < COMMENTS_PAGE_SIZE ? undefined : lastPage[lastPage.length - 1]?.createdAt,
+    getNextPageParam: (lastPage: PostComment[]) => nextCommentsCursor(lastPage),
     meta: PRIVATE,
   });
+  const comments = (query.data?.pages.flat() ?? []).slice().reverse();
   return {
-    comments: (query.data?.pages.flat() ?? []).slice().reverse(),
+    comments,
+    threads: groupThreads(comments),
     isLoading: query.isLoading,
     isError: query.isError,
     hasOlder: query.hasNextPage,
@@ -138,6 +143,16 @@ export function useComments(postId: string) {
       if (query.hasNextPage && !query.isFetchingNextPage) void query.fetchNextPage();
     },
   };
+}
+
+// Who liked a comment: whoever can see the comment may ask (the server leaves out blocked people).
+export function useCommentLikers(commentId: string | null) {
+  return useQuery({
+    queryKey: commentLikersKey(commentId ?? ''),
+    queryFn: () => fetchCommentLikers(commentId ?? ''),
+    enabled: commentId !== null,
+    meta: PRIVATE,
+  });
 }
 
 export function usePostPhotoUrls(postIds: string[]): Record<string, string> {

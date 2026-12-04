@@ -26,7 +26,29 @@
     "close": "Chiudi",
     "delete": "Elimina commento",
     "a11yMine": "Il tuo commento",
-    "hint": "Tocco lungo per segnalare"
+    "hint": "Tocco lungo per segnalare",
+    "age": {
+      "now": "ora",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} g",
+      "weeks": "{{count}} sett."
+    },
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} like",
+    "like": "Metti like al commento",
+    "unlike": "Togli il like al commento",
+    "reply": "Rispondi",
+    "showReplies_one": "Mostra {{count}} risposta",
+    "showReplies_other": "Mostra {{count}} risposte",
+    "hideReplies": "Nascondi risposte",
+    "replyingTo": "Stai rispondendo a {{handle}}",
+    "cancelReply": "Annulla la risposta",
+    "likedBy": "Piace a",
+    "noLikes": "Nessuno ha ancora messo like.",
+    "likersError": "Non riusciamo a caricare chi ha messo like.",
+    "likesOpen": "Vedi chi ha messo like",
+    "back": "Indietro"
   },
   "actions": {
     "postTitle": "Azioni sul post di {{handle}}",

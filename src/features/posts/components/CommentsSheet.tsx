@@ -1,25 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
-import { LinkedText } from '@/components/ui/LinkedText';
-import { ProfileLink } from '@/components/ui/ProfileLink';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { Toast } from '@/components/ui/Toast';
-import { Avatar } from '@/components/ui/Avatar';
-import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
-import { useAvatarUrls } from '@/features/profile/avatar/hooks';
-import { formatHandle } from '@/features/profile/domain/handle';
 import { useOpenProfile, type ProfileTarget } from '@/features/profile/useOpenProfile';
+import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { useAfterModalDismiss } from '@/lib/useAfterModalDismiss';
-import { colors, radius, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
+import { replyTargetOf, type ReplyTarget } from '../domain/comments';
 import type { PostComment } from '../domain/types';
-import { useComments } from '../hooks';
 import { CommentActions, type CommentNotice } from './CommentActions';
 import { CommentComposer } from './CommentComposer';
+import { CommentLikersView } from './CommentLikersView';
+import { CommentList } from './CommentList';
 
 const NOTICE_MS = 3000;
 
@@ -53,7 +50,7 @@ export function CommentsSheet({ postId, onClose, highlightId = null }: Props) {
   );
 }
 
-// One Modal only: the long-press actions replace the list inside the same sheet (a second Modal
+// One Modal only: the long-press actions and the list of likers replace the list inside the same sheet (a second Modal
 // opened over a closing one is unreliable on iOS).
 type BodyProps = {
   postId: string;
@@ -62,10 +59,15 @@ type BodyProps = {
   onOpenAuthor: (target: ProfileTarget) => void;
 };
 
+type Notice = { kind: 'done'; notice: CommentNotice } | { kind: 'error'; code: string };
+
 function CommentsBody({ postId, highlightId, onClose, onOpenAuthor }: BodyProps) {
   const { t } = useTranslation('feed');
+  const { t: tErrors } = useTranslation('errors');
   const [selected, setSelected] = useState<PostComment | null>(null);
-  const [notice, setNotice] = useState<CommentNotice | null>(null);
+  const [likersOf, setLikersOf] = useState<PostComment | null>(null);
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), NOTICE_MS);
@@ -80,8 +82,17 @@ function CommentsBody({ postId, highlightId, onClose, onOpenAuthor }: BodyProps)
         onBack={() => setSelected(null)}
         onDone={(done) => {
           setSelected(null);
-          setNotice(done);
+          setNotice({ kind: 'done', notice: done });
         }}
+      />
+    );
+  }
+  if (likersOf) {
+    return (
+      <CommentLikersView
+        commentId={likersOf.id}
+        onBack={() => setLikersOf(null)}
+        onOpenProfile={(handle) => onOpenAuthor({ handle, isMine: false })}
       />
     );
   }
@@ -97,100 +108,23 @@ function CommentsBody({ postId, highlightId, onClose, onOpenAuthor }: BodyProps)
         postId={postId}
         highlightId={highlightId}
         onSelect={setSelected}
+        onReply={(comment) => setReplyTo(replyTargetOf(comment))}
+        onOpenLikers={setLikersOf}
         onOpenAuthor={onOpenAuthor}
+        onLikeError={(error) =>
+          setNotice({ kind: 'error', code: rpcErrorCodeOf(error) ?? 'UNKNOWN' })
+        }
       />
-      {notice ? <Toast tone="success" message={t(`actions.${notice}`)} /> : null}
-      <CommentComposer postId={postId} />
-    </View>
-  );
-}
-
-type ListProps = {
-  postId: string;
-  highlightId: string | null;
-  onSelect: (comment: PostComment) => void;
-  onOpenAuthor: (target: ProfileTarget) => void;
-};
-
-function CommentList({ postId, highlightId, onSelect, onOpenAuthor }: ListProps) {
-  const { t } = useTranslation('feed');
-  const { comments, isLoading, isError, hasOlder, loadOlder } = useComments(postId);
-  const scroller = useRef<ScrollViewInstance>(null);
-  const missing = highlightId !== null && !comments.some((comment) => comment.id === highlightId);
-  useEffect(() => {
-    if (missing && hasOlder && !isLoading) loadOlder();
-  }, [missing, hasOlder, isLoading, loadOlder]);
-  // One request for every author; the server only signs the photos I may see.
-  const avatars = useAvatarUrls(comments.map((comment) => comment.userId));
-  const openAuthor = (comment: PostComment) =>
-    onOpenAuthor({ handle: comment.handle, isMine: comment.isMine });
-  if (isError) return <Text color="textSecondary">{t('comments.loadError')}</Text>;
-  if (!isLoading && comments.length === 0) {
-    return <Text color="textSecondary">{t('comments.empty')}</Text>;
-  }
-  return (
-    <ScrollView
-      ref={scroller}
-      testID="comments-list"
-      keyboardShouldPersistTaps="handled"
-      style={styles.list}
-      contentContainerStyle={styles.listContent}
-    >
-      {hasOlder ? (
-        <Button label={t('comments.older')} variant="ghost" size="md" onPress={loadOlder} />
+      {notice?.kind === 'done' ? (
+        <Toast tone="success" message={t(`actions.${notice.notice}`)} />
       ) : null}
-      {comments.map((comment) => (
-        <Pressable
-          key={comment.id}
-          testID={comment.id === highlightId ? 'comment-highlighted' : undefined}
-          accessibilityHint={t('comments.hint')}
-          onLongPress={() => onSelect(comment)}
-          onLayout={
-            comment.id === highlightId
-              ? (event) =>
-                  scroller.current?.scrollTo({ y: event.nativeEvent.layout.y, animated: false })
-              : undefined
-          }
-          style={[styles.comment, comment.id === highlightId && styles.highlighted]}
-        >
-          <ProfileLink handle={comment.handle} onPress={() => openAuthor(comment)}>
-            <Avatar
-              intent={comment.isMine ? 'neutral' : 'going'}
-              size={28}
-              initial={comment.handle.replace(/^@/, '').charAt(0)}
-              photo={avatarPhotoFor(avatars, comment.userId)}
-            />
-          </ProfileLink>
-          <View style={styles.commentBody}>
-            <ProfileLink handle={comment.handle} onPress={() => openAuthor(comment)}>
-              <Text variant="body13Medium" color="textSecondary">
-                {formatHandle(comment.handle)}
-              </Text>
-            </ProfileLink>
-            {/* Inside this Modal the link sheet would be a second Modal: long press opens the comment actions. */}
-            <LinkedText
-              testID="comment-text"
-              text={comment.text}
-              variant="body14"
-              onLinkLongPress={() => onSelect(comment)}
-            />
-          </View>
-        </Pressable>
-      ))}
-    </ScrollView>
+      {notice?.kind === 'error' ? <Toast message={tErrors(`rpc.${notice.code}`)} /> : null}
+      <CommentComposer postId={postId} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   body: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  list: { maxHeight: 320 },
-  listContent: { gap: spacing.md },
-  comment: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm + 2 },
-  highlighted: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.card,
-    padding: spacing.sm,
-  },
-  commentBody: { flex: 1, minWidth: 0, gap: 2 },
 });

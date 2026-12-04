@@ -2,13 +2,8 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import { act } from 'react';
 
 import { useAuthStore } from '@/features/auth/store/authStore';
-import {
-  useCreatePost,
-  useAddComment,
-  useDeleteComment,
-  useDeletePost,
-  useToggleLike,
-} from '@/features/posts/mutations';
+import { useAddComment, useDeleteComment } from '@/features/posts/commentMutations';
+import { useCreatePost, useDeletePost, useToggleLike } from '@/features/posts/mutations';
 import { useRegenerateHandle, useSetHandle } from '@/features/profile/useHandleChange';
 import { useSaveProfile } from '@/features/profile/useSaveProfile';
 import { useDeclare, useUndeclare } from '@/features/venue/hooks';

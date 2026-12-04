@@ -1,22 +1,14 @@
-import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { CHAT_MESSAGES_ROOT_KEY, CHAT_ROOMS_KEY } from '@/features/chat/keys';
 import { useBlockUser } from '@/features/friends/hooks';
 import { invalidateKeys } from '@/features/friends/keys';
 import { confirmFeedback } from '@/lib/haptics';
 
-import {
-  addComment,
-  deleteComment,
-  deletePost,
-  reportComment,
-  reportPost,
-  setPostLike,
-} from './api';
+import { deletePost, reportComment, reportPost, setPostLike } from './api';
 import { patchPost, removePostsWhere, restorePosts, snapshotPosts, type Snapshot } from './cache';
 import { applyLike } from './domain/likes';
 import {
-  commentsKey,
   FEED_KEY,
   POST_ROOT_KEY,
   STORIES_KEY,
@@ -72,30 +64,6 @@ export function useToggleLike() {
     onSuccess: (result, { postId }) =>
       patchPost(queryClient, postId, (post) => ({ ...post, ...result })),
     onError: (_error, _variables, context) => restorePosts(queryClient, context?.snapshot),
-  });
-}
-
-function changeCommentCount(queryClient: QueryClient, postId: string, delta: 1 | -1): void {
-  patchPost(queryClient, postId, (post) => ({
-    ...post,
-    commentCount: Math.max(0, post.commentCount + delta),
-  }));
-  void queryClient.invalidateQueries({ queryKey: commentsKey(postId) });
-}
-
-export function useAddComment(postId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (text: string) => addComment(postId, text),
-    onSuccess: () => changeCommentCount(queryClient, postId, 1),
-  });
-}
-
-export function useDeleteComment(postId: string) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: deleteComment,
-    onSuccess: () => changeCommentCount(queryClient, postId, -1),
   });
 }
 

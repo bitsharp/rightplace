@@ -26,7 +26,29 @@
     "close": "Close",
     "delete": "Delete comment",
     "a11yMine": "Your comment",
-    "hint": "Long press to report"
+    "hint": "Long press to report",
+    "age": {
+      "now": "now",
+      "minutes": "{{count}} min",
+      "hours": "{{count}} h",
+      "days": "{{count}} d",
+      "weeks": "{{count}} w"
+    },
+    "likes_one": "{{count}} like",
+    "likes_other": "{{count}} likes",
+    "like": "Like the comment",
+    "unlike": "Remove your like from the comment",
+    "reply": "Reply",
+    "showReplies_one": "View {{count}} reply",
+    "showReplies_other": "View {{count}} replies",
+    "hideReplies": "Hide replies",
+    "replyingTo": "Replying to {{handle}}",
+    "cancelReply": "Cancel the reply",
+    "likedBy": "Liked by",
+    "noLikes": "Nobody has liked it yet.",
+    "likersError": "We couldn't load who liked it.",
+    "likesOpen": "See who liked it",
+    "back": "Back"
   },
   "actions": {
     "postTitle": "Actions on {{handle}}'s post",

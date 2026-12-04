@@ -24,14 +24,23 @@ export type PostTarget = {
   roomId: string | null;
 };
 
+// The most recent person who liked something, as the server shows it to me (my linked friends first).
+export type TopLiker = { userId: string; handle: string };
+
 export type PostComment = {
   id: string;
+  // Null for a top-level comment; replies have ONE level and point to the top-level comment.
+  parentId: string | null;
   userId: string;
   handle: string;
   text: string;
   createdAt: string;
   isMine: boolean;
   canDelete: boolean;
+  likeCount: number;
+  likedByMe: boolean;
+  replyCount: number;
+  topLiker: TopLiker | null;
 };
 
 export type PostLiker = { userId: string; handle: string; likedAt: string };

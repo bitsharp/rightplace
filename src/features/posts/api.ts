@@ -4,10 +4,10 @@ import { callRpc } from '@/lib/callRpc';
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
 import { supabase } from '@/lib/supabase';
 
+import { COMMENTS_PAGE_SIZE } from './domain/commentPages';
 import type { FeedCursor, FeedPost, PostComment, PostLiker, PostTarget } from './domain/types';
 
 export const FEED_PAGE_SIZE = 20;
-export const COMMENTS_PAGE_SIZE = 30;
 // A multiple of 3: the profile grid has 3 columns, so a full page ends on a full row.
 export const USER_POSTS_PAGE_SIZE = 30;
 
@@ -41,14 +41,21 @@ const createdSchema = z.object({
   expires_at: z.string(),
 });
 const likeSchema = z.object({ like_count: z.number().int(), liked_by_me: z.boolean() });
+// The new fields are optional with neutral defaults: until the migration of prompt 27 is applied the server does not
+// send them and the comments keep working as before.
 const commentSchema = z.object({
   comment_id: z.string(),
+  parent_id: z.string().nullable().default(null),
   user_id: z.string(),
   handle: z.string(),
   text: z.string(),
   created_at: z.string(),
   is_mine: z.boolean(),
   can_delete: z.boolean(),
+  like_count: z.number().int().default(0),
+  liked_by_me: z.boolean().default(false),
+  reply_count: z.number().int().default(0),
+  top_liker: z.object({ user_id: z.string(), handle: z.string() }).nullable().default(null),
 });
 const addedSchema = z.object({ comment_id: z.string(), created_at: z.string() });
 const photoUrlsSchema = z.object({
@@ -179,21 +186,57 @@ export async function fetchComments(postId: string, before?: string): Promise<Po
   );
   return rows.map((row) => ({
     id: row.comment_id,
+    parentId: row.parent_id,
     userId: row.user_id,
     handle: row.handle,
     text: row.text,
     createdAt: row.created_at,
     isMine: row.is_mine,
     canDelete: row.can_delete,
+    likeCount: row.like_count,
+    likedByMe: row.liked_by_me,
+    replyCount: row.reply_count,
+    topLiker: row.top_liker && { userId: row.top_liker.user_id, handle: row.top_liker.handle },
   }));
 }
 
-export async function addComment(postId: string, text: string) {
-  const rows = z
-    .array(addedSchema)
-    .parse(await callRpc<unknown>('add_post_comment', { p_post_id: postId, p_text: text }));
+// `parentId` only travels for a reply, so a plain comment keeps the old two-argument call.
+export async function addComment(postId: string, text: string, parentId?: string) {
+  const rows = z.array(addedSchema).parse(
+    await callRpc<unknown>('add_post_comment', {
+      p_post_id: postId,
+      p_text: text,
+      ...(parentId ? { p_parent_id: parentId } : {}),
+    }),
+  );
   const added = firstRow(rows);
   return { id: added.comment_id, createdAt: added.created_at };
+}
+
+export async function setCommentLike(commentId: string, liked: boolean) {
+  const rows = z
+    .array(likeSchema)
+    .parse(
+      await callRpc<unknown>('set_post_comment_like', { p_comment_id: commentId, p_liked: liked }),
+    );
+  const result = firstRow(rows);
+  return { likeCount: result.like_count, likedByMe: result.liked_by_me };
+}
+
+const commentLikerSchema = z.object({
+  user_id: z.string(),
+  handle: z.string(),
+  created_at: z.string(),
+});
+
+// Whoever can see the comment sees who liked it (handles only; blocked people are left out by the server).
+export async function fetchCommentLikers(commentId: string): Promise<PostLiker[]> {
+  const rows = z
+    .array(commentLikerSchema)
+    .parse(
+      await callRpc<unknown>('get_post_comment_likers', { p_comment_id: commentId, p_limit: 100 }),
+    );
+  return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.created_at }));
 }
 
 export async function deleteComment(commentId: string): Promise<void> {
