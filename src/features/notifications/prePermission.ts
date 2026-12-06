@@ -42,6 +42,11 @@ export function requestPrePermission(): void {
   scheduler().request();
 }
 
+// For a declaration made without any Modal open (the buttons on the venue page): nothing to wait for.
+export function requestPrePermissionNow(): void {
+  void openIfNeeded();
+}
+
 // Wired to the declaration Sheet's onDismiss.
 export function onDeclarationSheetDismiss(): void {
   scheduler().onDismiss();

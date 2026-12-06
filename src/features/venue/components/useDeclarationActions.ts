@@ -16,6 +16,8 @@ type Params = {
   onClose: () => void;
   // A new declaration keeps the sheet open: it turns into "La tua serata" with the friends going.
   stayOpenAfterDeclare?: boolean;
+  // Asks for the notification permission once a declaration succeeded; from a sheet it waits for the sheet to go.
+  afterDeclare?: () => void;
 };
 
 const errorCodeOf = (error: unknown): RpcErrorCode | null => {
@@ -31,6 +33,7 @@ export function useDeclarationActions({
   state,
   onClose,
   stayOpenAfterDeclare = false,
+  afterDeclare = requestPrePermission,
 }: Params) {
   const declare = useDeclare();
   const undeclare = useUndeclare();
@@ -42,8 +45,8 @@ export function useDeclarationActions({
       {
         onSuccess: () => {
           if (!stayOpenAfterDeclare) onClose();
-          // notifications: first declaration asks for permission once the sheet is gone
-          requestPrePermission();
+          // notifications: first declaration asks for permission (once the sheet is gone, if there is one)
+          afterDeclare();
         },
       },
     );

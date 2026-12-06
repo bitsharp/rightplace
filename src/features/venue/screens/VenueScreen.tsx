@@ -12,10 +12,10 @@ import { colors, spacing } from '@/theme/tokens';
 
 import { AttendanceTiles } from '../components/AttendanceTiles';
 import { DeclarationSheet } from '../components/DeclarationSheet';
-import { DeclareCta } from '../components/DeclareCta';
-import { FriendsGoing } from '../components/FriendsGoing';
+import { FriendsStrip } from '../components/FriendsStrip';
 import { GettingThere } from '../components/GettingThere';
 import { ReportSpot } from '../components/ReportSpot';
+import { VenueDeclareActions } from '../components/VenueDeclareActions';
 import { VenueCoverPhoto } from '../components/VenueCoverPhoto';
 import { VenueHeader } from '../components/VenueHeader';
 import { VenueTopBar } from '../components/VenueTopBar';
@@ -38,9 +38,6 @@ export function VenueScreen({ venueId }: { venueId: string }) {
       </ScrollView>
       {venue ? (
         <>
-          <TourAnchor id="venue.declare">
-            <DeclareCta state={screen.declaration} onPress={screen.openSheet} />
-          </TourAnchor>
           <DeclarationSheet
             visible={screen.sheetOpen}
             onClose={screen.closeSheet}
@@ -109,20 +106,28 @@ function VenueBody({ screen }: BodyProps) {
       <VenueCoverPhoto photoUrl={venue.photoUrl} kind={venue.kind} />
       <View style={[styles.pad, styles.body]}>
         <VenueHeader detail={venue} status={screen.status} distanceKm={screen.distanceKm} />
-        <VenueWebsite url={venue.websiteUri} />
         <Bands screen={screen} />
-        <WhoIsGoing
-          segment={screen.segment}
-          onSegment={screen.setSegment}
-          view={screen.statsView}
-        />
-        <FriendsGoing
+        <FriendsStrip
           friends={screen.friends}
           urls={screen.avatarUrls}
           onSeeAll={screen.openFriends}
           onOpenFriend={screen.openFriend}
         />
+        <TourAnchor id="venue.declare">
+          <VenueDeclareActions
+            target={{ kind: 'night', id: venue.venueId }}
+            venue={{ id: venue.venueId, name: venue.name }}
+            state={screen.declaration}
+            onOpenOptions={screen.openSheet}
+          />
+        </TourAnchor>
         {screen.chatRoomId ? <OpenChatButton onPress={screen.openChat} /> : null}
+        <WhoIsGoing
+          segment={screen.segment}
+          onSegment={screen.setSegment}
+          view={screen.statsView}
+        />
+        <VenueWebsite url={venue.websiteUri} />
         <GettingThere
           venueName={venue.name}
           cityName={venue.cityName}

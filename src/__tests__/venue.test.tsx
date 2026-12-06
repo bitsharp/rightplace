@@ -180,7 +180,7 @@ describe('dettaglio locale e dichiarazione', () => {
           }),
       });
       await renderApp('ready', '/venue/arena');
-      expect(await screen.findByText('@volpe.viola')).toBeOnTheScreen();
+      expect(await screen.findByTestId('friend-faces')).toBeOnTheScreen();
       expect(screen.getByText('V', { includeHiddenElements: true })).toBeOnTheScreen();
       expect(screen.queryByTestId('avatar-image', { includeHiddenElements: true })).toBeNull();
     });
@@ -209,7 +209,7 @@ describe('dettaglio locale e dichiarazione', () => {
           }),
       });
       await renderApp('ready', '/venue/arena');
-      await screen.findByText('@orso.grigio');
+      await screen.findByTestId('friend-faces');
       await waitFor(() =>
         expect(screen.getAllByTestId('avatar-image', { includeHiddenElements: true })).toHaveLength(
           1,
@@ -239,7 +239,18 @@ describe('dettaglio locale e dichiarazione', () => {
           }),
       });
       await renderApp('ready', '/venue/arena');
-      expect(await screen.findByText('@volpe.viola')).toBeOnTheScreen();
+      expect(await screen.findByText('venue:friends.title')).toBeOnTheScreen();
+      expect(
+        screen.getByLabelText('ui:profileLink.open({"handle":"@volpe.viola"})'),
+      ).toBeOnTheScreen();
+    });
+
+    it('senza amici che ci vanno non c’è nessun blocco "I tuoi amici"', async () => {
+      seedBackend();
+      await renderApp('ready', '/venue/arena');
+      await screen.findByRole('button', { name: 'venue:declare.going' });
+      expect(screen.queryByText('venue:friends.title')).toBeNull();
+      expect(screen.queryByText('venue:friends.empty')).toBeNull();
     });
   });
 
@@ -332,7 +343,21 @@ describe('dettaglio locale e dichiarazione', () => {
       ).toBeOnTheScreen();
     });
 
-    it('"Vedi tutti" apre la lista amici', async () => {
+    it('"Vedi tutti" compare solo con più di 6 amici e apre la lista amici', async () => {
+      const friend = (index: number) => ({
+        user_id: `u-${index}`,
+        handle: `amico${index}`,
+        age_band: '18-24',
+        gender: 'female',
+        intent: 'going',
+      });
+      seedBackend({ stats: () => stats({ friends: [0, 1, 2, 3, 4, 5, 6].map(friend) }) });
+      await renderApp('ready', '/venue/arena');
+      await fireEvent.press(await screen.findByRole('button', { name: 'venue:friends.seeAll' }));
+      expect(await screen.findByText('friends:hint')).toBeOnTheScreen();
+    });
+
+    it('con pochi amici "Vedi tutti" non c’è', async () => {
       seedBackend({
         stats: () =>
           stats({
@@ -348,13 +373,60 @@ describe('dettaglio locale e dichiarazione', () => {
           }),
       });
       await renderApp('ready', '/venue/arena');
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:friends.seeAll' }));
-      expect(await screen.findByText('friends:hint')).toBeOnTheScreen();
+      await screen.findByText('venue:friends.title');
+      expect(screen.queryByRole('button', { name: 'venue:friends.seeAll' })).toBeNull();
+    });
+  });
+
+  describe('ordine della pagina', () => {
+    const textsInOrder = (node: unknown): string[] => {
+      if (typeof node === 'string') return [node];
+      if (Array.isArray(node)) return node.flatMap(textsInOrder);
+      const children = (node as { children?: unknown } | null)?.children;
+      return children ? textsInOrder(children) : [];
+    };
+
+    it('sotto nome e stato: fasce, "I tuoi amici", i due bottoni; poi statistiche e "Andare e tornare"', async () => {
+      seedBackend({
+        stats: () =>
+          stats({
+            friends: [
+              {
+                user_id: 'u-volpe',
+                handle: 'volpe.viola',
+                age_band: '18-24',
+                gender: 'female',
+                intent: 'going',
+              },
+            ],
+          }),
+      });
+      await renderApp('ready', '/venue/arena');
+      await screen.findByText('venue:friends.title');
+      const texts = textsInOrder(screen.toJSON());
+      const at = (text: string) => texts.indexOf(text);
+      const order = [
+        at('Arena Club'),
+        at('venue:tiles.going'),
+        at('venue:friends.title'),
+        at('venue:declare.going'),
+        at('venue:declare.maybe'),
+        at('venue:transport.title'),
+      ];
+      expect(order.every((index) => index >= 0)).toBe(true);
+      expect(order).toEqual([...order].sort((a, b) => a - b));
+    });
+
+    it('non c’è più la barra fissa in basso: i bottoni sono nella pagina', async () => {
+      seedBackend();
+      await renderApp('ready', '/venue/arena');
+      await screen.findByRole('button', { name: 'venue:declare.going' });
+      expect(screen.queryByRole('button', { name: 'venue:cta' })).toBeNull();
     });
   });
 
   describe('"La tua serata"', () => {
-    it('dopo la dichiarazione il foglio mostra titolo, card, Andare e tornare e amici della serata', async () => {
+    it('da "Altre opzioni" il foglio mostra titolo, card, Andare e tornare e amici della serata', async () => {
       seedBackend({
         mine: 'going',
         stats: () =>
@@ -371,7 +443,7 @@ describe('dettaglio locale e dichiarazione', () => {
           }),
       });
       await renderApp('ready', '/venue/arena');
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:ctaChange' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'venue:declare.more' }));
       expect(await screen.findByText('venue:yourNight.friends({"count":1})')).toBeOnTheScreen();
       expect(screen.getByText('venue:yourNight.transport.uber')).toBeOnTheScreen();
       expect(screen.queryByText(/condivid|share/i)).toBeNull();
@@ -431,7 +503,7 @@ describe('dettaglio locale e dichiarazione', () => {
   });
 
   describe('dichiarazione', () => {
-    it('dalla mappa alla dichiarazione in 3 tap: pillola e "+" si aggiornano', async () => {
+    it('dalla mappa alla dichiarazione in 2 tap: pillola e "+" si aggiornano', async () => {
       seedBackend();
       await renderApp('ready', '/map');
       await fireEvent.press(
@@ -439,8 +511,7 @@ describe('dettaglio locale e dichiarazione', () => {
           name: 'ui:hotSpot.a11y({"venue":"Arena Club","going":"3–10","maybe":"ui:band.few"})',
         }),
       ); // tap 1
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:cta' })); // tap 2
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:declare.going' })); // tap 3
+      await fireEvent.press(await screen.findByRole('button', { name: 'venue:declare.going' })); // tap 2
       await waitFor(() =>
         expect(fakeSupabase.rpc).toHaveBeenCalledWith('declare', {
           p_intent: 'going',
@@ -458,8 +529,7 @@ describe('dettaglio locale e dichiarazione', () => {
       seedBackend({ mine: 'going' });
       await renderApp('ready', '/map');
       await fireEvent.press(await screen.findByRole('button', { name: pillName('goingAction') }));
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:ctaChange' }));
-      await fireEvent.press(await screen.findByRole('button', { name: /venue:declare.edit/ }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'venue:declare.maybe' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'venue:back' }));
       expect(
         await screen.findByRole('button', { name: pillName('maybeAction') }),
@@ -470,7 +540,6 @@ describe('dettaglio locale e dichiarazione', () => {
       seedBackend({ mine: 'going' });
       await renderApp('ready', '/map');
       await fireEvent.press(await screen.findByRole('button', { name: pillName('goingAction') }));
-      await fireEvent.press(await screen.findByRole('button', { name: 'venue:ctaChange' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'venue:declare.cancel' }));
       await fireEvent.press(screen.getByRole('button', { name: 'venue:declare.confirmYes' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'venue:back' }));
@@ -618,7 +687,7 @@ describe('scheda di uno spot', () => {
       get_chat_rooms: [],
     });
     await renderApp('ready', '/venue/spot-1');
-    await fireEvent.press(await screen.findByRole('button', { name: 'venue:ctaChange' }));
-    expect(await screen.findByText('venue:declare.edit')).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'venue:declare.going' })).toBeSelected();
+    expect(screen.getByRole('button', { name: 'venue:declare.cancel' })).toBeOnTheScreen();
   });
 });

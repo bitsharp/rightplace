@@ -16,6 +16,8 @@ type Props = {
   size?: Size;
   loading?: boolean;
   disabled?: boolean;
+  // The option currently chosen in a group of buttons (announced, no change of look: the variant does that).
+  selected?: boolean;
   feedback?: Feedback;
   accessibilityLabel?: string;
   style?: ViewStyle;
@@ -42,7 +44,7 @@ export function Button({
   loading = false,
   ...rest
 }: Props) {
-  const { disabled = false, feedback, accessibilityLabel, style } = rest;
+  const { disabled = false, selected = false, feedback, accessibilityLabel, style } = rest;
   const inactive = disabled || loading;
   const handlePress = () => {
     if (feedback) FEEDBACK[feedback]();
@@ -52,7 +54,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, selected }}
       disabled={inactive}
       onPress={handlePress}
       style={({ pressed }) => [

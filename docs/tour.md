@@ -23,7 +23,7 @@ Si distribuisce con `eas update`.
 | ----------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
 | `map.hotSpot`     | `map`                    | colonna bottoni `map-controls` (il punto caldo non è misurabile in modo affidabile su react-native-maps) |
 | `topbar.plus`     | `map`                    | bottone "+" della TopBar (solo dopo la dichiarazione)                                                    |
-| `venue.declare`   | `venue`                  | barra con il bottone CI VADO                                                                             |
+| `venue.declare`   | `venue`                  | blocco con i bottoni CI VADO / FORSE                                                                     |
 | `venue.bands`     | `venue`                  | riquadri CI VANNO / FORSE                                                                                |
 | `chat.night`      | `chat`                   | selettore Serate / Messaggi della lista chat                                                             |
 | `friends.search`  | `friends`                | campo di ricerca per @handle                                                                             |

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Text } from '@/components/ui/Text';
 import type { Intent } from '@/features/nights/domain/band';
+import type { RpcErrorCode } from '@/lib/rpcError';
 import { heights, spacing } from '@/theme/tokens';
 
 import type { DeclarationState } from '../domain/declarationState';
@@ -124,6 +125,16 @@ export function RemoveIconLink({ onPress }: { onPress: () => void }) {
         {t('declare.remove')}
       </Text>
     </Pressable>
+  );
+}
+
+export function ErrorLine({ code }: { code: RpcErrorCode | null }) {
+  const { t } = useTranslation('venue');
+  if (!code) return null;
+  return (
+    <Text variant="body13" color="error">
+      {t(`errors:rpc.${code}`)}
+    </Text>
   );
 }
 

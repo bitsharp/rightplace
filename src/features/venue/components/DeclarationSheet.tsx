@@ -8,13 +8,18 @@ import { Text } from '@/components/ui/Text';
 import { onDeclarationSheetDismiss } from '@/features/notifications/prePermission';
 import type { Band } from '@/features/nights/domain/band';
 import { useAfterModalDismiss } from '@/lib/useAfterModalDismiss';
-import type { RpcErrorCode } from '@/lib/rpcError';
 import { spacing } from '@/theme/tokens';
 
 import type { DeclarationState, DeclarationTarget } from '../domain/declarationState';
 import { formatTime } from '../domain/formatTime';
 import { AskAi } from './AskAi';
-import { ConfirmInline, DeclaredCard, DeclareChoice, RemoveIconLink } from './DeclarationControls';
+import {
+  ConfirmInline,
+  DeclaredCard,
+  DeclareChoice,
+  ErrorLine,
+  RemoveIconLink,
+} from './DeclarationControls';
 import { NightFriends, NightTransport, NightVenueCard, type NightContext } from './YourNight';
 import { useDeclarationActions } from './useDeclarationActions';
 
@@ -155,16 +160,6 @@ function YourNightBottom({ night }: { night: NightContext }) {
         onOpenFriend={night.onOpenFriend}
       />
     </>
-  );
-}
-
-function ErrorLine({ code }: { code: RpcErrorCode | null }) {
-  const { t } = useTranslation('venue');
-  if (!code) return null;
-  return (
-    <Text variant="body13" color="error">
-      {t(`errors:rpc.${code}`)}
-    </Text>
   );
 }
 

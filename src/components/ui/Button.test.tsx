@@ -77,4 +77,11 @@ describe('Button', () => {
     expect(Haptics.notificationAsync).not.toHaveBeenCalled();
     expect(Haptics.selectionAsync).not.toHaveBeenCalled();
   });
+
+  it('dice al lettore di schermo quando è il bottone scelto', async () => {
+    const { rerender } = await render(<Button label="x" onPress={jest.fn()} selected />);
+    expect(screen.getByRole('button')).toBeSelected();
+    await rerender(<Button label="x" onPress={jest.fn()} />);
+    expect(screen.getByRole('button')).not.toBeSelected();
+  });
 });
