@@ -15,7 +15,7 @@ App mobile (iOS + Android) per scoprire **dove va la gente stasera**. L'utente d
 |---|---|---|
 | 1 | `Main.dc.html` | Accesso: email + password, verifica "non sono un robot", consenso privacy |
 | 2 | `Profilo.dc.html` | Profilo privato (onboarding): età, genere, toggle posizione, toggle contatti, "Sono un creator" |
-| 3 | `Mappa.dc.html` | Mappa: ricerca, toggle **Mappa generale / Mappa amici**, punti caldi SI/FORSE, marker "Tu", card **Sponsorizzata** e **Consigliata per te**, lista amici per locale, tab bar |
+| 3 | `Mappa.dc.html` | Mappa: ricerca, **una sola mappa** con punti caldi SI/FORSE e volti degli amici sui locali dove vanno (dal 06/12/2026 niente più toggle Mappa generale / Mappa amici), marker "Tu", card **Sponsorizzata** e **Consigliata per te**, lista amici per locale, tab bar |
 | 4 | `Serata.dc.html` | Dichiara la serata: SI / FORSE, modifica/annulla, scadenza, "Chiedi all'AI", "Rimuovi la mia icona" |
 | 5 | `Chat.dc.html` | Chat di gruppo della serata: solo amici seguiti che vengono, foto, tag @, si cancella 2 giorni dopo |
 | 6 | `GiornoDopo.dc.html` | Il giorno dopo: promemoria, posta foto/testo, visibile ai follower, nel feed dal giorno dopo, scade dopo 7 giorni |
