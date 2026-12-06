@@ -13,8 +13,10 @@ import {
 
 export const CITY_MAP_REFETCH_MS = 60 * 1000;
 
+// Prefix of every get_city_map query (general and friends, any city): what a live ping reloads.
+export const CITY_MAP_ROOT_KEY = ['cityMap'] as const;
 export const cityMapKey = (citySlug: string, source: MapSource) =>
-  ['cityMap', citySlug, source] as const;
+  [...CITY_MAP_ROOT_KEY, citySlug, source] as const;
 export const MY_DECLARATION_KEY = ['myDeclaration'] as const;
 
 // Tonight's turnout moves all evening: poll while the screen is in front and reload when it

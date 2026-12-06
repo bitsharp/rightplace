@@ -26,6 +26,7 @@ import type { FeaturedCard } from './components/MapCards';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
 import { useBusiestFocus } from './useBusiestFocus';
 import { useCurrentCity } from './useCurrentCity';
+import { useMapLiveRefresh } from './useMapLiveRefresh';
 
 const NO_ROWS: readonly MapVenue[] = [];
 const NO_BUSIEST: readonly BusiestVenue[] = [];
@@ -118,6 +119,7 @@ export function useMapScreen() {
   const router = useRouter();
   const { profile, userId } = useSession();
   const citySlug = useCurrentCity();
+  useMapLiveRefresh(userId);
   const cities = useActiveCities();
   const { layers, generalRows, loadFailed } = useMapLayers(citySlug);
   // One batch for the whole screen (top bar and map): only the faces the markers and the list draw.

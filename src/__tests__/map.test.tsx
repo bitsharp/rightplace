@@ -1,11 +1,12 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import * as Location from 'expo-location';
+import { act } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { useMapStore } from '@/features/map/store/mapStore';
 import { useCoarsePositionStore } from '@/features/profile/location';
 import { renderApp } from '@/test/appFlows';
-import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
+import { fakeChannels, fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 
 jest.mock('expo-location', () => ({
   requestForegroundPermissionsAsync: jest.fn(),
@@ -130,6 +131,18 @@ describe('mappa', () => {
         p_view: view,
       });
     }
+  });
+
+  it('quando arriva un ping di un amico ricarica la mappa generale e quella degli amici', async () => {
+    await renderApp('ready', '/map');
+    await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
+    const pings = fakeChannels.find((channel) => channel.name.startsWith('map-pings:'));
+    expect(pings).toBeDefined();
+    const mapCalls = () =>
+      fakeSupabase.rpc.mock.calls.filter(([name]) => name === 'get_city_map').length;
+    const before = mapCalls();
+    await act(async () => pings?.emitInsert({ id: 1 }));
+    await waitFor(() => expect(mapCalls()).toBe(before + 2), { timeout: 4000 });
   });
 
   describe('punti caldi', () => {
