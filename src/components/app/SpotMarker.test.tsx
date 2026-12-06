@@ -30,11 +30,6 @@ describe('SpotMarker', () => {
     expect(screen.queryByText(/pochi|3–10|\d/)).toBeNull();
   });
 
-  it('nella mappa amici può mostrare il conteggio degli amici', async () => {
-    await render(<SpotMarker name="Casa di Anna" caption="2" onPress={jest.fn()} />);
-    expect(screen.getByText('2')).toBeOnTheScreen();
-  });
-
   it("un tap apre lo spot e l'accessibilità lo descrive", async () => {
     const onPress = jest.fn();
     await render(<SpotMarker name="Casa di Anna" onPress={onPress} />);

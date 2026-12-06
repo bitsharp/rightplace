@@ -12,6 +12,6 @@ describe('nextVisibleStep', () => {
   });
 
   it('con tutte le ancore presenti segue l’ordine di nextStep', () => {
-    expect(nextVisibleStep('map', ['map.viewToggle'], () => true)).toBe('map.hotSpot');
+    expect(nextVisibleStep('map', ['map.hotSpot'], () => true)).toBe('topbar.plus');
   });
 });

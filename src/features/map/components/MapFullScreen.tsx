@@ -10,21 +10,17 @@ import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
 import type { OwnIdentity } from './OwnMarker';
 import type { MapRegion } from '../domain/region';
-import type { MapViewMode } from '../store/mapStore';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
 import { MapControls } from './MapControls';
 import { MapLegend } from './MapLegend';
-import { MapViewSwitch } from './MapViewSwitch';
 
 type Props = {
   visible: boolean;
   city: MapCity;
   layers: MapLayers;
-  view: MapViewMode;
   you: { lat: number; lng: number } | null;
   initialRegion: MapRegion | undefined;
-  onChangeView: (view: MapViewMode) => void;
   onRegionChange: (region: MapRegion) => void;
   onClose: () => void;
   // Same three round buttons as the compact map: search, shrink (onClose) and locate.
@@ -40,31 +36,16 @@ type Props = {
   avatarUrls?: Record<string, string>;
 };
 
-type BarProps = Pick<Props, 'view' | 'onChangeView'>;
-
-function FullScreenBar({ view, onChangeView }: BarProps) {
-  const { top } = useSafeAreaInsets();
-  return (
-    <View testID="map-fullscreen-bar" style={[styles.bar, { paddingTop: top + spacing.sm }]}>
-      <View style={styles.switch}>
-        <MapViewSwitch view={view} onChange={onChangeView} />
-      </View>
-    </View>
-  );
-}
-
 type ContentProps = Omit<Props, 'visible'>;
 
 function FullScreenContent(props: ContentProps) {
-  const { bottom } = useSafeAreaInsets();
+  const { top, bottom } = useSafeAreaInsets();
   return (
-    <View style={styles.screen}>
-      <FullScreenBar view={props.view} onChangeView={props.onChangeView} />
+    <View style={[styles.screen, { paddingTop: top }]}>
       <View testID="map-fullscreen-map" style={styles.map}>
         <MapCanvas
           city={props.city}
           layers={props.layers}
-          view={props.view}
           you={props.you}
           initialRegion={props.initialRegion}
           onRegionChange={props.onRegionChange}
@@ -153,14 +134,6 @@ export function MapFullScreen({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.lg,
-    paddingBottom: spacing.sm,
-  },
-  switch: { flex: 1 },
   map: { flex: 1, backgroundColor: colors.mapCanvas },
   legend: { position: 'absolute', left: spacing.md, right: spacing.md },
 });

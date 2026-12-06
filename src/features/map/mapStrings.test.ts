@@ -1,15 +1,12 @@
 import { resources } from '@/i18n/resources';
 
 const MAP_KEYS = [
-  'view.general',
-  'view.friends',
   'legend.tonight',
   'pill.text',
   'pill.a11y',
   'cards.history',
   'cards.hot',
   'cards.tonightBand',
-  'friendsEmpty',
   'loadError',
   'mapA11y',
 ];

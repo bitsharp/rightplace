@@ -8,7 +8,6 @@ import type { BusiestVenue, MyDeclaration, RecommendedVenue } from '../api';
 import type { LatLng } from '@/features/profile/domain/coarsen';
 
 import type { FriendVenue, MapVenue } from '../domain/mapLayers';
-import type { MapViewMode } from '../store/mapStore';
 
 import { BusiestTonightCard } from './BusiestTonightCard';
 import { DeclarationPill } from './DeclarationPill';
@@ -16,8 +15,6 @@ import { FriendVenueList } from './FriendVenueList';
 import { MapCards, type FeaturedCard } from './MapCards';
 
 type Props = {
-  view: MapViewMode;
-  loaded: boolean;
   loadFailed: boolean;
   friendVenues: FriendVenue[];
   avatarUrls: Record<string, string>;
@@ -26,7 +23,7 @@ type Props = {
   sponsored: MapVenue | null;
   recommended: RecommendedVenue | null;
   declaration: MyDeclaration | null;
-  // "I più animati": general map only; empty hides the card.
+  // "I più animati": empty hides the card.
   busiest: readonly BusiestVenue[];
   // Injected for tests.
   busiestNow?: Date;
@@ -38,10 +35,10 @@ type Props = {
 
 const MAX_HEIGHT = 230;
 
-// Everything under the map: friends list (friends view) or cards (general view).
+// Everything under the map: friends per venue (only when some friend declared tonight) and the cards.
 export function MapBottomPanel(props: Props) {
   const { t } = useTranslation('map');
-  const { view, loaded, loadFailed, onOpenVenue } = props;
+  const { loadFailed, onOpenVenue } = props;
   return (
     <ScrollView style={styles.panel} contentContainerStyle={styles.content}>
       {loadFailed ? (
@@ -49,31 +46,25 @@ export function MapBottomPanel(props: Props) {
           {t('loadError')}
         </Text>
       ) : null}
-      {view === 'friends' && loaded ? (
-        <FriendVenueList
-          venues={props.friendVenues}
-          urls={props.avatarUrls}
-          onOpen={onOpenVenue}
-          onOpenFriend={props.onOpenFriend}
-        />
-      ) : null}
-      {view === 'general' ? (
-        <>
-          <MapCards
-            own={props.declaration}
-            featured={props.featured}
-            you={props.you}
-            sponsored={props.sponsored}
-            recommended={props.recommended}
-            onOpen={onOpenVenue}
-          />
-          <BusiestTonightCard
-            venues={props.busiest}
-            now={props.busiestNow}
-            onOpen={props.onSelectBusiest}
-          />
-        </>
-      ) : null}
+      <FriendVenueList
+        venues={props.friendVenues}
+        urls={props.avatarUrls}
+        onOpen={onOpenVenue}
+        onOpenFriend={props.onOpenFriend}
+      />
+      <MapCards
+        own={props.declaration}
+        featured={props.featured}
+        you={props.you}
+        sponsored={props.sponsored}
+        recommended={props.recommended}
+        onOpen={onOpenVenue}
+      />
+      <BusiestTonightCard
+        venues={props.busiest}
+        now={props.busiestNow}
+        onOpen={props.onSelectBusiest}
+      />
       <DeclarationPill declaration={props.declaration} onPress={onOpenVenue} />
     </ScrollView>
   );

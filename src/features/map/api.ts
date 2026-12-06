@@ -5,7 +5,9 @@ import { VENUE_KINDS, type VenueKind } from '@/features/venues/domain/venueList'
 import { callRpc } from '@/lib/callRpc';
 
 import type { MapVenue } from './domain/mapLayers';
-import type { MapViewMode } from './store/mapStore';
+
+// Two views of the same RPC, merged into one map on the client (see mergeMapRows).
+export type MapSource = 'general' | 'friends';
 
 const bandSchema = z.enum(BANDS);
 
@@ -30,8 +32,8 @@ const mapRowSchema = z.object({
 
 // Bands and typical levels only: k-anonymity is enforced inside get_city_map (principles 2, 11).
 // A spot below k arrives with null bands; the creator of a spot is never part of the row.
-export async function fetchCityMap(citySlug: string, view: MapViewMode): Promise<MapVenue[]> {
-  const data = await callRpc<unknown>('get_city_map', { p_city_slug: citySlug, p_view: view });
+export async function fetchCityMap(citySlug: string, source: MapSource): Promise<MapVenue[]> {
+  const data = await callRpc<unknown>('get_city_map', { p_city_slug: citySlug, p_view: source });
   return z
     .array(mapRowSchema)
     .parse(data)

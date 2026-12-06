@@ -21,7 +21,6 @@ Si distribuisce con `eas update`.
 
 | id                | Schermata (`TourScreen`) | Ancora                                                                                                   |
 | ----------------- | ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `map.viewToggle`  | `map`                    | selettore Amici / Mappe                                                                                  |
 | `map.hotSpot`     | `map`                    | colonna bottoni `map-controls` (il punto caldo non è misurabile in modo affidabile su react-native-maps) |
 | `topbar.plus`     | `map`                    | bottone "+" della TopBar (solo dopo la dichiarazione)                                                    |
 | `venue.declare`   | `venue`                  | barra con il bottone CI VADO                                                                             |

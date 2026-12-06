@@ -1,8 +1,8 @@
 import {
-  buildFriendsLayers,
-  buildGeneralLayers,
+  buildMapLayers,
   featuredHotSpot,
   friendFacesOf,
+  mergeMapRows,
   shownFaceIds,
   type HotSpotVenue,
   type MapVenue,
@@ -27,9 +27,9 @@ const venue = (overrides: Partial<MapVenue> & { venueId: string }): MapVenue => 
 
 const ids = (rows: MapVenue[]) => rows.map((row) => row.venueId);
 
-describe('buildGeneralLayers', () => {
+describe('buildMapLayers (strato generale)', () => {
   it('3 righe con is_hot_spot = true diventano 3 punti caldi, nello stesso ordine', () => {
-    const layers = buildGeneralLayers([
+    const layers = buildMapLayers([
       venue({ venueId: 'a', isHotSpot: true, goingBand: '3–10' }),
       venue({ venueId: 'b', isHotSpot: true, goingBand: '10–20' }),
       venue({ venueId: 'c', isHotSpot: true, goingBand: '3–10' }),
@@ -38,29 +38,33 @@ describe('buildGeneralLayers', () => {
   });
 
   it('un locale con fascia visibile è un punto caldo, qualunque sia il suo livello "di solito"', () => {
-    const layers = buildGeneralLayers([
+    const layers = buildMapLayers([
       venue({ venueId: 'hot', isHotSpot: true, goingBand: '3–10', typicalLevel: 2 }),
     ]);
-    expect(layers).toEqual({ hotSpots: [expect.objectContaining({ venueId: 'hot' })], spots: [] });
+    expect(layers).toMatchObject({
+      hotSpots: [expect.objectContaining({ venueId: 'hot' })],
+      spots: [],
+      friendOnly: [],
+    });
   });
 
   it('righe con solo il livello "di solito" (nessun punto caldo) non disegnano nessun marker', () => {
-    const layers = buildGeneralLayers([
+    const layers = buildMapLayers([
       venue({ venueId: 'few', typicalLevel: 2 }),
       venue({ venueId: 'quiet', typicalLevel: 1 }),
       venue({ venueId: 'full', typicalLevel: 3 }),
       venue({ venueId: 'empty', typicalLevel: 0 }),
     ]);
-    expect(layers).toEqual({ hotSpots: [], spots: [] });
+    expect(layers).toMatchObject({ hotSpots: [], spots: [], friendOnly: [] });
   });
 
   it('un locale sponsorizzato senza affluenza né typical non disegna nulla sulla mappa', () => {
-    const layers = buildGeneralLayers([venue({ venueId: 'ad', isSponsored: true })]);
-    expect(layers).toEqual({ hotSpots: [], spots: [] });
+    const layers = buildMapLayers([venue({ venueId: 'ad', isSponsored: true })]);
+    expect(layers).toMatchObject({ hotSpots: [], spots: [], friendOnly: [] });
   });
 
   it('mantiene l’ordine ricevuto dal server', () => {
-    const layers = buildGeneralLayers([
+    const layers = buildMapLayers([
       venue({ venueId: 'b', isHotSpot: true, goingBand: '3–10' }),
       venue({ venueId: 'a', isHotSpot: true, goingBand: '3–10' }),
     ]);
@@ -88,66 +92,107 @@ describe('shownFaceIds', () => {
   });
 });
 
-describe('buildFriendsLayers', () => {
-  const friendRows = [
-    venue({
-      venueId: 'arena',
-      name: 'Arena',
-      friendsCount: 2,
-      friendsGoing: ['volpe.viola', 'orso.grigio'],
-      friendIds: ['u-volpe', 'u-orso'],
-    }),
-    venue({
-      venueId: 'bar',
-      name: 'Bar',
-      friendsCount: 1,
-      friendsGoing: ['gatto.blu'],
-      friendIds: ['u-gatto'],
-    }),
-    venue({
-      venueId: 'club',
-      name: 'Club',
-      friendsCount: 1,
-      friendsGoing: ['panda.rosa'],
-      friendIds: ['u-panda'],
-    }),
-    venue({ venueId: 'nobody', friendsCount: 0, friendsGoing: [] }),
-  ];
-
-  it('mostra punti caldi solo per i locali con amici', () => {
-    const layers = buildFriendsLayers(friendRows);
-    expect(ids(layers.hotSpots)).toEqual(['arena', 'bar', 'club']);
+const friendRow = (id: string, handle: string, overrides: Partial<MapVenue> = {}) =>
+  venue({
+    venueId: id,
+    name: id[0]?.toUpperCase() + id.slice(1),
+    friendsCount: 1,
+    friendsGoing: [handle],
+    friendIds: [`u-${handle}`],
+    ...overrides,
   });
 
-  it('nella vista amici i marker sono solo i locali con amici, mai i livelli "di solito"', () => {
-    const layers = buildFriendsLayers([
-      ...friendRows,
-      venue({ venueId: 'quiet', typicalLevel: 1, friendsCount: 0 }),
+describe('mergeMapRows', () => {
+  it('fasce e punto caldo vengono dalla mappa generale, gli amici dalla mappa amici', () => {
+    const general = [
+      venue({ venueId: 'arena', isHotSpot: true, goingBand: '30–50', maybeBand: '10–20' }),
+    ];
+    const friends = [
+      friendRow('arena', 'volpe.viola', {
+        goingBand: 'pochi',
+        maybeBand: 'pochi',
+        isHotSpot: false,
+      }),
+    ];
+    expect(mergeMapRows(general, friends)).toEqual([
+      expect.objectContaining({
+        venueId: 'arena',
+        isHotSpot: true,
+        goingBand: '30–50',
+        maybeBand: '10–20',
+        friendsGoing: ['volpe.viola'],
+        friendIds: ['u-volpe.viola'],
+        friendsCount: 1,
+      }),
     ]);
-    expect(ids(layers.hotSpots)).toEqual(['arena', 'bar', 'club']);
-    expect(layers.spots).toEqual([]);
+  });
+
+  it('un locale della generale senza amici resta senza amici', () => {
+    const merged = mergeMapRows([venue({ venueId: 'a', isHotSpot: true })], []);
+    expect(merged[0]).toMatchObject({ friendsGoing: null, friendIds: null, friendsCount: null });
+  });
+
+  it('un locale con amici che la generale non elenca si aggiunge senza fasce né punto caldo', () => {
+    const merged = mergeMapRows([], [friendRow('bar', 'gatto.blu', { isHotSpot: true })]);
+    expect(merged).toEqual([
+      expect.objectContaining({
+        venueId: 'bar',
+        isHotSpot: false,
+        goingBand: null,
+        maybeBand: null,
+        friendsCount: 1,
+      }),
+    ]);
+  });
+
+  it('i locali della mappa amici senza amici non entrano', () => {
+    expect(mergeMapRows([], [venue({ venueId: 'x', friendsCount: 0 })])).toEqual([]);
+  });
+
+  it('mantiene l’ordine della generale', () => {
+    const merged = mergeMapRows([venue({ venueId: 'b' }), venue({ venueId: 'a' })], []);
+    expect(ids(merged)).toEqual(['b', 'a']);
+  });
+});
+
+describe('buildMapLayers (amici sulla stessa mappa)', () => {
+  const rows = mergeMapRows(
+    [
+      venue({ venueId: 'arena', name: 'Arena', isHotSpot: true, goingBand: '10–20' }),
+      venue({ venueId: 'quiet', name: 'Quiet', typicalLevel: 1 }),
+    ],
+    [
+      friendRow('arena', 'volpe.viola'),
+      friendRow('quiet', 'orso.grigio', { friendsCount: 2, friendsGoing: ['orso.grigio', 'a.b'] }),
+      friendRow('bar', 'gatto.blu'),
+    ],
+  );
+
+  it('il punto caldo con amici resta un punto caldo e porta i suoi volti', () => {
+    const layers = buildMapLayers(rows);
+    expect(ids(layers.hotSpots)).toEqual(['arena']);
+    expect(layers.hotSpots[0]?.friendsGoing).toEqual(['volpe.viola']);
+  });
+
+  it('un locale con amici ma senza punto caldo va tra i soli-volti, anche se non era nella generale', () => {
+    expect(ids(buildMapLayers(rows).friendOnly)).toEqual(['quiet', 'bar']);
+  });
+
+  it('un locale senza amici e senza punto caldo non disegna nulla', () => {
+    const layers = buildMapLayers([venue({ venueId: 'q', typicalLevel: 2 })]);
+    expect(layers).toMatchObject({ hotSpots: [], spots: [], friendOnly: [] });
   });
 
   it('elenca i locali degli amici per numero di amici decrescente, poi per nome', () => {
-    const layers = buildFriendsLayers(friendRows);
-    expect(layers.friendVenues).toEqual([
-      {
-        venueId: 'arena',
-        name: 'Arena',
-        handles: ['volpe.viola', 'orso.grigio'],
-        friendIds: ['u-volpe', 'u-orso'],
-        count: 2,
-      },
-      { venueId: 'bar', name: 'Bar', handles: ['gatto.blu'], friendIds: ['u-gatto'], count: 1 },
-      { venueId: 'club', name: 'Club', handles: ['panda.rosa'], friendIds: ['u-panda'], count: 1 },
+    expect(buildMapLayers(rows).friendVenues).toEqual([
+      expect.objectContaining({ venueId: 'quiet', count: 2 }),
+      expect.objectContaining({ venueId: 'arena', count: 1 }),
+      expect.objectContaining({ venueId: 'bar', count: 1 }),
     ]);
   });
 
-  it('senza amici nei locali la lista è vuota', () => {
-    const layers = buildFriendsLayers([]);
-    expect(layers.friendVenues).toEqual([]);
-    expect(layers.hotSpots).toEqual([]);
-    expect(layers.spots).toEqual([]);
+  it('senza amici la lista è vuota', () => {
+    expect(buildMapLayers([]).friendVenues).toEqual([]);
   });
 });
 
@@ -163,13 +208,13 @@ describe('spot (strato "stasera", mai con numeri sotto k)', () => {
     });
 
   it('uno spot sotto k va nello strato spot, non tra i punti caldi', () => {
-    const layers = buildGeneralLayers([spot('s1'), venue({ venueId: 'v', typicalLevel: 2 })]);
+    const layers = buildMapLayers([spot('s1'), venue({ venueId: 'v', typicalLevel: 2 })]);
     expect(ids(layers.spots)).toEqual(['s1']);
     expect(layers.hotSpots).toEqual([]);
   });
 
   it('a 3 dichiarazioni lo spot è un punto caldo normale, non più uno spot', () => {
-    const layers = buildGeneralLayers([
+    const layers = buildMapLayers([
       spot('s1', { isHotSpot: true, goingBand: '3–10', maybeBand: 'pochi' }),
     ]);
     expect(ids(layers.hotSpots)).toEqual(['s1']);
@@ -177,19 +222,26 @@ describe('spot (strato "stasera", mai con numeri sotto k)', () => {
   });
 
   it('un punto caldo senza fasce non esiste: non si disegna con un "pochi" inventato', () => {
-    const layers = buildGeneralLayers([spot('odd', { isHotSpot: true })]);
+    const layers = buildMapLayers([spot('odd', { isHotSpot: true })]);
     expect(layers.hotSpots).toEqual([]);
   });
 
-  it('la mappa amici disegna come spot quelli sotto k con amici, con il loro conteggio', () => {
-    const layers = buildFriendsLayers([
-      spot('s1', { friendsCount: 1, friendsGoing: ['volpe.viola'] }),
-      spot('s2', { friendsCount: 0, friendsGoing: [] }),
-      venue({ venueId: 'v', friendsCount: 2, friendsGoing: ['a.b', 'c.d'] }),
-    ]);
-    expect(ids(layers.spots)).toEqual(['s1']);
-    expect(ids(layers.hotSpots)).toEqual(['v']);
-    expect(layers.friendVenues.map((row) => row.venueId)).toEqual(['v', 's1']);
+  it('uno spot sotto k con amici resta uno spot, senza numeri, e porta i volti', () => {
+    const rows = mergeMapRows(
+      [spot('s1'), spot('s2')],
+      [
+        friendRow('s1', 'volpe.viola', {
+          kind: 'spot',
+          isSpot: true,
+          goingBand: null,
+          maybeBand: null,
+        }),
+      ],
+    );
+    const layers = buildMapLayers(rows);
+    expect(ids(layers.spots)).toEqual(['s1', 's2']);
+    expect(ids(layers.friendOnly)).toEqual([]);
+    expect(layers.friendVenues.map((row) => row.venueId)).toEqual(['s1']);
   });
 });
 

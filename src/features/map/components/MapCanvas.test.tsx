@@ -25,7 +25,6 @@ const city = { slug: 'milano', name: 'Milano', lat: 45.4642, lng: 9.19, defaultZ
 
 const baseProps = {
   city,
-  view: 'general' as const,
   you: null,
   onOpenVenue: jest.fn(),
 };
@@ -36,7 +35,7 @@ const tap = (id: string) => screen.getByTestId(`tap-marker-${id}`, { includeHidd
 
 describe('MapCanvas', () => {
   it('non usa la posizione nativa, né POI né traffico: il "Tu" lo disegniamo noi', async () => {
-    await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], spots: [] }} />);
+    await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], friendOnly: [], spots: [] }} />);
     expect(screen.getByTestId('map-view')).toHaveProp('showsUserLocation', false);
     expect(screen.getByTestId('map-view')).toHaveProp('showsPointsOfInterests', false);
     expect(screen.getByTestId('map-view')).toHaveProp('showsTraffic', false);
@@ -44,7 +43,7 @@ describe('MapCanvas', () => {
   });
 
   it('mette il velo luminoso sopra la mappa, senza intercettare i gesti, con e senza pressione lunga', async () => {
-    const layers = { hotSpots: [], spots: [] };
+    const layers = { hotSpots: [], friendOnly: [], spots: [] };
     const { rerender } = await render(<MapCanvas {...baseProps} layers={layers} />);
     const veil = () => screen.getByTestId('map-vignette', { includeHiddenElements: true });
     expect(veil().props.pointerEvents).toBe('none');
@@ -54,7 +53,7 @@ describe('MapCanvas', () => {
   });
 
   it('parte dal centro della città', async () => {
-    await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], spots: [] }} />);
+    await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], friendOnly: [], spots: [] }} />);
     expect(screen.getByTestId('map-view').props.initialRegion).toMatchObject({
       latitude: 45.4642,
       longitude: 9.19,
@@ -68,6 +67,7 @@ describe('MapCanvas', () => {
         you={{ lat: 45.4625, lng: 9.1925 }}
         layers={{
           hotSpots: [venue({ venueId: 'hot' })],
+          friendOnly: [],
           spots: [],
         }}
       />,
@@ -79,14 +79,14 @@ describe('MapCanvas', () => {
 
   it('mette il marker "Tu" solo se c’è una posizione grossolana', async () => {
     const { rerender } = await render(
-      <MapCanvas {...baseProps} layers={{ hotSpots: [], spots: [] }} />,
+      <MapCanvas {...baseProps} layers={{ hotSpots: [], friendOnly: [], spots: [] }} />,
     );
     expect(screen.queryByTestId('marker-you', { includeHiddenElements: true })).toBeNull();
     await rerender(
       <MapCanvas
         {...baseProps}
         you={{ lat: 45.4625, lng: 9.1925 }}
-        layers={{ hotSpots: [], spots: [] }}
+        layers={{ hotSpots: [], friendOnly: [], spots: [] }}
       />,
     );
     expect(marker('you').props.coordinate).toEqual({ latitude: 45.4625, longitude: 9.1925 });
@@ -94,7 +94,10 @@ describe('MapCanvas', () => {
 
   it('dopo il primo render i marker non ridisegnano più la loro bitmap', async () => {
     await render(
-      <MapCanvas {...baseProps} layers={{ hotSpots: [venue({ venueId: 'hot' })], spots: [] }} />,
+      <MapCanvas
+        {...baseProps}
+        layers={{ hotSpots: [venue({ venueId: 'hot' })], friendOnly: [], spots: [] }}
+      />,
     );
     expect(marker('hot-hot')).toHaveProp('tracksViewChanges', true);
     await waitFor(() => expect(marker('hot-hot')).toHaveProp('tracksViewChanges', false));
@@ -108,6 +111,7 @@ describe('MapCanvas', () => {
         onOpenVenue={onOpenVenue}
         layers={{
           hotSpots: [venue({ venueId: 'hot' })],
+          friendOnly: [],
           spots: [],
         }}
       />,
@@ -129,9 +133,8 @@ describe('MapCanvas', () => {
       await render(
         <MapCanvas
           {...baseProps}
-          view="friends"
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [withFriends], spots: [] }}
+          layers={{ hotSpots: [withFriends], friendOnly: [], spots: [] }}
         />,
       );
       await fireEvent.press(tap('hot-hot'));
@@ -143,9 +146,12 @@ describe('MapCanvas', () => {
       await render(
         <MapCanvas
           {...baseProps}
-          view="friends"
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [], spots: [{ ...withFriends, venueId: 's1', isSpot: true }] }}
+          layers={{
+            hotSpots: [],
+            friendOnly: [],
+            spots: [{ ...withFriends, venueId: 's1', isSpot: true }],
+          }}
         />,
       );
       await fireEvent.press(tap('spot-s1'));
@@ -160,6 +166,7 @@ describe('MapCanvas', () => {
         layers={{
           hotSpots: ['a', 'b', 'c'].map((venueId) => venue({ venueId, lat: 45.46, lng: 9.19 })),
 
+          friendOnly: [],
           spots: [],
         }}
       />,
@@ -178,7 +185,7 @@ describe('MapCanvas', () => {
       lat: 45.47,
       lng: 9.2,
     };
-    const noLayers = { hotSpots: [], spots: [] };
+    const noLayers = { hotSpots: [], friendOnly: [], spots: [] };
 
     const me = { userId: 'u-me', handle: 'lince.rosso' };
 
@@ -206,7 +213,6 @@ describe('MapCanvas', () => {
       await render(
         <MapCanvas
           {...baseProps}
-          view="friends"
           me={me}
           ownSpot={ownSpot}
           layers={{
@@ -219,6 +225,7 @@ describe('MapCanvas', () => {
               }),
             ],
 
+            friendOnly: [],
             spots: [],
           }}
         />,
@@ -231,9 +238,7 @@ describe('MapCanvas', () => {
     });
 
     it('è disegnato anche nella vista amici', async () => {
-      await render(
-        <MapCanvas {...baseProps} view="friends" layers={noLayers} ownSpot={ownSpot} me={me} />,
-      );
+      await render(<MapCanvas {...baseProps} layers={noLayers} ownSpot={ownSpot} me={me} />);
       expect(marker('own')).toBeOnTheScreen();
     });
 
@@ -242,7 +247,7 @@ describe('MapCanvas', () => {
         <MapCanvas
           {...baseProps}
           you={{ lat: 45.4625, lng: 9.1925 }}
-          layers={{ hotSpots: [venue({ venueId: 'mine' })], spots: [] }}
+          layers={{ hotSpots: [venue({ venueId: 'mine' })], friendOnly: [], spots: [] }}
           ownSpot={ownSpot}
           me={me}
         />,
@@ -280,6 +285,7 @@ describe('MapCanvas', () => {
         layers={{
           hotSpots: [venue({ venueId: 'hot', goingBand: '10–20' })],
 
+          friendOnly: [],
           spots: [],
         }}
       />,
@@ -287,20 +293,57 @@ describe('MapCanvas', () => {
     expect(screen.getByText('10–20', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('nella vista amici il punto caldo mostra il numero di amici, non la fascia', async () => {
+  it('un punto caldo con amici mostra ancora la fascia, mai il numero di amici', async () => {
     await render(
       <MapCanvas
         {...baseProps}
-        view="friends"
         layers={{
           hotSpots: [venue({ venueId: 'hot', goingBand: '10–20', friendsCount: 2 })],
-
+          friendOnly: [],
           spots: [],
         }}
       />,
     );
-    expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
-    expect(screen.queryByText('10–20', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByText('10–20', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.queryByText('2', { includeHiddenElements: true })).toBeNull();
+  });
+
+  describe('locali con amici ma senza punto caldo', () => {
+    const friendVenue = venue({
+      venueId: 'quiet',
+      isHotSpot: false,
+      friendsGoing: ['volpe.viola', 'orso.grigio', 'gatto.blu'],
+      friendIds: ['u-volpe', 'u-orso', 'u-gatto'],
+      friendsCount: 3,
+    });
+    const layers = { hotSpots: [], friendOnly: [friendVenue], spots: [] };
+
+    it('disegnano un cerchio piccolo con i volti sotto (al massimo due), senza numeri', async () => {
+      await render(<MapCanvas {...baseProps} layers={layers} />);
+      expect(screen.getByTestId('friend-dot', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(screen.getByText('V', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(screen.getByText('O', { includeHiddenElements: true })).toBeOnTheScreen();
+      expect(screen.queryByText('G', { includeHiddenElements: true })).toBeNull();
+      expect(screen.queryByText('3', { includeHiddenElements: true })).toBeNull();
+    });
+
+    it('un tap apre il locale', async () => {
+      const onOpenVenue = jest.fn();
+      await render(<MapCanvas {...baseProps} layers={layers} onOpenVenue={onOpenVenue} />);
+      await fireEvent.press(tap('friends-quiet'));
+      expect(onOpenVenue).toHaveBeenLastCalledWith('quiet');
+    });
+  });
+
+  it('un punto caldo senza amici non disegna nessun volto', async () => {
+    await render(
+      <MapCanvas
+        {...baseProps}
+        layers={{ hotSpots: [venue({ venueId: 'hot' })], friendOnly: [], spots: [] }}
+      />,
+    );
+    expect(screen.queryByTestId('avatar-image', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByText('V', { includeHiddenElements: true })).toBeNull();
   });
 
   describe('bitmap dei marker', () => {
@@ -314,14 +357,13 @@ describe('MapCanvas', () => {
       const spot = (friendsCount: number) => ({
         hotSpots: [venue({ venueId: 'hot', friendsCount })],
 
+        friendOnly: [],
         spots: [],
       });
-      const { rerender } = await render(
-        <MapCanvas {...baseProps} view="friends" layers={spot(1)} />,
-      );
+      const { rerender } = await render(<MapCanvas {...baseProps} layers={spot(1)} />);
       await settle();
       expect(tracks('hot-hot')).toBe(false);
-      await rerender(<MapCanvas {...baseProps} view="friends" layers={spot(2)} />);
+      await rerender(<MapCanvas {...baseProps} layers={spot(2)} />);
       expect(tracks('hot-hot')).toBe(true);
       await settle();
       expect(tracks('hot-hot')).toBe(false);
@@ -340,7 +382,7 @@ describe('MapCanvas', () => {
         render(
           <MapCanvas
             {...baseProps}
-            layers={{ hotSpots: [], spots: [] }}
+            layers={{ hotSpots: [], friendOnly: [], spots: [] }}
             ownSpot={own}
             me={me}
             avatarUrls={{ 'u-me': 'https://signed.test/me' }}
@@ -381,13 +423,12 @@ describe('MapCanvas', () => {
           }),
         ],
 
+        friendOnly: [],
         spots: [],
       });
       const urls = { 'u-volpe': 'https://signed.test/v', 'u-orso': 'https://signed.test/o' };
       const renderFriends = () =>
-        render(
-          <MapCanvas {...baseProps} view="friends" layers={friendsLayers()} avatarUrls={urls} />,
-        );
+        render(<MapCanvas {...baseProps} layers={friendsLayers()} avatarUrls={urls} />);
       const photo = (index: number) =>
         screen.getAllByTestId('avatar-image', { includeHiddenElements: true })[index]!;
 
@@ -423,16 +464,14 @@ describe('MapCanvas', () => {
       });
 
       it('senza foto firmate (nessun legame) non aspetta nulla: iniziale e bitmap ferma', async () => {
-        await render(
-          <MapCanvas {...baseProps} view="friends" layers={friendsLayers()} avatarUrls={{}} />,
-        );
+        await render(<MapCanvas {...baseProps} layers={friendsLayers()} avatarUrls={{}} />);
         await settle();
         expect(tracks('hot-hot')).toBe(false);
       });
     });
 
     it('con dati identici resta fermo', async () => {
-      const layers = () => ({ hotSpots: [venue({ venueId: 'hot' })], spots: [] });
+      const layers = () => ({ hotSpots: [venue({ venueId: 'hot' })], friendOnly: [], spots: [] });
       const { rerender } = await render(<MapCanvas {...baseProps} layers={layers()} />);
       await settle();
       await rerender(<MapCanvas {...baseProps} layers={layers()} />);
@@ -445,7 +484,11 @@ describe('MapCanvas', () => {
 
     it('parte dalla regione ricevuta, se c’è, invece che dal centro città', async () => {
       await render(
-        <MapCanvas {...baseProps} initialRegion={region} layers={{ hotSpots: [], spots: [] }} />,
+        <MapCanvas
+          {...baseProps}
+          initialRegion={region}
+          layers={{ hotSpots: [], friendOnly: [], spots: [] }}
+        />,
       );
       expect(screen.getByTestId('map-view').props.initialRegion).toEqual(region);
     });
@@ -456,7 +499,7 @@ describe('MapCanvas', () => {
         <MapCanvas
           {...baseProps}
           onRegionChange={onRegionChange}
-          layers={{ hotSpots: [], spots: [] }}
+          layers={{ hotSpots: [], friendOnly: [], spots: [] }}
         />,
       );
       await fireEvent(screen.getByTestId('map-view'), 'regionChangeComplete', region);
@@ -491,6 +534,7 @@ describe('MapCanvas', () => {
           {...baseProps}
           layers={{
             hotSpots: [venue({ venueId: 'hot' })],
+            friendOnly: [],
             spots: [],
           }}
           events={[placement('e1')]}
@@ -509,7 +553,7 @@ describe('MapCanvas', () => {
         <MapCanvas
           {...baseProps}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [], spots: [] }}
+          layers={{ hotSpots: [], friendOnly: [], spots: [] }}
           events={[placement('e1')]}
           onOpenEvent={onOpenEvent}
         />,
@@ -520,7 +564,9 @@ describe('MapCanvas', () => {
     });
 
     it('senza serate non disegna nulla in più', async () => {
-      await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], spots: [] }} />);
+      await render(
+        <MapCanvas {...baseProps} layers={{ hotSpots: [], friendOnly: [], spots: [] }} />,
+      );
       expect(screen.queryByTestId(/^marker-event-/, { includeHiddenElements: true })).toBeNull();
     });
   });
@@ -541,6 +587,7 @@ describe('MapCanvas', () => {
           {...baseProps}
           layers={{
             hotSpots: [venue({ venueId: 'hot' })],
+            friendOnly: [],
             spots: [spot('s1'), spot('s2')],
           }}
         />,
@@ -556,7 +603,7 @@ describe('MapCanvas', () => {
         <MapCanvas
           {...baseProps}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [], spots: [spot('s1')] }}
+          layers={{ hotSpots: [], friendOnly: [], spots: [spot('s1')] }}
         />,
       );
       await fireEvent.press(tap('spot-s1'));
@@ -564,22 +611,32 @@ describe('MapCanvas', () => {
     });
 
     it('lo spot non porta numeri né fasce', async () => {
-      await render(<MapCanvas {...baseProps} layers={{ hotSpots: [], spots: [spot('s1')] }} />);
+      await render(
+        <MapCanvas {...baseProps} layers={{ hotSpots: [], friendOnly: [], spots: [spot('s1')] }} />,
+      );
       expect(screen.queryByText(/pochi|3–10/)).toBeNull();
     });
 
-    it('nella mappa amici lo spot mostra il numero di amici', async () => {
+    it('uno spot con amici resta senza numeri e porta i volti', async () => {
       await render(
         <MapCanvas
           {...baseProps}
-          view="friends"
           layers={{
             hotSpots: [],
-            spots: [{ ...spot('s1'), friendsCount: 2, friendsGoing: ['a.b', 'c.d'] }],
+            friendOnly: [],
+            spots: [
+              {
+                ...spot('s1'),
+                friendsCount: 2,
+                friendsGoing: ['a.b', 'c.d'],
+                friendIds: ['ua', 'uc'],
+              },
+            ],
           }}
         />,
       );
-      expect(screen.getByText('2')).toBeOnTheScreen();
+      expect(screen.queryByText('2', { includeHiddenElements: true })).toBeNull();
+      expect(screen.getByText('A', { includeHiddenElements: true })).toBeOnTheScreen();
     });
   });
 });
@@ -588,7 +645,7 @@ describe('MapCanvas: pressione lunga per uno spot', () => {
   const touch = (pageX: number, pageY: number) => ({
     nativeEvent: { pageX, pageY, touches: [{}] },
   });
-  const noLayers = { hotSpots: [], spots: [] };
+  const noLayers = { hotSpots: [], friendOnly: [], spots: [] };
 
   beforeEach(() => jest.useFakeTimers());
   afterEach(() => jest.useRealTimers());
@@ -615,7 +672,7 @@ describe('MapCanvas: vai alla mia posizione', () => {
   const animateToRegion = jest.requireMock<{ __animateToRegion: jest.Mock }>(
     'react-native-maps',
   ).__animateToRegion;
-  const noLayers = { hotSpots: [], spots: [] };
+  const noLayers = { hotSpots: [], friendOnly: [], spots: [] };
   const point = { lat: 45.47, lng: 9.2 };
   beforeEach(() => animateToRegion.mockClear());
 
@@ -641,7 +698,7 @@ describe('MapCanvas: locale evidenziato da "I più animati"', () => {
   const animateToRegion = jest.requireMock<{ __animateToRegion: jest.Mock }>(
     'react-native-maps',
   ).__animateToRegion;
-  const noLayers = { hotSpots: [], spots: [] };
+  const noLayers = { hotSpots: [], friendOnly: [], spots: [] };
   const point = { lat: 45.47, lng: 9.2 };
   beforeEach(() => {
     animateToRegion.mockClear();

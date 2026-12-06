@@ -34,10 +34,11 @@ export type FriendVenue = {
   count: number;
 };
 
-// The grey "di solito" layer is not drawn (Luca, 26/11/2026): the map shows only hot spots (real + estimated), spots,
-// events and "Tu". The typical level stays on the row for the texts of the cards.
-export type MapLayers = { hotSpots: HotSpotVenue[]; spots: MapVenue[] };
-export type FriendsMapLayers = MapLayers & { friendVenues: FriendVenue[] };
+// The grey "di solito" layer is not drawn (Luca, 26/11/2026): the map shows hot spots (real + estimated), spots,
+// events and "Tu", plus the faces of the friends going. The typical level stays on the row for the texts of the cards.
+// friendOnly: venues with friends going that are neither a hot spot nor a spot, drawn as a small dot with the faces.
+export type MapLayers = { hotSpots: HotSpotVenue[]; spots: MapVenue[]; friendOnly: MapVenue[] };
+export type ScreenMapLayers = MapLayers & { friendVenues: FriendVenue[] };
 
 const hasBands = (row: MapVenue): row is HotSpotVenue =>
   row.goingBand !== null && row.maybeBand !== null;
@@ -47,15 +48,33 @@ const isHotSpotRow = (row: MapVenue): row is HotSpotVenue => row.isHotSpot && ha
 // A spot below k is a "stasera" marker without numbers; from k on it is a normal hot spot.
 const isBareSpot = (row: MapVenue) => row.isSpot && !isHotSpotRow(row);
 
-// A row is a hot spot or a bare spot or nothing: rows with only a "di solito" level draw no marker.
-export function buildGeneralLayers(rows: readonly MapVenue[]): MapLayers {
-  return {
-    hotSpots: rows.filter(isHotSpotRow),
-    spots: rows.filter(isBareSpot),
-  };
-}
-
 const friendsOf = (row: MapVenue) => row.friendsCount ?? 0;
+
+// One list for the single map: bands and is_hot_spot come from the general map (they include the estimates),
+// the friends only from the friends map (accepted follows, decided server-side). A venue that only the friends map
+// lists has no turnout to show: no bands, never a hot spot (principle 2).
+export function mergeMapRows(
+  general: readonly MapVenue[],
+  friends: readonly MapVenue[],
+): MapVenue[] {
+  const friendRows = new Map(
+    friends.filter((row) => friendsOf(row) > 0).map((r) => [r.venueId, r]),
+  );
+  const withFriends = general.map((row) => {
+    const mine = friendRows.get(row.venueId);
+    return {
+      ...row,
+      friendsGoing: mine?.friendsGoing ?? null,
+      friendIds: mine?.friendIds ?? null,
+      friendsCount: mine?.friendsCount ?? null,
+    };
+  });
+  const known = new Set(general.map((row) => row.venueId));
+  const extra = [...friendRows.values()]
+    .filter((row) => !known.has(row.venueId))
+    .map((row) => ({ ...row, isHotSpot: false, goingBand: null, maybeBand: null }));
+  return [...withFriends, ...extra];
+}
 
 function toFriendVenue(row: MapVenue): FriendVenue {
   return {
@@ -67,13 +86,13 @@ function toFriendVenue(row: MapVenue): FriendVenue {
   };
 }
 
-export function buildFriendsLayers(friendRows: readonly MapVenue[]): FriendsMapLayers {
-  const withFriends = friendRows.filter((row) => friendsOf(row) > 0);
-  const hotSpots = withFriends.filter(hasBands);
-  const spots = withFriends.filter((row) => !hasBands(row));
+// A row is a hot spot, a bare spot, a friends-only dot or nothing: rows with only a "di solito" level draw no marker.
+export function buildMapLayers(rows: readonly MapVenue[]): ScreenMapLayers {
+  const withFriends = rows.filter((row) => friendsOf(row) > 0);
   return {
-    hotSpots,
-    spots,
+    hotSpots: rows.filter(isHotSpotRow),
+    spots: rows.filter(isBareSpot),
+    friendOnly: withFriends.filter((row) => !isHotSpotRow(row) && !isBareSpot(row)),
     friendVenues: withFriends
       .map(toFriendVenue)
       .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'it')),

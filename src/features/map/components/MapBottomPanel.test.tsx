@@ -17,7 +17,6 @@ const busiest: BusiestVenue[] = [
 ];
 
 const base = {
-  loaded: true,
   loadFailed: false,
   friendVenues: [],
   avatarUrls: {},
@@ -33,18 +32,13 @@ const base = {
 };
 
 describe('MapBottomPanel: "I più animati"', () => {
-  it('nella mappa generale mostra la card', async () => {
-    await render(<MapBottomPanel view="general" {...base} />);
+  it('mostra la card', async () => {
+    await render(<MapBottomPanel {...base} />);
     expect(screen.getByText('map:busiest.title({"day":"venerdì"})')).toBeOnTheScreen();
   });
 
-  it('nella mappa amici non la mostra', async () => {
-    await render(<MapBottomPanel view="friends" {...base} />);
-    expect(screen.queryByText(/map:busiest/)).not.toBeOnTheScreen();
-  });
-
   it('senza righe non la mostra', async () => {
-    await render(<MapBottomPanel view="general" {...base} busiest={[]} />);
+    await render(<MapBottomPanel {...base} busiest={[]} />);
     expect(screen.queryByText(/map:busiest/)).not.toBeOnTheScreen();
   });
 
@@ -52,15 +46,34 @@ describe('MapBottomPanel: "I più animati"', () => {
     const onSelectBusiest = jest.fn();
     const onOpenVenue = jest.fn();
     await render(
-      <MapBottomPanel
-        view="general"
-        {...base}
-        onSelectBusiest={onSelectBusiest}
-        onOpenVenue={onOpenVenue}
-      />,
+      <MapBottomPanel {...base} onSelectBusiest={onSelectBusiest} onOpenVenue={onOpenVenue} />,
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Tocqueville 13' }));
     expect(onSelectBusiest).toHaveBeenCalledWith('v1');
     expect(onOpenVenue).not.toHaveBeenCalled();
+  });
+});
+
+describe('MapBottomPanel: amici per locale', () => {
+  const friendVenues = [
+    {
+      venueId: 'v1',
+      name: 'Arena Club',
+      handles: ['volpe.viola'],
+      friendIds: ['u-volpe'],
+      count: 1,
+    },
+  ];
+
+  it('con amici dichiarati li elenca sotto la mappa, insieme alla card dei più animati', async () => {
+    await render(<MapBottomPanel {...base} friendVenues={friendVenues} />);
+    expect(screen.getByText('Arena Club')).toBeOnTheScreen();
+    expect(screen.getByText('map:busiest.title({"day":"venerdì"})')).toBeOnTheScreen();
+  });
+
+  it('senza amici dichiarati non mostra nessuna lista né messaggio', async () => {
+    await render(<MapBottomPanel {...base} />);
+    expect(screen.queryByText('Arena Club')).not.toBeOnTheScreen();
+    expect(screen.queryByText(/friendsEmpty/)).not.toBeOnTheScreen();
   });
 });

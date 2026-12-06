@@ -13,8 +13,8 @@ import type { OwnSpot as OwnSpotData } from '../domain/ownSpot';
 import { cityRegion, type CityCenter, type MapRegion } from '../domain/region';
 import type { HighlightTarget } from '../useBusiestFocus';
 import { mapAppearance } from '../mapStyle';
-import type { MapViewMode } from '../store/mapStore';
 
+import { FriendOnlyMarkers } from './FriendMarkers';
 import { HighlightMarker } from './HighlightMarker';
 import { MapVignette } from './MapVignette';
 import { OwnMarker, type OwnIdentity } from './OwnMarker';
@@ -27,7 +27,6 @@ export type MapCity = CityCenter & { slug: string; name: string };
 type Props = {
   city: MapCity;
   layers: MapLayers;
-  view: MapViewMode;
   // Already coarsened to ~500 m (principle 3); null when the location toggle is off.
   you: LatLng | null;
   // Overrides the city centre, e.g. to keep the framing when switching to full screen.
@@ -43,7 +42,7 @@ type Props = {
   me?: OwnIdentity | null;
   // A 3 s press on the map picked this point: the caller opens the "serata in questo punto" sheet.
   onPickSpot?: (point: LatLng) => void;
-  // Signed photos of the friends on the friends map (one batch per screen); never used on the general map.
+  // Signed photos of the friends going (one batch per screen); a missing one draws the initial.
   avatarUrls?: Record<string, string>;
   focus?: MapFocus;
   // The venue just picked from "I più animati": a ring on its coordinates.
@@ -67,7 +66,6 @@ const NO_EVENTS: readonly EventSpotPlacement[] = [];
 export function MapCanvas({
   city,
   layers,
-  view,
   you,
   initialRegion,
   onRegionChange,
@@ -108,14 +106,10 @@ export function MapCanvas({
       toolbarEnabled={false}
       {...mapAppearance}
     >
-      <SpotMarkers spots={layers.spots} view={view} urls={avatarUrls} onOpenVenue={onOpenVenue} />
+      <FriendOnlyMarkers venues={layers.friendOnly} urls={avatarUrls} onOpenVenue={onOpenVenue} />
+      <SpotMarkers spots={layers.spots} urls={avatarUrls} onOpenVenue={onOpenVenue} />
       <EventMarkers events={events} onOpenEvent={onOpenEvent} />
-      <HotSpotMarkers
-        hotSpots={layers.hotSpots}
-        view={view}
-        urls={avatarUrls}
-        onOpenVenue={onOpenVenue}
-      />
+      <HotSpotMarkers hotSpots={layers.hotSpots} urls={avatarUrls} onOpenVenue={onOpenVenue} />
       {highlight ? <HighlightMarker target={highlight} /> : null}
       {ownSpot && me ? (
         <OwnMarker spot={ownSpot} me={me} urls={avatarUrls ?? NO_URLS} onOpenVenue={onOpenVenue} />

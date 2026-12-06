@@ -23,7 +23,7 @@ const venue = (overrides: Partial<HotSpotVenue> & { venueId: string }): HotSpotV
 });
 
 const city = { slug: 'milano', name: 'Milano', lat: 45.4642, lng: 9.19, defaultZoom: 13 };
-const noLayers = { hotSpots: [], spots: [] };
+const noLayers = { hotSpots: [], friendOnly: [], spots: [] };
 const withFriends = venue({
   venueId: 'hot',
   friendsGoing: ['volpe.viola'],
@@ -46,10 +46,9 @@ describe('tap sui marker della mappa', () => {
       await render(
         <MapCanvas
           city={city}
-          view="general"
           you={null}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [venue({ venueId: 'hot' })], spots: [] }}
+          layers={{ hotSpots: [venue({ venueId: 'hot' })], friendOnly: [], spots: [] }}
         />,
       );
       expect(marker('hot-hot').props.onPress).toBeUndefined();
@@ -65,10 +64,9 @@ describe('tap sui marker della mappa', () => {
       await render(
         <MapCanvas
           city={city}
-          view="friends"
           you={null}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [withFriends], spots: [] }}
+          layers={{ hotSpots: [withFriends], friendOnly: [], spots: [] }}
         />,
       );
       expect(marker('hot-hot').props.onPress).toBeUndefined();
@@ -83,10 +81,13 @@ describe('tap sui marker della mappa', () => {
       await render(
         <MapCanvas
           city={city}
-          view="general"
           you={null}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [], spots: [{ ...venue({ venueId: 's1' }), isSpot: true }] }}
+          layers={{
+            hotSpots: [],
+            friendOnly: [],
+            spots: [{ ...venue({ venueId: 's1' }), isSpot: true }],
+          }}
           ownSpot={ownSpot}
           me={me}
           events={[
@@ -120,10 +121,9 @@ describe('tap sui marker della mappa', () => {
       await render(
         <MapCanvas
           city={city}
-          view="general"
           you={null}
           onOpenVenue={onOpenVenue}
-          layers={{ hotSpots: [venue({ venueId: 'hot' })], spots: [] }}
+          layers={{ hotSpots: [venue({ venueId: 'hot' })], friendOnly: [], spots: [] }}
         />,
       );
       expect(
@@ -140,7 +140,6 @@ describe('tap sui marker della mappa', () => {
       await render(
         <MapCanvas
           city={city}
-          view="general"
           you={null}
           onOpenVenue={onOpenVenue}
           layers={noLayers}

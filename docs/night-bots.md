@@ -11,9 +11,9 @@ strato "di solito" ricevono **presenze stimate** generate dal server, diverse og
 
 - **Solo affluenza.** Nessun profilo finto, nessun @handle, nessuna riga in `declarations`. Tabella `private.night_bot_presence`
   (`venue_id`, `night_date`, `going`, `maybe`): nessun privilegio a `anon`/`authenticated`, RLS attiva.
-- Vengono **sommate** alle dichiarazioni vere nelle **fasce** di: `get_city_map` (vista generale), `get_venue_stats`, `search_venues`,
+- Vengono **sommate** alle dichiarazioni vere nelle **fasce** di: `get_city_map` (chiamata `general`: fasce e `is_hot_spot` della mappa unica), `get_venue_stats`, `search_venues`,
   `get_recommended_venue` (card "più caldo stasera"), `get_busiest_tonight`. Ogni RPC espone `is_estimate`; il client non lo mostra.
-- **Non** entrano in: mappa amici, chat, feed, notifiche, adesioni degli eventi dei creator (`get_event_detail`, `get_event_attendance`,
+- **Non** entrano in: volti e conteggio amici (chiamata `friends` di `get_city_map`, unita alla generale per `venue_id` dal client), chat, feed, notifiche, adesioni degli eventi dei creator (`get_event_detail`, `get_event_attendance`,
   `get_city_events`, `get_my_creator_events`), storia tipica (`refresh_typical_from_history` legge solo `declarations`), spot.
 - Mai il numero esatto, né dei veri né dei bot: solo fasce.
 

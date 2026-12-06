@@ -47,7 +47,7 @@ describe('profilo privato e handle', () => {
     expect(await screen.findByText('@lince.rosso')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'profile:handle.enter' }));
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('confirm_handle', undefined);
-    expect(await screen.findByRole('button', { name: 'map:view.general' })).toBeOnTheScreen();
+    expect(await screen.findByTestId('map-box')).toBeOnTheScreen();
   });
 
   it('a 17 anni blocca il profilo e propone di uscire', async () => {
@@ -79,7 +79,7 @@ describe('profilo privato e handle', () => {
     );
     expect((await screen.findAllByText('@luca_97')).length).toBeGreaterThan(0);
     await fireEvent.press(screen.getByRole('button', { name: 'profile:handle.enter' }));
-    expect(await screen.findByRole('button', { name: 'map:view.general' })).toBeOnTheScreen();
+    expect(await screen.findByTestId('map-box')).toBeOnTheScreen();
   });
 
   it('nello step @tag si può estrarne uno a caso, quante volte si vuole, senza limite mostrato', async () => {
@@ -112,7 +112,7 @@ describe('profilo privato e handle', () => {
     await renderApp('needsHandle', '/handle');
     await fireEvent.press(await screen.findByRole('button', { name: 'profile:handle.enter' }));
     expect(await screen.findByText(/^errors:rpc\./)).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'map:view.general' })).toBeNull();
+    expect(screen.queryByTestId('map-box')).toBeNull();
   });
 });
 

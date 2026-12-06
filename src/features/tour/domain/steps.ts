@@ -1,7 +1,6 @@
 export type TourScreen = 'map' | 'venue' | 'chat' | 'friends' | 'userProfile';
 
 export type TourStepId =
-  | 'map.viewToggle'
   | 'map.hotSpot'
   | 'topbar.plus'
   | 'venue.declare'
@@ -15,7 +14,6 @@ export type TourStep = { id: TourStepId; screen: TourScreen };
 // Order matters: within a screen the tips appear in this order, one at a time. The "+" of the top bar
 // is declared on the map because that is where the user lands after declaring the night.
 export const TOUR_STEPS: readonly TourStep[] = [
-  { id: 'map.viewToggle', screen: 'map' },
   { id: 'map.hotSpot', screen: 'map' },
   { id: 'topbar.plus', screen: 'map' },
   { id: 'venue.declare', screen: 'venue' },

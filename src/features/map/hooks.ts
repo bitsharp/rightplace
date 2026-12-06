@@ -8,22 +8,22 @@ import {
   fetchMyDeclaration,
   fetchRecommendedVenue,
   fetchStories,
+  type MapSource,
 } from './api';
-import type { MapViewMode } from './store/mapStore';
 
 export const CITY_MAP_REFETCH_MS = 60 * 1000;
 
-export const cityMapKey = (citySlug: string, view: MapViewMode) =>
-  ['cityMap', citySlug, view] as const;
+export const cityMapKey = (citySlug: string, source: MapSource) =>
+  ['cityMap', citySlug, source] as const;
 export const MY_DECLARATION_KEY = ['myDeclaration'] as const;
 
 // Tonight's turnout moves all evening: poll while the screen is in front and reload when it
 // comes back. Never persisted: yesterday's map must not be shown as today's.
-export function useCityMap(citySlug: string, view: MapViewMode, enabled = true) {
+export function useCityMap(citySlug: string, source: MapSource, enabled = true) {
   const focused = useIsFocused();
   const query = useQuery({
-    queryKey: cityMapKey(citySlug, view),
-    queryFn: () => fetchCityMap(citySlug, view),
+    queryKey: cityMapKey(citySlug, source),
+    queryFn: () => fetchCityMap(citySlug, source),
     enabled,
     refetchInterval: focused ? CITY_MAP_REFETCH_MS : false,
     refetchOnWindowFocus: true,
@@ -58,12 +58,11 @@ export function useRecommendedVenue(citySlug: string) {
   });
 }
 
-// General map only: the friends map is about where friends go. Slower cadence than the map it sits under.
-export function useBusiestTonight(citySlug: string, enabled: boolean) {
+// Slower cadence than the map it sits under.
+export function useBusiestTonight(citySlug: string) {
   return useQuery({
     queryKey: ['busiestTonight', citySlug],
     queryFn: () => fetchBusiestTonight(citySlug),
-    enabled,
     refetchInterval: CITY_MAP_REFETCH_MS * 5,
     meta: { persist: false },
   });

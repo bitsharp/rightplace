@@ -22,7 +22,6 @@ type Props = {
   maybeBand: Band;
   // Optional: on the map a single tap area around the whole marker handles the tap (MarkerTapArea).
   onPress?: () => void;
-  caption?: string;
 };
 
 const INTENT_STYLE: Record<
@@ -68,13 +67,12 @@ const circle = (size: number) => ({ width: size, height: size, borderRadius: siz
 
 // "Stasera" layer (CLAUDE.md principle 11): coloured, sized by band, never by an exact count.
 // Size and colour follow the dominant intent; the label is always the "Ci vado" band.
-export function HotSpot({ venueName, goingBand, maybeBand, onPress, caption }: Props) {
+export function HotSpot({ venueName, goingBand, maybeBand, onPress }: Props) {
   const { t } = useTranslation('ui');
   const bandLabel = useBandLabel();
   const layout = hotSpotLayout(goingBand, maybeBand);
   const { main, secondary, inner } = layout;
-  // On the friends map the caption is the friends count, not a turnout: it stays readable (mid, no halo).
-  const tier = caption === undefined ? hotSpotTier(goingBand, maybeBand) : 'mid';
+  const tier = hotSpotTier(goingBand, maybeBand);
   const diameter = tier === 'low' ? Math.round(layout.diameter * LOW_SCALE) : layout.diameter;
   const box = tier === 'high' ? Math.round(diameter * GLOW_SCALE) : diameter;
   return (
@@ -121,7 +119,7 @@ export function HotSpot({ venueName, goingBand, maybeBand, onPress, caption }: P
             minimumFontScale={0.6}
             style={styles.label}
           >
-            {caption ?? bandLabel(goingBand)}
+            {bandLabel(goingBand)}
           </Text>
         )}
       </View>

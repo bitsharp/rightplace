@@ -2,15 +2,13 @@ import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { TopBar } from '@/components/app/TopBar';
-import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { TourOverlay } from '@/features/tour/components/TourOverlay';
 import { SpotSheet } from '@/features/spots/components/SpotSheet';
-import { colors, spacing } from '@/theme/tokens';
+import { colors } from '@/theme/tokens';
 
 import { MapBottomPanel } from '../components/MapBottomPanel';
 import { MapHeader } from '../components/MapHeader';
 import { MapStage } from '../components/MapStage';
-import { MapViewSwitch } from '../components/MapViewSwitch';
 import { useMapScreen } from '../useMapScreen';
 
 export function MapScreen() {
@@ -19,18 +17,13 @@ export function MapScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <TopBar {...topBar} />
-      <TourAnchor id="map.viewToggle" style={styles.controls}>
-        <MapViewSwitch view={map.view} onChange={map.setView} />
-      </TourAnchor>
       <MapStage
         city={map.city}
         layers={map.layers}
         events={map.eventSpots}
         ownSpot={map.ownSpot}
         me={map.me}
-        view={map.view}
         you={map.you}
-        onChangeView={map.setView}
         onOpenVenue={map.openVenue}
         onOpenEvent={map.openEvent}
         onPickSpot={map.pickSpot}
@@ -42,8 +35,6 @@ export function MapScreen() {
         highlight={map.highlight}
       />
       <MapBottomPanel
-        view={map.view}
-        loaded={map.loaded}
         loadFailed={map.loadFailed}
         friendVenues={map.layers.friendVenues}
         avatarUrls={avatarUrls}
@@ -65,5 +56,4 @@ export function MapScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  controls: { paddingHorizontal: spacing.xl, paddingBottom: spacing.sm + 2 },
 });

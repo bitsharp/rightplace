@@ -9,13 +9,12 @@ describe('settingsGroups', () => {
     expect(settingsGroups(base).map((group) => group.key)).toEqual(['account', 'help', 'info']);
   });
 
-  it('nell’account elenca lingua, notifiche, privacy, città, mappa all’avvio, @tag, descrizione, dati personali e password', () => {
+  it('nell’account elenca lingua, notifiche, privacy, città, @tag, descrizione, dati personali e password', () => {
     expect(keys(settingsGroups(base), 'account')).toEqual([
       'language',
       'notifications',
       'privacy',
       'city',
-      'mapView',
       'tag',
       'bio',
       'personal',

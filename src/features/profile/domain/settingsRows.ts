@@ -5,7 +5,6 @@ export type SettingsRowKey =
   | 'notifications'
   | 'privacy'
   | 'city'
-  | 'mapView'
   | 'tag'
   | 'bio'
   | 'personal'
@@ -24,7 +23,6 @@ export type SettingsTarget =
   | '/profile/notifications'
   | '/profile/privacy'
   | '/profile/city'
-  | '/profile/map-view'
   | '/profile/tag'
   | '/profile/bio'
   | '/profile/personal'
@@ -76,7 +74,6 @@ function accountRows({ creatorEnabled, isCreator }: Context): SettingsRow[] {
     row('notifications', 'bell', '/profile/notifications'),
     row('privacy', 'eyeOff', '/profile/privacy'),
     row('city', 'map', '/profile/city'),
-    row('mapView', 'map', '/profile/map-view'),
     row('tag', 'at', '/profile/tag'),
     row('bio', 'document', '/profile/bio'),
     row('personal', 'profile', '/profile/personal'),

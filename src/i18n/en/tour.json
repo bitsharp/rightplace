@@ -32,7 +32,6 @@
   },
   "tips": {
     "map": {
-      "viewToggle": "Friends: where your friends are going. Maps: the city's hot spots.",
       "hotSpot": "Tap a venue to see who is going and declare your night."
     },
     "topbar": {

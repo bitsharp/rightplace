@@ -70,16 +70,10 @@ describe('useBusiestTonight', () => {
   it('chiede i più animati della città', async () => {
     fakeSupabase.rpc.mockResolvedValue({ data: [], error: null });
     const { Wrapper } = createQueryWrapper();
-    const { result } = await renderHook(() => useBusiestTonight('milano', true), {
+    const { result } = await renderHook(() => useBusiestTonight('milano'), {
       wrapper: Wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_busiest_tonight', { p_city_slug: 'milano' });
-  });
-
-  it('non chiede nulla quando non serve (mappa amici)', async () => {
-    const { Wrapper } = createQueryWrapper();
-    await renderHook(() => useBusiestTonight('milano', false), { wrapper: Wrapper });
-    expect(fakeSupabase.rpc).not.toHaveBeenCalledWith('get_busiest_tonight', expect.anything());
   });
 });

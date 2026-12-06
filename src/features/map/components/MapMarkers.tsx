@@ -11,13 +11,13 @@ import type { LatLng } from '@/features/profile/domain/coarsen';
 import type { EventSpotPlacement } from '../domain/eventSpots';
 import { friendFacesOf, type HotSpotVenue, type MapVenue } from '../domain/mapLayers';
 import { hotSpotTier, type HotSpotTier } from '../domain/hotSpotTier';
-import type { MapViewMode } from '../store/mapStore';
 
 import { MarkerTapArea, markerPress } from './MarkerTapArea';
 
 // Coloured "stasera" hot spots, "Tu" above everything.
 export const Z_INDEX = {
   spot: 2,
+  friendDot: 2.5,
   event: 3,
   hotSpot: 4,
   highlight: 4.5,
@@ -116,7 +116,6 @@ export function usePhotoWait(faces: readonly { userId: string }[], urls: AvatarU
 
 type FaceMarkerProps = {
   venue: MapVenue;
-  view: MapViewMode;
   urls: AvatarUrls;
   testID: string;
   contentKey: string;
@@ -125,19 +124,18 @@ type FaceMarkerProps = {
   children: ReactNode;
 };
 
-// A venue marker; on the friends map (principle 1: a photo is for accepted follows, the general map never
-// draws one) it carries the faces of the friends going. The spacer above balances the faces below, so the
-// marker stays centred on the venue.
-function VenueMarker({
+// A venue marker; it carries the faces of the friends going (principle 1: the server only lists accepted
+// follows, so no stranger ever has a face). The spacer above balances the faces below, so the marker stays
+// centred on the venue.
+export function VenueMarker({
   venue,
-  view,
   urls,
   contentKey,
   onOpenVenue,
   children,
   ...props
 }: FaceMarkerProps) {
-  const faces = view === 'friends' ? facesOf(venue) : [];
+  const faces = facesOf(venue);
   const photos = usePhotoWait(faces, urls);
   const open = () => onOpenVenue(venue.venueId);
   return (
@@ -170,18 +168,12 @@ const styles = StyleSheet.create({
   faces: { height: FACES_HEIGHT, alignItems: 'center', justifyContent: 'center' },
 });
 
-function friendsCaption(venue: MapVenue, view: MapViewMode): string | undefined {
-  return view === 'friends' ? String(venue.friendsCount ?? 0) : undefined;
-}
-
 export function HotSpotMarkers({
   hotSpots,
-  view,
   urls = NO_URLS,
   onOpenVenue,
 }: {
   hotSpots: HotSpotVenue[];
-  view: MapViewMode;
   urls?: AvatarUrls;
   onOpenVenue: (venueId: string) => void;
 }) {
@@ -189,37 +181,25 @@ export function HotSpotMarkers({
     <VenueMarker
       key={venue.venueId}
       venue={venue}
-      view={view}
       urls={urls}
-      contentKey={[
-        venue.venueId,
-        venue.goingBand,
-        venue.maybeBand,
-        view,
-        venue.friendsCount ?? '',
-      ].join(':')}
+      contentKey={[venue.venueId, venue.goingBand, venue.maybeBand, venue.friendsCount ?? ''].join(
+        ':',
+      )}
       testID={`marker-hot-${venue.venueId}`}
       zIndex={Z_INDEX.hotSpot + TIER_Z_OFFSET[hotSpotTier(venue.goingBand, venue.maybeBand)]}
       onOpenVenue={onOpenVenue}
     >
-      <HotSpot
-        venueName={venue.name}
-        goingBand={venue.goingBand}
-        maybeBand={venue.maybeBand}
-        caption={friendsCaption(venue, view)}
-      />
+      <HotSpot venueName={venue.name} goingBand={venue.goingBand} maybeBand={venue.maybeBand} />
     </VenueMarker>
   ));
 }
 
 export function SpotMarkers({
   spots,
-  view,
   urls = NO_URLS,
   onOpenVenue,
 }: {
   spots: MapVenue[];
-  view: MapViewMode;
   urls?: AvatarUrls;
   onOpenVenue: (venueId: string) => void;
 }) {
@@ -227,14 +207,13 @@ export function SpotMarkers({
     <VenueMarker
       key={venue.venueId}
       venue={venue}
-      view={view}
       urls={urls}
-      contentKey={[venue.venueId, venue.name, view, venue.friendsCount ?? ''].join(':')}
+      contentKey={[venue.venueId, venue.name, venue.friendsCount ?? ''].join(':')}
       testID={`marker-spot-${venue.venueId}`}
       zIndex={Z_INDEX.spot}
       onOpenVenue={onOpenVenue}
     >
-      <SpotMarker name={venue.name} caption={friendsCaption(venue, view)} />
+      <SpotMarker name={venue.name} />
     </VenueMarker>
   ));
 }

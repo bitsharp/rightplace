@@ -43,11 +43,9 @@ const hot: HotSpotVenue = {
 const baseProps = {
   visible: true,
   city: { slug: 'milano', name: 'Milano', lat: 45.4642, lng: 9.19, defaultZoom: 13 },
-  layers: { hotSpots: [hot], spots: [] },
-  view: 'general' as const,
+  layers: { hotSpots: [hot], friendOnly: [], spots: [] },
   you: null,
   initialRegion: undefined,
-  onChangeView: jest.fn(),
   onRegionChange: jest.fn(),
   onClose: jest.fn(),
   onOpenVenue: jest.fn(),
@@ -85,13 +83,12 @@ describe('MapFullScreen', () => {
     expect(screen.queryByText('map:legend.tonight')).toBeNull();
   });
 
-  it('aperto mostra la legenda, selettore di vista, bottone chiudi e la mappa', async () => {
+  it('aperto mostra la legenda, bottone chiudi e la mappa', async () => {
     await render(<MapFullScreen {...baseProps} />);
     expect(screen.getByTestId('map-view')).toBeOnTheScreen();
     expect(screen.queryByText(/map:hint/)).toBeNull();
     expect(screen.queryByTestId('map-hint-overlay')).toBeNull();
     expect(screen.getByText('map:legend.tonight')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'map:view.friends' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'map:fullscreen.close' })).toBeOnTheScreen();
   });
 
@@ -106,10 +103,10 @@ describe('MapFullScreen', () => {
     expect(order('map-legend-overlay')).toBeGreaterThan(-1);
   });
 
-  it('il selettore cambia la vista', async () => {
+  it('non ha più il selettore Mappe/Amici', async () => {
     await render(<MapFullScreen {...baseProps} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'map:view.friends' }));
-    expect(baseProps.onChangeView).toHaveBeenCalledWith('friends');
+    expect(screen.queryByRole('button', { name: 'map:view.friends' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'map:view.general' })).toBeNull();
   });
 
   it('ha la stessa colonna di tre bottoni della home e niente X in alto', async () => {
@@ -227,15 +224,15 @@ describe('MapFullScreen', () => {
       expect(calls).toEqual(['close', 'event:e1']);
     });
 
-    it('nella vista amici un marker con volti chiude la mappa e poi apre il locale', async () => {
+    it('un marker con volti chiude la mappa e poi apre il locale', async () => {
       jest.replaceProperty(Platform, 'OS', 'android');
       const calls: string[] = [];
       await render(
         <MapFullScreen
           {...baseProps}
-          view="friends"
           layers={{
             hotSpots: [{ ...hot, friendsGoing: ['a.a'], friendIds: ['ua'], friendsCount: 1 }],
+            friendOnly: [],
             spots: [],
           }}
           onClose={() => calls.push('close')}
@@ -356,11 +353,11 @@ describe('MapFullScreen', () => {
       expect(mockProvider).toHaveBeenCalled();
     });
 
-    it('la barra in alto sta sotto la status bar: padding top = inset + spacing', async () => {
+    it('la mappa sta sotto la status bar: padding top = inset', async () => {
       provideInsets({ top: 47, bottom: 34 });
       await render(<MapFullScreen {...baseProps} />);
-      const bar = StyleSheet.flatten(screen.getByTestId('map-fullscreen-bar').props.style);
-      expect(bar.paddingTop).toBe(47 + spacing.sm);
+      const map = screen.getByTestId('map-fullscreen-map');
+      expect(StyleSheet.flatten(map.parent?.props.style).paddingTop).toBe(47);
     });
 
     it('la legenda sta sopra la safe area inferiore', async () => {

@@ -119,14 +119,20 @@ describe('mappa', () => {
     seedBackend();
   });
 
-  it('di default la mappa si apre su Mappe e il toggle cambia solo la vista della sessione', async () => {
+  it('è una sola mappa: niente selettore Mappe/Amici, e carica la generale e quella degli amici', async () => {
     await renderApp('ready', '/map');
-    expect(await screen.findByRole('button', { name: 'map:view.general' })).toBeSelected();
-    await fireEvent.press(screen.getByRole('button', { name: 'map:view.friends' }));
-    expect(useMapStore.getState()).toMatchObject({ view: 'friends', defaultView: 'general' });
+    await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
+    expect(screen.queryByRole('button', { name: 'map:view.general' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'map:view.friends' })).toBeNull();
+    for (const view of ['general', 'friends']) {
+      expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_city_map', {
+        p_city_slug: 'milano',
+        p_view: view,
+      });
+    }
   });
 
-  describe('vista generale', () => {
+  describe('punti caldi', () => {
     it('mostra il punto caldo con la sua fascia e nessun punto grigio "di solito"', async () => {
       await renderApp('ready', '/map');
       expect(
@@ -186,31 +192,30 @@ describe('mappa', () => {
       expect(screen.queryByText('map:legend.tonight')).toBeNull();
     });
 
-    it('a schermo intero il selettore cambia la vista (stesso store) e un tap sul marker con un amico apre il locale', async () => {
+    it('a schermo intero niente selettore, e un tap sul marker con un amico apre il locale', async () => {
       // Android: no onDismiss, the venue opens right after the map closes.
       jest.replaceProperty(Platform, 'OS', 'android');
       await renderApp('ready', '/map');
       await fireEvent.press(await screen.findByRole('button', { name: 'map:fullscreen.open' }));
-      await fireEvent.press(screen.getAllByRole('button', { name: 'map:view.friends' })[1]!);
-      expect(useMapStore.getState().view).toBe('friends');
-      expect(screen.queryByText('map:hint.friends')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'map:view.friends' })).toBeNull();
       await fireEvent.press(
-        (await screen.findAllByTestId('marker-hot-terrace', { includeHiddenElements: true }))[0]!,
+        (
+          await screen.findAllByTestId('marker-friends-terrace', { includeHiddenElements: true })
+        )[0]!,
       );
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
     });
   });
 
-  describe('vista amici', () => {
-    async function openFriendsView() {
+  describe('amici sulla stessa mappa', () => {
+    async function openMap() {
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
-      await fireEvent.press(screen.getByRole('button', { name: 'map:view.friends' }));
     }
 
-    it('un tap sul marker con più amici apre il dettaglio del locale', async () => {
+    it('un tap sul marker di un punto caldo con amici apre il dettaglio del locale', async () => {
       jest.replaceProperty(Platform, 'OS', 'android');
-      await openFriendsView();
+      await openMap();
       await fireEvent.press(
         (await screen.findAllByTestId('marker-hot-arena', { includeHiddenElements: true }))[0]!,
       );
@@ -218,44 +223,50 @@ describe('mappa', () => {
       expect(screen.queryByTestId('sheet-content')).toBeNull();
     });
 
-    it('mostra solo i locali con amici, con il numero di amici sul punto caldo', async () => {
-      await openFriendsView();
-      expect(
-        await screen.findByRole('button', { name: hotSpot('Terrazza', 'ui:band.few') }),
-      ).toBeOnTheScreen();
-      expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
-      expect(screen.getByText('1', { includeHiddenElements: true })).toBeOnTheScreen();
-      expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_city_map', {
-        p_city_slug: 'milano',
-        p_view: 'friends',
-      });
+    it('il punto caldo con amici resta con la sua fascia, mai il numero di amici', async () => {
+      await openMap();
+      expect(screen.queryByText('2', { includeHiddenElements: true })).toBeNull();
     });
 
-    it('elenca "N amici · @handle" per ogni locale', async () => {
-      await openFriendsView();
+    it('un locale con amici senza punto caldo ha il cerchio piccolo con i volti, senza fascia', async () => {
+      await openMap();
+      expect(
+        await screen.findByTestId('marker-friends-terrace', { includeHiddenElements: true }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: /hotSpot.a11y.*Terrazza/ })).toBeNull();
+    });
+
+    it('elenca "N amici · @handle" per ogni locale, sotto la mappa', async () => {
+      await openMap();
       expect(
         await screen.findByText('ui:friendsGoing({"count":2}) · @volpe.viola, @orso.grigio'),
       ).toBeOnTheScreen();
       expect(screen.getByText('ui:friendsGoing({"count":1}) · @gatto.blu')).toBeOnTheScreen();
     });
 
-    it('nessun typical dot nemmeno nella vista amici', async () => {
-      await openFriendsView();
-      await screen.findByRole('button', { name: hotSpot('Terrazza', 'ui:band.few') });
+    it('i locali senza amici e senza punto caldo non disegnano nulla (nemmeno il "di solito")', async () => {
+      await openMap();
       expect(
         screen.queryByTestId('marker-typical-quiet', { includeHiddenElements: true }),
       ).toBeNull();
+      expect(
+        screen.queryByTestId('marker-friends-quiet', { includeHiddenElements: true }),
+      ).toBeNull();
+    });
+
+    it('senza amici dichiarati non c’è la lista "amici per locale"', async () => {
+      seedBackend({
+        get_city_map: (args: unknown) =>
+          (args as { p_view: string }).p_view === 'friends' ? [] : [arena],
+      });
+      await openMap();
+      expect(screen.queryByText(/ui:friendsGoing/)).toBeNull();
     });
 
     it('un tap su un locale della lista apre il dettaglio', async () => {
-      await openFriendsView();
+      await openMap();
       await fireEvent.press(await screen.findByText('Terrazza'));
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
-    });
-
-    it('il toggle non cambia la preferenza salvata nelle impostazioni', async () => {
-      await openFriendsView();
-      expect(useMapStore.getState().defaultView).toBe('general');
     });
   });
 
@@ -273,11 +284,10 @@ describe('mappa', () => {
     const avatarCalls = () =>
       fakeSupabase.functions.invoke.mock.calls.filter(([name]) => name === 'avatar-urls');
 
-    it('nella mappa amici: foto per chi il server firma, iniziale per gli altri, una sola richiesta', async () => {
+    it('foto per chi il server firma, iniziale per gli altri, una sola richiesta', async () => {
       signAvatars(['u-volpe']);
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
-      await fireEvent.press(screen.getByRole('button', { name: 'map:view.friends' }));
       await screen.findByText('ui:friendsGoing({"count":2}) · @volpe.viola, @orso.grigio');
       // the marker of the venue and its row in the list
       await waitFor(() =>
@@ -296,8 +306,12 @@ describe('mappa', () => {
       });
     });
 
-    it('nella mappa generale non compare nessun volto e nessuna richiesta di foto di amici', async () => {
+    it('senza amici dichiarati non compare nessun volto e nessuna richiesta di foto di amici', async () => {
       signAvatars(['u-volpe', 'u-orso', 'u-gatto']);
+      seedBackend({
+        get_city_map: (args: unknown) =>
+          (args as { p_view: string }).p_view === 'friends' ? [] : [arena, quiet, hidden],
+      });
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
       expect(screen.queryByTestId('friend-faces', { includeHiddenElements: true })).toBeNull();
@@ -440,12 +454,11 @@ describe('mappa', () => {
       ).toBeOnTheScreen();
     });
 
-    it('resta visibile passando alla vista amici', async () => {
+    it('resta visibile anche con i locali degli amici sulla mappa', async () => {
       seedBackend({ get_my_declaration: declarationAt('hidden', 'Locale Fantasma') });
       await renderApp('ready', '/map');
       await ownMarker();
-      await fireEvent.press(screen.getByRole('button', { name: 'map:view.friends' }));
-      await screen.findByRole('button', { name: hotSpot('Terrazza', 'ui:band.few') });
+      await screen.findByTestId('marker-friends-terrace', { includeHiddenElements: true });
       expect(await ownMarker()).toBeOnTheScreen();
     });
 
@@ -516,7 +529,7 @@ describe('mappa', () => {
       going_band: '20–30',
       maybe_band: '10–20',
       is_hot_spot: true,
-      // Anche se il server mandasse amici sulla riga generale, la mappa generale non disegna volti.
+      // Anche se il server mandasse amici sulla riga generale, i volti vengono solo dalla chiamata amici.
       friends_going: ['volpe.viola'],
       friends_going_ids: ['u-volpe'],
       friends_count: 1,
@@ -600,8 +613,12 @@ describe('mappa', () => {
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
     });
 
-    it('nella mappa generale nessun volto, nemmeno con amici sulla riga', async () => {
-      withTocqueville();
+    it('i volti vengono solo dalla chiamata amici, mai da una riga generale', async () => {
+      seedBackend({
+        get_city_map: (args: unknown) =>
+          (args as { p_view: string }).p_view === 'friends' ? [] : [arena, tocqueville],
+        get_venue_detail: DETAIL,
+      });
       await renderApp('ready', '/map');
       await screen.findByTestId('marker-hot-tocq', { includeHiddenElements: true });
       expect(screen.queryByTestId('friend-faces', { includeHiddenElements: true })).toBeNull();

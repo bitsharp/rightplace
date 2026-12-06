@@ -6,79 +6,45 @@ const save = (state: object, version: number) =>
   AsyncStorage.setItem(MAP_STORE_KEY, JSON.stringify({ state, version }));
 
 describe('mapStore', () => {
-  it('parte dalla mappa generale, con la città in automatico', () => {
-    expect(useMapStore.getState()).toMatchObject({
-      defaultView: 'general',
-      view: 'general',
-      cityPreference: 'auto',
-    });
+  it('parte con la città in automatico e nessuna scelta di vista', () => {
+    expect(useMapStore.getState()).toMatchObject({ cityPreference: 'auto' });
+    expect(useMapStore.getState()).not.toHaveProperty('view');
+    expect(useMapStore.getState()).not.toHaveProperty('defaultView');
   });
 
-  it('uno stato salvato con una versione precedente riparte dalla generale, tenendo la città', async () => {
+  it('uno stato salvato con la vecchia preferenza di vista la scarta e tiene la città', async () => {
+    await save({ defaultView: 'friends', cityPreference: 'las-palmas' }, 3);
+    await useMapStore.persist.rehydrate();
+    expect(useMapStore.getState()).toMatchObject({ cityPreference: 'las-palmas' });
+    expect(useMapStore.getState()).not.toHaveProperty('defaultView');
+    expect(useMapStore.getState()).not.toHaveProperty('view');
+  });
+
+  it('uno stato ancora più vecchio con la vista salvata la scarta e tiene la città', async () => {
     await save({ view: 'friends', cityPreference: 'las-palmas' }, 2);
     await useMapStore.persist.rehydrate();
-    expect(useMapStore.getState()).toMatchObject({
-      defaultView: 'general',
-      view: 'general',
-      cityPreference: 'las-palmas',
-    });
+    expect(useMapStore.getState()).toMatchObject({ cityPreference: 'las-palmas' });
+    expect(useMapStore.getState()).not.toHaveProperty('view');
   });
 
   it('un vecchio citySlug salvato torna in automatico (non era distinguibile da una scelta)', async () => {
     await save({ view: 'friends', citySlug: 'las-palmas' }, 0);
     await useMapStore.persist.rehydrate();
-    expect(useMapStore.getState()).toMatchObject({
-      defaultView: 'general',
-      cityPreference: 'auto',
-    });
+    expect(useMapStore.getState()).toMatchObject({ cityPreference: 'auto' });
     expect(useMapStore.getState()).not.toHaveProperty('citySlug');
   });
 
-  it('dalla versione nuova rispetta la preferenza salvata e all’avvio la vista corrente la segue', async () => {
-    await save({ defaultView: 'friends', cityPreference: 'auto' }, 3);
-    await useMapStore.persist.rehydrate();
-    expect(useMapStore.getState()).toMatchObject({ defaultView: 'friends', view: 'friends' });
-  });
-
-  it('una preferenza salvata non valida torna alla generale', async () => {
-    await save({ defaultView: 'boh' }, 3);
-    await useMapStore.persist.rehydrate();
-    expect(useMapStore.getState().defaultView).toBe('general');
-  });
-
-  it('il toggle della mappa cambia solo la vista della sessione, non la preferenza', () => {
-    useMapStore.getState().setView('friends');
-    expect(useMapStore.getState()).toMatchObject({ view: 'friends', defaultView: 'general' });
-  });
-
-  it('cambiare la preferenza fa seguire la vista corrente finché la mappa non è stata toccata', () => {
-    useMapStore.getState().setDefaultView('friends');
-    expect(useMapStore.getState()).toMatchObject({ defaultView: 'friends', view: 'friends' });
-  });
-
-  it('dopo un toggle in sessione, cambiare la preferenza non sposta la vista corrente', () => {
-    useMapStore.getState().setView('friends');
-    useMapStore.getState().setDefaultView('general');
-    expect(useMapStore.getState()).toMatchObject({ defaultView: 'general', view: 'friends' });
-  });
-
-  it('su disco finiscono preferenza e città, non la vista corrente né le funzioni', async () => {
-    useMapStore.getState().setView('friends');
-    useMapStore.getState().setDefaultView('friends');
+  it('su disco finisce solo la città, non le funzioni', async () => {
     useMapStore.getState().setCityPreference('las-palmas');
     await new Promise<void>((resolve) => setImmediate(resolve));
     const saved = JSON.parse((await AsyncStorage.getItem(MAP_STORE_KEY)) ?? '{}');
-    expect(saved.state).toEqual({ defaultView: 'friends', cityPreference: 'las-palmas' });
+    expect(saved.state).toEqual({ cityPreference: 'las-palmas' });
+    expect(saved.version).toBe(4);
   });
 
-  it('resetMapStore riporta tutto ai valori iniziali', () => {
-    useMapStore.getState().setDefaultView('friends');
-    useMapStore.getState().setView('general');
+  it('resetMapStore riporta la città in automatico', () => {
+    useMapStore.getState().setCityPreference('las-palmas');
     resetMapStore();
-    expect(useMapStore.getState()).toMatchObject({
-      defaultView: 'general',
-      view: 'general',
-      cityPreference: 'auto',
-    });
+    expect(useMapStore.getState()).toMatchObject({ cityPreference: 'auto' });
   });
 });

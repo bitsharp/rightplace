@@ -90,13 +90,6 @@ describe('HotSpot: intensità per affluenza', () => {
       }),
     ).toBeOnTheScreen();
   });
-
-  it('con la didascalia degli amici scrive sempre il numero, anche su un punto tenue', async () => {
-    await render(
-      <HotSpot venueName="A" goingBand="pochi" maybeBand="pochi" caption="2" onPress={jest.fn()} />,
-    );
-    expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
-  });
 });
 
 describe('HotSpot', () => {
@@ -158,13 +151,6 @@ describe('HotSpot', () => {
       }),
     );
     expect(onPress).toHaveBeenCalled();
-  });
-
-  it('mostra una didascalia al posto della fascia sulla mappa amici', async () => {
-    await render(
-      <HotSpot venueName="A" goingBand="pochi" maybeBand="pochi" caption="2" onPress={jest.fn()} />,
-    );
-    expect(screen.getByText('2', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
   it('ha un bagliore viola quando dominano i "Ci vado" e ciano quando dominano i "Forse"', async () => {

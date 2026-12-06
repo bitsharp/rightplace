@@ -58,13 +58,6 @@ export function MapSection() {
         <HotSpot venueName={SAMPLE_VENUE} goingBand="50–100" maybeBand="30–50" onPress={noop} />
         <HotSpot venueName={SAMPLE_ROOFTOP} goingBand="pochi" maybeBand="20–30" onPress={noop} />
         <HotSpot venueName={SAMPLE_VENUE} goingBand="pochi" maybeBand="pochi" onPress={noop} />
-        <HotSpot
-          venueName={SAMPLE_VENUE}
-          goingBand="pochi"
-          maybeBand="pochi"
-          caption="2"
-          onPress={noop}
-        />
         <YouMarker />
       </View>
       <SponsoredCard name={SAMPLE_VENUE} meta={t('sample.sponsoredMeta')} onPress={noop} />

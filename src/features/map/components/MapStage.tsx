@@ -8,7 +8,6 @@ import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
 import type { MapRegion } from '../domain/region';
-import type { MapViewMode } from '../store/mapStore';
 import type { HighlightTarget } from '../useBusiestFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
@@ -19,9 +18,7 @@ import { MapControls } from './MapControls';
 type Props = {
   city: MapCity | null;
   layers: MapLayers;
-  view: MapViewMode;
   you: { lat: number; lng: number } | null;
-  onChangeView: (view: MapViewMode) => void;
   onOpenVenue: (venueId: string) => void;
   events?: readonly EventSpotPlacement[];
   onOpenEvent?: (eventId: string) => void;
@@ -60,9 +57,7 @@ function useLocate(
 export function MapStage({
   city,
   layers,
-  view,
   you,
-  onChangeView,
   onOpenVenue,
   header,
   onOpenSearch,
@@ -73,7 +68,7 @@ export function MapStage({
 }: Props) {
   const [fullScreen, setFullScreen] = useState(false);
   const [focus, setFocus] = useState<MapFocus | undefined>(undefined);
-  // Local framing only (never persisted), shared by both maps: whichever moved last wins.
+  // Local framing only (never persisted), shared by the compact and the full-screen map: whichever moved last wins.
   // Tied to its city: when the city changes the map goes back to the new city centre.
   const [framing, setFraming] = useState<{ slug: string; region: MapRegion } | null>(null);
   const region = framing && framing.slug === city?.slug ? framing.region : undefined;
@@ -95,7 +90,6 @@ export function MapStage({
               key={city.slug}
               city={city}
               layers={layers}
-              view={view}
               you={you}
               initialRegion={region}
               onRegionChange={setRegion}
@@ -109,10 +103,8 @@ export function MapStage({
             visible={fullScreen}
             city={city}
             layers={layers}
-            view={view}
             you={you}
             initialRegion={region}
-            onChangeView={onChangeView}
             onRegionChange={setRegion}
             onClose={() => setFullScreen(false)}
             onOpenSearch={onOpenSearch}

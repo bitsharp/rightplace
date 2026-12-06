@@ -62,7 +62,7 @@ async function dismissAll(ids: string[]) {
 }
 
 describe('fumetti sul posto', () => {
-  it('Mappa: il selettore Amici/Mappe, poi i bottoni della mappa, una sola volta', async () => {
+  it('Mappa: il fumetto dei bottoni della mappa, una sola volta', async () => {
     setFakeRpc({
       get_active_cities: [
         { slug: 'milano', name: 'Milano', country: 'IT', lat: 45.46, lng: 9.19, default_zoom: 13 },
@@ -71,8 +71,8 @@ describe('fumetti sul posto', () => {
       get_stories: [],
     });
     await renderApp('ready', '/map');
-    await dismissAll(['map.viewToggle', 'map.hotSpot']);
-    expect(useTourStore.getState().seenSteps).toEqual(['map.viewToggle', 'map.hotSpot']);
+    await dismissAll(['map.hotSpot']);
+    expect(useTourStore.getState().seenSteps).toEqual(['map.hotSpot']);
   });
 
   it('Dettaglio locale: prima il bottone CI VADO, poi le fasce', async () => {

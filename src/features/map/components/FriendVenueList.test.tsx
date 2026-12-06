@@ -50,8 +50,8 @@ describe('FriendVenueList', () => {
     expect(onOpen).not.toHaveBeenCalled();
   });
 
-  it('senza amici nei locali dice che nessuno ha dichiarato', async () => {
+  it('senza amici nei locali non disegna nulla', async () => {
     await render(<FriendVenueList venues={[]} urls={{}} onOpen={jest.fn()} />);
-    expect(screen.getByText('map:friendsEmpty')).toBeOnTheScreen();
+    expect(screen.toJSON()).toBeNull();
   });
 });

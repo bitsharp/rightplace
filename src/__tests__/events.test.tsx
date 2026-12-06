@@ -1,7 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Location from 'expo-location';
 
-import { useMapStore } from '@/features/map/store/mapStore';
 import { renderApp } from '@/test/appFlows';
 import { fakeSupabase, setFakeRpc, setFakeTable } from '@/test/fakeSupabase';
 
@@ -292,15 +291,6 @@ describe('serate sulla mappa', () => {
     seedBackend();
     await renderApp('ready', '/map');
     expect((await marker('e1')).props.coordinate).toEqual({ latitude: 45.4642, longitude: 9.19 });
-  });
-
-  it('nella mappa amici non si disegnano (non dicono dove vanno i tuoi amici)', async () => {
-    useMapStore.setState({ view: 'friends' });
-    seedBackend();
-    await renderApp('ready', '/map');
-    await screen.findByRole('button', { name: 'map:view.friends' });
-    await waitFor(() => expect(rpcCalls('get_city_events').length).toBeGreaterThan(0));
-    expect(screen.queryByTestId('marker-event-e1', { includeHiddenElements: true })).toBeNull();
   });
 });
 
