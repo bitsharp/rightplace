@@ -12,6 +12,7 @@
   "loadOlder": "Mostra messaggi precedenti",
   "loadError": "Non riusciamo a caricare la chat. Riprova tra poco.",
   "openFromVenue": "Chat della serata",
+  "goToChat": "Vai alla chat",
   "list": {
     "empty": "Dichiara una serata per entrare nella sua chat",
     "loadError": "Non riusciamo a caricare le tue chat. Riprova tra poco.",

@@ -69,13 +69,7 @@ export function DeclarationSheet({ visible, onClose, ...body }: Props) {
 
 function SheetBody({ onClose, target, venue, state, night }: Omit<Props, 'visible'>) {
   const { height } = useWindowDimensions();
-  const actions = useDeclarationActions({
-    target,
-    venue,
-    state,
-    onClose,
-    stayOpenAfterDeclare: night !== undefined && state.kind !== 'here',
-  });
+  const actions = useDeclarationActions({ target, venue, state, onClose });
 
   return (
     <ScrollView style={{ maxHeight: height * 0.75 }} contentContainerStyle={styles.content}>

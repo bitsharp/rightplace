@@ -3,7 +3,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/ui/EmptyState';
-import { OpenChatButton } from '@/features/chat/components/OpenChatButton';
 import { Text } from '@/components/ui/Text';
 import type { Band } from '@/features/nights/domain/band';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
@@ -13,6 +12,7 @@ import { colors, spacing } from '@/theme/tokens';
 import { AttendanceTiles } from '../components/AttendanceTiles';
 import { DeclarationSheet } from '../components/DeclarationSheet';
 import { FriendsStrip } from '../components/FriendsStrip';
+import { GoToChatButton } from '../components/GoToChatButton';
 import { GettingThere } from '../components/GettingThere';
 import { ReportSpot } from '../components/ReportSpot';
 import { VenueDeclareActions } from '../components/VenueDeclareActions';
@@ -113,6 +113,7 @@ function VenueBody({ screen }: BodyProps) {
           onSeeAll={screen.openFriends}
           onOpenFriend={screen.openFriend}
         />
+        <GoToChatButton status={screen.chatStatus} onPress={screen.openChat} />
         <TourAnchor id="venue.declare">
           <VenueDeclareActions
             target={{ kind: 'night', id: venue.venueId }}
@@ -121,7 +122,6 @@ function VenueBody({ screen }: BodyProps) {
             onOpenOptions={screen.openSheet}
           />
         </TourAnchor>
-        {screen.chatRoomId ? <OpenChatButton onPress={screen.openChat} /> : null}
         <WhoIsGoing
           segment={screen.segment}
           onSegment={screen.setSegment}

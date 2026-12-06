@@ -42,7 +42,6 @@ describe('VenueDeclareActions', () => {
       expect(going()).toBeOnTheScreen();
       expect(maybe()).toBeOnTheScreen();
       expect(screen.queryByRole('button', { name: 'venue:declare.cancel' })).toBeNull();
-      expect(going()).not.toBeSelected();
     });
 
     it('un solo tap su "Ci vado" dichiara la serata del locale', async () => {
@@ -115,17 +114,19 @@ describe('VenueDeclareActions', () => {
   });
 
   describe('già dichiarato qui', () => {
-    it('il bottone scelto è selezionato e compare "Annulla"', async () => {
+    it('dice com’è la serata e lascia solo i bottoni piccoli: l’altra intenzione e Annulla', async () => {
       await renderActions(here('going'));
-      expect(going()).toBeSelected();
-      expect(maybe()).not.toBeSelected();
+      expect(screen.getByText('venue:ctaStatus.going')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'venue:declare.maybe' })).toBeOnTheScreen();
       expect(screen.getByRole('button', { name: 'venue:declare.cancel' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'venue:declare.going' })).toBeNull();
     });
 
-    it('con "Forse" dichiarato è "Forse" il selezionato', async () => {
+    it('con "Forse" dichiarato lo stato è Forse e il bottone per cambiare è "Ci vado"', async () => {
       await renderActions(here('maybe'));
-      expect(maybe()).toBeSelected();
-      expect(going()).not.toBeSelected();
+      expect(screen.getByText('venue:ctaStatus.maybe')).toBeOnTheScreen();
+      expect(screen.getByRole('button', { name: 'venue:declare.going' })).toBeOnTheScreen();
+      expect(screen.queryByRole('button', { name: 'venue:declare.maybe' })).toBeNull();
     });
 
     it('un tap sull’altro bottone cambia l’intenzione', async () => {
@@ -137,12 +138,6 @@ describe('VenueDeclareActions', () => {
           p_venue_id: 'v1',
         }),
       );
-    });
-
-    it('un tap sul bottone già scelto non fa nulla', async () => {
-      await renderActions(here('going'));
-      await fireEvent.press(going());
-      expect(rpcNames()).not.toContain('declare');
     });
 
     it('Annulla chiede conferma, poi toglie la dichiarazione', async () => {

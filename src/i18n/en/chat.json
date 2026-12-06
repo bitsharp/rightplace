@@ -12,6 +12,7 @@
   "loadOlder": "Show earlier messages",
   "loadError": "We can't load the chat. Try again shortly.",
   "openFromVenue": "Night chat",
+  "goToChat": "Go to the chat",
   "list": {
     "empty": "Declare a night to join its chat",
     "loadError": "We can't load your chats. Try again shortly.",

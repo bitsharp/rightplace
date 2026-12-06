@@ -11,7 +11,8 @@ import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { useCoarsePositionStore } from '@/features/profile/location';
 
 import type { VenueDetail, VenueFriend } from './api';
-import { declarationFor } from './domain/declarationState';
+import type { ChatStatus } from './components/GoToChatButton';
+import { declarationFor, type DeclarationState } from './domain/declarationState';
 import { venueOpenStatus } from './domain/openingHours';
 import { openTransportLink } from './domain/openTransportLink';
 import { statsView, type StatsSegment } from './domain/statsState';
@@ -20,6 +21,16 @@ import { useOpenFriend } from './useOpenFriend';
 import { useRefreshVenueDetails, useVenueDetail, useVenueStats } from './hooks';
 
 const NO_FRIENDS: VenueFriend[] = [];
+
+// Right after declaring the room may not be listed yet: wait for the answer of the refetch instead of hiding it.
+function chatStatusOf(
+  hasRoom: boolean,
+  declaration: DeclarationState,
+  fetching: boolean,
+): ChatStatus {
+  if (hasRoom) return 'ready';
+  return declaration.kind === 'here' && fetching ? 'loading' : 'none';
+}
 
 export function linksFor(venue: VenueDetail, direction: TransportDirection) {
   return buildTransportLinks({
@@ -46,7 +57,8 @@ export function useVenueScreen(venueId: string) {
   const stats = useVenueStats(venueId, segment);
   const mine = useMyDeclaration();
   // Rooms listed are only those I belong to, i.e. where I declared: no room, no button.
-  const chatRoom = useMyChatRooms().data?.find(
+  const chatRooms = useMyChatRooms();
+  const chatRoom = chatRooms.data?.find(
     (room) => room.venueId === venueId && room.eventId === null,
   );
   const openFriend = useOpenFriend();
@@ -57,6 +69,7 @@ export function useVenueScreen(venueId: string) {
   const avatarUrls = useAvatarUrls(friends.map((friend) => friend.userId));
   const venue = detail.data ?? null;
   const links = venue ? linksFor(venue, direction) : [];
+  const declaration = declarationFor(mine.data ?? null, { kind: 'night', id: venueId });
   // While the next segment loads, the previous numbers must not pose as the new segment's.
   const current = stats.data && !stats.isPlaceholderData ? stats.data : null;
 
@@ -85,8 +98,8 @@ export function useVenueScreen(venueId: string) {
     distanceKm: venue && you ? roundedDistanceKm(you, venue) : null,
     // The existing friends list (tab): where "Vedi tutti" goes.
     openFriends: () => router.push('/friends'),
-    declaration: declarationFor(mine.data ?? null, { kind: 'night', id: venueId }),
-    chatRoomId: chatRoom?.roomId ?? null,
+    declaration,
+    chatStatus: chatStatusOf(chatRoom !== undefined, declaration, chatRooms.isFetching),
     openChat: () =>
       chatRoom && router.push({ pathname: '/night/[id]/chat', params: { id: chatRoom.roomId } }),
     sheetOpen,

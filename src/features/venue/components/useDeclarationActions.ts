@@ -14,8 +14,6 @@ type Params = {
   venue: { id: string; name: string };
   state: DeclarationState;
   onClose: () => void;
-  // A new declaration keeps the sheet open: it turns into "La tua serata" with the friends going.
-  stayOpenAfterDeclare?: boolean;
   // Asks for the notification permission once a declaration succeeded; from a sheet it waits for the sheet to go.
   afterDeclare?: () => void;
 };
@@ -32,7 +30,6 @@ export function useDeclarationActions({
   venue,
   state,
   onClose,
-  stayOpenAfterDeclare = false,
   afterDeclare = requestPrePermission,
 }: Params) {
   const declare = useDeclare();
@@ -44,7 +41,7 @@ export function useDeclarationActions({
       { target, intent, venue },
       {
         onSuccess: () => {
-          if (!stayOpenAfterDeclare) onClose();
+          onClose();
           // notifications: first declaration asks for permission (once the sheet is gone, if there is one)
           afterDeclare();
         },

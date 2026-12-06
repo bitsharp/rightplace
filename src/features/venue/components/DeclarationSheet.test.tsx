@@ -348,11 +348,11 @@ describe('DeclarationSheet', () => {
       expect(onClose).toHaveBeenCalled();
     });
 
-    it('una nuova dichiarazione riuscita lascia il foglio aperto: subito "La tua serata" con gli amici', async () => {
+    it('una nuova dichiarazione riuscita chiude il foglio: gli amici sono già nella pagina del locale', async () => {
       const onClose = await renderNight(none);
       await fireEvent.press(screen.getByRole('button', { name: 'venue:declare.going' }));
-      await waitFor(() => expect(rpcNames()).toContain('declare'));
-      expect(onClose).not.toHaveBeenCalled();
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(rpcNames()).toContain('declare');
     });
 
     it('cambiare intenzione da una dichiarazione già qui chiude il foglio come prima', async () => {

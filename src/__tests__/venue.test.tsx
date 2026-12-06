@@ -687,7 +687,7 @@ describe('scheda di uno spot', () => {
       get_chat_rooms: [],
     });
     await renderApp('ready', '/venue/spot-1');
-    expect(await screen.findByRole('button', { name: 'venue:declare.going' })).toBeSelected();
+    expect(await screen.findByText('venue:ctaStatus.going')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'venue:declare.cancel' })).toBeOnTheScreen();
   });
 });
