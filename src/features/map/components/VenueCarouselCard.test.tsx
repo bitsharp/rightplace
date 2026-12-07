@@ -1,8 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import type { CarouselItem } from '../domain/carousel';
 
-import { VenueCarouselCard } from './VenueCarouselCard';
+import { CARD_HEIGHT, cardWidth, VenueCarouselCard } from './VenueCarouselCard';
 
 const item = (overrides: Partial<CarouselItem> = {}): CarouselItem => ({
   category: 'busiest',
@@ -99,5 +100,90 @@ describe('VenueCarouselCard', () => {
       screen.getByRole('button', { name: 'map:cards.busiest.label, Tocqueville 13' }),
     );
     expect(onPress).toHaveBeenCalledWith(shown);
+  });
+
+  describe('stessa dimensione per tutte', () => {
+    const size = (name: string) => {
+      const style = StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+      return { width: style.width, height: style.height };
+    };
+    const longName = 'Il nome lunghissimo di un locale che non ci sta mai nella riga della card';
+
+    it('tutte le categorie hanno la stessa larghezza e la stessa altezza', async () => {
+      const sizes: unknown[] = [];
+      for (const [category, label, extra] of cases) {
+        const { unmount } = await render(
+          <VenueCarouselCard {...props} item={item({ category, ...extra })} />,
+        );
+        const name = category === 'own' ? /map:cards.own.a11y/ : `${label}, Tocqueville 13`;
+        const style = StyleSheet.flatten(screen.getByRole('button', { name }).props.style);
+        sizes.push({ width: style.width, height: style.height });
+        await unmount();
+      }
+      const expected = { width: cardWidth(Dimensions.get('window').width), height: CARD_HEIGHT };
+      expect(sizes).toEqual(cases.map(() => expected));
+    });
+
+    it('un nome lungo e il dettaglio lungo restano su una riga con i puntini e non allargano la card', async () => {
+      await render(
+        <VenueCarouselCard
+          {...props}
+          item={item({
+            category: 'friends',
+            name: longName,
+            handles: ['una.persona.con.un.handle.molto.lungo', 'altro.amico.lungo'],
+            friendIds: ['u1', 'u2'],
+          })}
+        />,
+      );
+      expect(screen.getByText(longName).props.numberOfLines).toBe(1);
+      expect(screen.getByText(/ui:friendsGoing/).props.numberOfLines).toBe(1);
+      expect(size(`map:cards.friends.label, ${longName}`)).toEqual({
+        width: cardWidth(Dimensions.get('window').width),
+        height: CARD_HEIGHT,
+      });
+    });
+
+    it('il testo sta in una colonna che si restringe (minWidth 0) accanto alla copertina quadrata', async () => {
+      await render(<VenueCarouselCard {...props} item={item()} />);
+      const cover = StyleSheet.flatten(screen.getByTestId('venue-cover-art').parent?.props.style);
+      expect(cover.width).toBe(cover.height);
+    });
+  });
+
+  describe('distanza', () => {
+    const you = { lat: 45.4641, lng: 9.1919 };
+
+    it('con la posizione attiva e il locale vicino scrive la distanza arrotondata ai 500 m', async () => {
+      await render(
+        <VenueCarouselCard
+          {...props}
+          you={you}
+          item={item({ point: { lat: 45.4531, lng: 9.1773 } })}
+        />,
+      );
+      expect(screen.getByText(/map:card\.distance\(\{"km":"1[.,]5"\}\)/)).toBeOnTheScreen();
+    });
+
+    it('con la posizione spenta non scrive nessuna distanza', async () => {
+      await render(<VenueCarouselCard {...props} item={item()} />);
+      expect(screen.queryByText(/map:card.distance/)).toBeNull();
+    });
+
+    it('oltre 50 km (mappa su un’altra città) non scrive nessuna distanza', async () => {
+      await render(
+        <VenueCarouselCard
+          {...props}
+          you={you}
+          item={item({ point: { lat: 28.1235, lng: -15.4134 } })}
+        />,
+      );
+      expect(screen.queryByText(/map:card.distance/)).toBeNull();
+    });
+
+    it('senza coordinate del locale non scrive nessuna distanza', async () => {
+      await render(<VenueCarouselCard {...props} you={you} item={item({ point: null })} />);
+      expect(screen.queryByText(/map:card.distance/)).toBeNull();
+    });
   });
 });

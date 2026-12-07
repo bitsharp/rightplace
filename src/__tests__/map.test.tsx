@@ -746,6 +746,48 @@ describe('mappa', () => {
     });
   });
 
+  describe('distanza sulle card', () => {
+    it('con la mappa su un’altra città la card non scrive nessuna distanza (niente "2895 km")', async () => {
+      jest
+        .mocked(Location.getForegroundPermissionsAsync)
+        .mockResolvedValue({ granted: true } as never);
+      jest
+        .mocked(Location.getCurrentPositionAsync)
+        .mockResolvedValue({ coords: { latitude: 45.4641, longitude: 9.1901 } } as never);
+      useMapStore.setState({ cityPreference: 'las-palmas' });
+      seedBackend({
+        get_city_map: (args: unknown) =>
+          (args as { p_view: string }).p_view === 'friends'
+            ? []
+            : [
+                mapRow({
+                  venue_id: 'lp',
+                  name: 'Circle',
+                  lat: 28.12,
+                  lng: -15.41,
+                  is_hot_spot: true,
+                }),
+              ],
+        get_busiest_tonight: [
+          {
+            venue_id: 'lp',
+            name: 'Circle',
+            kind: 'bar',
+            typical_level: 3,
+            cover_photo_url: null,
+            going_band: '10–20',
+            maybe_band: 'pochi',
+          },
+        ],
+      });
+      await renderApp('ready', '/map', { location_opt_in: true });
+      const card = await screen.findByRole('button', { name: 'map:cards.busiest.label, Circle' });
+      await screen.findByTestId('marker-you', { includeHiddenElements: true });
+      expect(within(card).queryByText(/map:card\.distance/)).toBeNull();
+      expect(within(card).getByText('10–20 ui:people')).toBeOnTheScreen();
+    });
+  });
+
   describe('marker "Tu" e permessi', () => {
     it('senza posizione attiva il "Tu" non c’è e la mappa non tocca i permessi', async () => {
       await renderApp('ready', '/map');

@@ -1,4 +1,10 @@
-import { distanceKm, formatDistanceKm, roundedDistanceKm } from './distance';
+import {
+  distanceKm,
+  formatDistanceKm,
+  MAX_SHOWN_DISTANCE_KM,
+  roundedDistanceKm,
+  shownDistanceKm,
+} from './distance';
 
 const DUOMO = { lat: 45.4641, lng: 9.1919 };
 const NAVIGLI = { lat: 45.4531, lng: 9.1773 };
@@ -31,5 +37,32 @@ describe('formatDistanceKm', () => {
 
   it('non scrive decimali inutili', () => {
     expect(formatDistanceKm(2, 'en')).toBe('2');
+  });
+});
+
+describe('shownDistanceKm', () => {
+  const LAS_PALMAS = { lat: 28.1235, lng: -15.4134 };
+  const SESTO = { lat: 45.5342, lng: 9.2336 };
+
+  it('senza posizione attiva o senza coordinate del locale non c’è distanza', () => {
+    expect(shownDistanceKm(null, DUOMO)).toBeNull();
+    expect(shownDistanceKm(DUOMO, null)).toBeNull();
+  });
+
+  it('entro 50 km dà la distanza arrotondata ai 500 m', () => {
+    expect(shownDistanceKm(DUOMO, NAVIGLI)).toBe(1.5);
+  });
+
+  it('a 50 km o poco meno la mostra, oltre no', () => {
+    expect(MAX_SHOWN_DISTANCE_KM).toBe(50);
+    const near = { lat: DUOMO.lat + 0.44, lng: DUOMO.lng };
+    expect(shownDistanceKm(DUOMO, near)).not.toBeNull();
+    const far = { lat: DUOMO.lat + 0.46, lng: DUOMO.lng };
+    expect(shownDistanceKm(DUOMO, far)).toBeNull();
+  });
+
+  it('se la mappa è su un’altra città (migliaia di km) non c’è distanza', () => {
+    expect(shownDistanceKm(LAS_PALMAS, DUOMO)).toBeNull();
+    expect(shownDistanceKm(DUOMO, SESTO)).not.toBeNull();
   });
 });

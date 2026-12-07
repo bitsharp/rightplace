@@ -24,3 +24,12 @@ export function roundedDistanceKm(cell: LatLng, venue: LatLng): number {
 export function formatDistanceKm(km: number, locale: string): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(km);
 }
+
+// A distance means nothing when the map is on another city than the one I am in ("2895 km"): beyond this the card says nothing.
+export const MAX_SHOWN_DISTANCE_KM = 50;
+
+// The distance a card may show: needs the coarse cell (location toggle on) and the venue's coordinates.
+export function shownDistanceKm(cell: LatLng | null, venue: LatLng | null): number | null {
+  if (!cell || !venue) return null;
+  return distanceKm(cell, venue) > MAX_SHOWN_DISTANCE_KM ? null : roundedDistanceKm(cell, venue);
+}

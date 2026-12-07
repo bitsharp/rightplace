@@ -12,7 +12,7 @@ import type { LatLng } from '@/features/profile/domain/coarsen';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { friendFacesOf } from '../domain/mapLayers';
-import { formatDistanceKm, roundedDistanceKm } from '../domain/distance';
+import { formatDistanceKm, shownDistanceKm } from '../domain/distance';
 import type { CarouselCategory, CarouselItem } from '../domain/carousel';
 
 type Props = {
@@ -27,6 +27,8 @@ type Props = {
 };
 
 const COVER_SIZE = 88;
+// Every card has this height (and cardWidth wide): longer texts are cut with an ellipsis, never stretch the card.
+export const CARD_HEIGHT = 112;
 export const CARD_GAP = spacing.sm;
 // The next card peeks in from the right by this much.
 const PEEK = 44;
@@ -89,7 +91,7 @@ export function VenueCarouselCard({ item, photoUrl, you, urls, onPress }: Props)
   const { width } = useWindowDimensions();
   const detail = useDetailText()(item);
   const label = t(LABEL_KEY[item.category]);
-  const km = you && item.point ? roundedDistanceKm(you, item.point) : null;
+  const km = shownDistanceKm(you, item.point);
   const a11y =
     item.category === 'own' && item.intent
       ? t('cards.own.a11y', { venue: item.name, intent: t(`own.${item.intent}`) })
@@ -144,8 +146,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
+    height: CARD_HEIGHT,
     padding: spacing.sm + 2,
     borderRadius: radius.card,
+    overflow: 'hidden',
     borderWidth: 1,
     backgroundColor: colors.surface,
   },
