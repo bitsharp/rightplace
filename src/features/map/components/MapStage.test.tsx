@@ -121,7 +121,7 @@ describe('MapStage compatta', () => {
   });
 });
 
-describe('MapStage: richiesta di inquadratura da "I più animati"', () => {
+describe('MapStage: richiesta di inquadratura da una card del carosello', () => {
   const animateToRegion = jest.requireMock<{ __animateToRegion: jest.Mock }>(
     'react-native-maps',
   ).__animateToRegion;
@@ -132,7 +132,7 @@ describe('MapStage: richiesta di inquadratura da "I più animati"', () => {
     await render(
       <MapStage
         {...baseProps}
-        busiestFocus={{ point, delta: 0.008, animated: true }}
+        venueFocus={{ point, delta: 0.008, animated: true }}
         highlight={{ venueId: 'v1', point, animated: true }}
       />,
     );

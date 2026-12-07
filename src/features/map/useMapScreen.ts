@@ -15,9 +15,9 @@ import type { BusiestVenue, MyDeclaration } from './api';
 import { placeEventSpots, type EventSpotPlacement } from './domain/eventSpots';
 import { buildMapLayers, mergeMapRows, shownFaceIds, type MapVenue } from './domain/mapLayers';
 import { buildOwnSpot, coordsOfVenue, type OwnSpot } from './domain/ownSpot';
-import { buildCarouselItems, type CarouselItem } from './domain/carousel';
+import { buildCarouselItems } from './domain/carousel';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
-import { useBusiestFocus } from './useBusiestFocus';
+import { useCarouselActions } from './useCarouselActions';
 import { useCurrentCity } from './useCurrentCity';
 import { useMapLiveRefresh } from './useMapLiveRefresh';
 
@@ -98,7 +98,7 @@ export function useMapScreen() {
   const sponsored = generalRows.find((row) => row.isSponsored) ?? null;
   const coarseCell = useCoarsePositionStore((state) => state.cell);
   const openVenue = useOpenVenue();
-  const busiestFocus = useBusiestFocus(rows, openVenue);
+  const cards = useCarouselActions(rows, openVenue);
   const carousel = useMemo(
     () =>
       buildCarouselItems({
@@ -120,9 +120,6 @@ export function useMapScreen() {
       recommended.data,
     ],
   );
-  // A tap on a card: the busiest ones already show the venue on the map before the detail opens.
-  const openCard = (item: CarouselItem) =>
-    item.category === 'busiest' ? busiestFocus.select(item.venueId) : openVenue(item.venueId);
   // The point chosen with a 3 s press: while set, the "serata in questo punto" sheet is open.
   const [spotPoint, setSpotPoint] = useState<LatLng | null>(null);
 
@@ -137,10 +134,10 @@ export function useMapScreen() {
     // Only a user who turned the toggle on ever has a cell; it is already ~500 m coarse.
     you: profile?.locationOptIn ? coarseCell : null,
     carousel,
-    openCard,
-    previewCard: (item: CarouselItem) => busiestFocus.preview(item.venueId),
-    busiestFocus: busiestFocus.focus,
-    highlight: busiestFocus.highlight,
+    openCard: cards.openCard,
+    previewCard: cards.previewCard,
+    venueFocus: cards.focus,
+    highlight: cards.highlight,
     topBar,
     avatarUrls: topBar.avatarUrls,
     openVenue,

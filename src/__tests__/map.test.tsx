@@ -578,6 +578,37 @@ describe('mappa', () => {
       expect(screen.getByText('map:cards.own.label')).toBeOnTheScreen();
     });
 
+    it.each([
+      ['la mia serata', 'map:cards.own.a11y({"venue":"Arena Club","intent":"map:own.going"})'],
+      ['gli amici', 'map:cards.friends.label, Terrazza'],
+      ['i più animati', 'map:cards.busiest.label, Bar Quieto'],
+    ])(
+      'il tap sulla card di %s prima porta la mappa sul locale, poi apre il dettaglio',
+      async (_, name) => {
+        withCards();
+        await renderApp('ready', '/map');
+        await fireEvent.press(await screen.findByRole('button', { name }));
+        expect(animateToRegion().mock.calls.at(-1)?.[0]).toMatchObject({ latitude: 45.46 });
+        expect(
+          screen.getByTestId('marker-highlight', { includeHiddenElements: true }),
+        ).toBeOnTheScreen();
+        expect(screen.queryByRole('header', { name: 'venue:title' })).toBeNull();
+        expect(
+          await screen.findByRole('header', { name: 'venue:title' }, { timeout: 4000 }),
+        ).toBeOnTheScreen();
+      },
+    );
+
+    it('una card senza coordinate sulla mappa (la consigliata) apre subito il dettaglio, senza anello', async () => {
+      withCards();
+      await renderApp('ready', '/map');
+      await fireEvent.press(
+        await screen.findByRole('button', { name: 'ui:labels.recommended, Sunset Rooftop' }),
+      );
+      expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
+      expect(screen.queryByTestId('marker-highlight', { includeHiddenElements: true })).toBeNull();
+    });
+
     it('scorrendo, la card che si ferma porta la mappa sul suo locale senza aprire il dettaglio', async () => {
       withCards();
       await renderApp('ready', '/map');

@@ -11,7 +11,7 @@ import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot as OwnSpotData } from '../domain/ownSpot';
 import { cityRegion, type CityCenter, type MapRegion } from '../domain/region';
-import type { HighlightTarget } from '../useBusiestFocus';
+import type { HighlightTarget } from '../useVenueFocus';
 import { mapAppearance } from '../mapStyle';
 
 import { FriendOnlyMarkers } from './FriendMarkers';
@@ -53,7 +53,7 @@ type Props = {
 // asks again for the same point, a re-render with the same object does not fight the user's panning.
 export type MapFocus = {
   point: LatLng;
-  // Closer framing than the default (the busiest venues zoom in); animated=false: no camera animation.
+  // Closer framing than the default (a tapped card zooms in); animated=false: no camera animation.
   delta?: number;
   animated?: boolean;
 };

@@ -57,7 +57,7 @@ export function MapScreen() {
         bottom={<MapBottom map={map} urls={avatarUrls} />}
         onOpenSearch={map.openSearch}
         onEnableLocation={map.openLocationSettings}
-        busiestFocus={map.busiestFocus}
+        venueFocus={map.venueFocus}
         highlight={map.highlight}
       />
       <SpotSheet point={map.spotPoint} onClose={map.closeSpot} />

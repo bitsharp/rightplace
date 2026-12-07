@@ -1,6 +1,6 @@
 import { HighlightRing } from '@/components/app/HighlightRing';
 
-import type { HighlightTarget } from '../useBusiestFocus';
+import type { HighlightTarget } from '../useVenueFocus';
 
 import { MapMarker, Z_INDEX } from './MapMarkers';
 

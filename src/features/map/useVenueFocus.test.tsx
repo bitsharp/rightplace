@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AccessibilityInfo } from 'react-native';
 
 import type { MapVenue } from './domain/mapLayers';
-import { OPEN_DELAY_MS, REDUCED_OPEN_DELAY_MS, useBusiestFocus } from './useBusiestFocus';
+import { OPEN_DELAY_MS, REDUCED_OPEN_DELAY_MS, useVenueFocus } from './useVenueFocus';
 
 const row = (venueId: string, lat: number, lng: number): MapVenue => ({
   venueId,
@@ -26,13 +26,13 @@ const rows = [row('a', 45.46, 9.19), row('b', 45.5, 9.25)];
 async function setup(reduceMotion = false) {
   jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(reduceMotion);
   const onOpenVenue = jest.fn();
-  const view = await renderHook(() => useBusiestFocus(rows, onOpenVenue));
+  const view = await renderHook(() => useVenueFocus(rows, onOpenVenue));
   return { ...view, onOpenVenue };
 }
 
 const advance = (ms: number) => act(async () => void jest.advanceTimersByTime(ms));
 
-describe('useBusiestFocus', () => {
+describe('useVenueFocus', () => {
   beforeEach(() =>
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] }),
   );
@@ -129,6 +129,41 @@ describe('useBusiestFocus', () => {
       await act(async () => result.current.preview('sconosciuto'));
       expect(result.current.focus).toBe(before);
       expect(result.current.highlight).toBeNull();
+    });
+  });
+
+  describe('coordinate dalla card', () => {
+    const cardPoint = { lat: 45.6, lng: 9.3 };
+
+    it('un locale senza riga sulla mappa usa le coordinate della card: camera, anello, poi dettaglio', async () => {
+      const { result, onOpenVenue } = await setup();
+      await act(async () => result.current.select('fuori', cardPoint));
+      expect(result.current.focus?.point).toEqual(cardPoint);
+      expect(result.current.highlight).toMatchObject({ venueId: 'fuori', point: cardPoint });
+      expect(onOpenVenue).not.toHaveBeenCalled();
+      await advance(OPEN_DELAY_MS);
+      expect(onOpenVenue).toHaveBeenCalledWith('fuori');
+    });
+
+    it('le righe della mappa hanno la precedenza sulla card', async () => {
+      const { result } = await setup();
+      await act(async () => result.current.select('a', cardPoint));
+      expect(result.current.focus?.point).toEqual({ lat: 45.46, lng: 9.19 });
+    });
+
+    it('con point null e senza riga apre subito il dettaglio', async () => {
+      const { result, onOpenVenue } = await setup();
+      await act(async () => result.current.select('fuori', null));
+      expect(onOpenVenue).toHaveBeenCalledWith('fuori');
+      expect(result.current.focus).toBeUndefined();
+    });
+
+    it('anche l’anteprima usa le coordinate della card', async () => {
+      const { result, onOpenVenue } = await setup();
+      await act(async () => result.current.preview('fuori', cardPoint));
+      expect(result.current.focus?.point).toEqual(cardPoint);
+      await advance(OPEN_DELAY_MS * 2);
+      expect(onOpenVenue).not.toHaveBeenCalled();
     });
   });
 });

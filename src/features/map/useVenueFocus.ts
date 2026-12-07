@@ -11,13 +11,14 @@ import type { MapVenue } from './domain/mapLayers';
 export const OPEN_DELAY_MS = 900;
 export const REDUCED_OPEN_DELAY_MS = 300;
 // Closer than the "Vai alla mia posizione" framing (0.02).
-export const BUSIEST_FOCUS_DELTA = 0.008;
+export const VENUE_FOCUS_DELTA = 0.008;
 
 export type HighlightTarget = { venueId: string; point: LatLng; animated: boolean };
 
-// "I più animati": a tap first shows the venue on the map, then opens its detail. Coordinates come from the
-// rows of get_city_map (the busiest RPC carries none); without them the detail opens at once.
-export function useBusiestFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: string) => void) {
+// Any card of the carousel: a tap first shows the venue on the map (camera + ring), then opens its detail; the
+// last tap wins. Coordinates come from the rows of get_city_map, else from the card; without them the detail
+// opens at once.
+export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: string) => void) {
   const reduceMotion = useReduceMotion();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [focus, setFocus] = useState<MapFocus | undefined>(undefined);
@@ -25,16 +26,16 @@ export function useBusiestFocus(rows: readonly MapVenue[], onOpenVenue: (venueId
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const select = useCallback(
-    (venueId: string) => {
+    (venueId: string, cardPoint: LatLng | null = null) => {
       clearTimeout(timer.current);
-      const point = coordsOfVenue(rows, venueId);
+      const point = coordsOfVenue(rows, venueId) ?? cardPoint;
       if (!point) {
         setHighlight(null);
         onOpenVenue(venueId);
         return;
       }
       const animated = !reduceMotion;
-      setFocus({ point, delta: BUSIEST_FOCUS_DELTA, animated });
+      setFocus({ point, delta: VENUE_FOCUS_DELTA, animated });
       setHighlight({ venueId, point, animated });
       timer.current = setTimeout(
         () => {
@@ -50,11 +51,11 @@ export function useBusiestFocus(rows: readonly MapVenue[], onOpenVenue: (venueId
 
   // The card stopped at the centre of the carousel: show its venue on the map, open nothing.
   const preview = useCallback(
-    (venueId: string) => {
-      const point = coordsOfVenue(rows, venueId);
+    (venueId: string, cardPoint: LatLng | null = null) => {
+      const point = coordsOfVenue(rows, venueId) ?? cardPoint;
       if (!point) return setHighlight(null);
       const animated = !reduceMotion;
-      setFocus({ point, delta: BUSIEST_FOCUS_DELTA, animated });
+      setFocus({ point, delta: VENUE_FOCUS_DELTA, animated });
       setHighlight({ venueId, point, animated });
     },
     [rows, reduceMotion],

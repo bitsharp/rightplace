@@ -8,7 +8,7 @@ import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
 import type { MapRegion } from '../domain/region';
-import type { HighlightTarget } from '../useBusiestFocus';
+import type { HighlightTarget } from '../useVenueFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
 import { MapLegend } from './MapLegend';
@@ -33,8 +33,8 @@ type Props = {
   bottom?: ReactNode;
   // Opens the existing location toggle (privacy settings) from the "location is off" notice.
   onEnableLocation?: () => void;
-  // A card of the carousel: move the camera there and ring the venue (before its detail opens, when tapped).
-  busiestFocus?: MapFocus;
+  // A card of the carousel: move the camera there and ring the venue (when tapped, before its detail opens).
+  venueFocus?: MapFocus;
   highlight?: HighlightTarget | null;
 };
 
@@ -65,7 +65,7 @@ export function MapStage({
   bottom,
   onOpenSearch,
   onEnableLocation,
-  busiestFocus,
+  venueFocus,
   highlight,
   ...eventProps
 }: Props) {
@@ -76,11 +76,11 @@ export function MapStage({
   const [framing, setFraming] = useState<{ slug: string; region: MapRegion } | null>(null);
   const region = framing && framing.slug === city?.slug ? framing.region : undefined;
   const setRegion = (next: MapRegion) => city && setFraming({ slug: city.slug, region: next });
-  // A new request from the busiest cards replaces the current one (adjusted while rendering, no effect).
-  const [seenBusiest, setSeenBusiest] = useState<MapFocus | undefined>(undefined);
-  if (busiestFocus !== seenBusiest) {
-    setSeenBusiest(busiestFocus);
-    if (busiestFocus) setFocus(busiestFocus);
+  // A new request from a card replaces the current one (adjusted while rendering, no effect).
+  const [seenFocus, setSeenFocus] = useState<MapFocus | undefined>(undefined);
+  if (venueFocus !== seenFocus) {
+    setSeenFocus(venueFocus);
+    if (venueFocus) setFocus(venueFocus);
   }
   const locate = useLocate(you, setFocus, onEnableLocation);
   return (
