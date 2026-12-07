@@ -61,24 +61,113 @@ const none = {
   recommended: null,
 };
 
-const categories = (items: { category: string }[]) => items.map((item) => item.category);
-
 describe('buildCarouselItems', () => {
   it('senza nulla da mostrare la lista è vuota', () => {
     expect(buildCarouselItems(none)).toEqual([]);
   });
 
-  it('ordina: la mia serata, sponsorizzata, amici, più animati, consigliata', () => {
+  it('la mia serata è sempre la prima, anche se il suo locale è poco affollato', () => {
     const items = buildCarouselItems({
+      ...none,
       own,
-      ownPoint: { lat: 45.1, lng: 9.1 },
-      rows: [row('spon', { isSponsored: true })],
-      sponsored: row('spon', { isSponsored: true }),
+      busiest: [busy('b1', '100+')],
       friendVenues: [friendVenue('fr')],
-      busiest: [busy('b1')],
-      recommended,
     });
-    expect(categories(items)).toEqual(['own', 'sponsored', 'friends', 'busiest', 'recommended']);
+    expect(items.map((item) => item.venueId)).toEqual(['own', 'b1', 'fr']);
+  });
+
+  describe('dopo la mia serata: per affollamento della fascia oraria corrente', () => {
+    const ids = (items: { venueId: string }[]) => items.map((item) => item.venueId);
+
+    it('ordina per fascia "stasera" più alta, non per categoria', () => {
+      const items = buildCarouselItems({
+        ...none,
+        busiest: [busy('low', '3–10'), busy('top', '50–100'), busy('mid', '20–30')],
+      });
+      expect(ids(items)).toEqual(['top', 'mid', 'low']);
+    });
+
+    it('conta la più alta tra "ci vado" e "forse"', () => {
+      const maybeHeavy: BusiestVenue = { ...busy('m', 'pochi'), maybeBand: '50–100' };
+      const items = buildCarouselItems({
+        ...none,
+        busiest: [busy('g', '20–30'), maybeHeavy],
+      });
+      expect(ids(items)).toEqual(['m', 'g']);
+    });
+
+    it('a parità di fascia vince la posizione nella classifica "di solito" (ordine del server)', () => {
+      const items = buildCarouselItems({
+        ...none,
+        busiest: [busy('first', '20–30'), busy('second', '20–30'), busy('third', '20–30')],
+        friendVenues: [friendVenue('nuovo')],
+        rows: [row('nuovo', { isHotSpot: true, goingBand: '20–30', maybeBand: 'pochi' })],
+      });
+      expect(ids(items)).toEqual(['first', 'second', 'third', 'nuovo']);
+    });
+
+    it('a parità di fascia e fuori classifica ordina per nome', () => {
+      const hot = { isHotSpot: true, goingBand: '10–20', maybeBand: 'pochi' } as const;
+      const items = buildCarouselItems({
+        ...none,
+        rows: [row('z', hot), row('a', hot)],
+        friendVenues: [friendVenue('z'), friendVenue('a')],
+      });
+      expect(ids(items)).toEqual(['a', 'z']);
+    });
+
+    it('la sponsorizzata resta etichettata ma non va in cima d’ufficio: segue l’affollamento', () => {
+      const quiet = row('spon', {
+        isSponsored: true,
+        isHotSpot: true,
+        goingBand: '3–10',
+        maybeBand: 'pochi',
+      });
+      const items = buildCarouselItems({
+        ...none,
+        rows: [quiet],
+        sponsored: quiet,
+        busiest: [busy('b1', '30–50')],
+        recommended,
+      });
+      expect(items.map((item) => [item.venueId, item.category])).toEqual([
+        ['b1', 'busiest'],
+        ['spon', 'sponsored'],
+        ['rec', 'recommended'],
+      ]);
+      const crowded = { ...quiet, goingBand: '100+' as const };
+      const first = buildCarouselItems({
+        ...none,
+        rows: [crowded],
+        sponsored: crowded,
+        busiest: [busy('b1')],
+      });
+      expect(first[0]).toMatchObject({ venueId: 'spon', category: 'sponsored' });
+    });
+
+    it('un locale non è un punto caldo: la sua fascia sotto soglia non conta e va in fondo', () => {
+      const bare = row('bare', { goingBand: '50–100', maybeBand: '50–100', isHotSpot: false });
+      const items = buildCarouselItems({
+        ...none,
+        rows: [bare],
+        friendVenues: [friendVenue('bare')],
+        busiest: [busy('b1', 'pochi')],
+      });
+      expect(ids(items)).toEqual(['b1', 'bare']);
+    });
+
+    it('un locale di una categoria precedente usa comunque la fascia dei più animati', () => {
+      const items = buildCarouselItems({
+        ...none,
+        friendVenues: [friendVenue('x'), friendVenue('fr')],
+        rows: [row('x', { isHotSpot: true, goingBand: '10–20', maybeBand: 'pochi' })],
+        busiest: [busy('fr', '50–100')],
+      });
+      expect(items.map((item) => [item.venueId, item.category])).toEqual([
+        ['fr', 'friends'],
+        ['x', 'friends'],
+      ]);
+    });
   });
 
   it('non ripete lo stesso locale: vince la prima categoria', () => {

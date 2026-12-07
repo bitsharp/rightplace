@@ -228,6 +228,7 @@ describe('fetchBusiestTonight', () => {
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_busiest_tonight', {
       p_city_slug: 'milano',
+      p_limit: 15,
     });
   });
 

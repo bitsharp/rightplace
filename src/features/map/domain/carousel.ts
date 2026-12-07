@@ -1,4 +1,4 @@
-import type { Band } from '@/features/nights/domain/band';
+import { bandRank, type Band } from '@/features/nights/domain/band';
 import type { LatLng } from '@/features/profile/domain/coarsen';
 import type { VenueKind } from '@/features/venues/domain/venueList';
 
@@ -96,11 +96,37 @@ function recommendedItem({ recommended, rows }: CarouselSources): CarouselItem[]
   return [{ ...item, kind: recommended.kind, reason: recommended.reason }];
 }
 
-// The one list under the map: my night, sponsored, friends, "I più animati", recommended. A venue appears once,
-// in the first category that lists it.
+// How crowded a venue is tonight, for ordering only (the card still shows the going band). The highest of
+// going/maybe, from the busiest list (estimates included, k-anonymous server side) and from the map row when it
+// is a real hot spot; a spot below k has no band and counts as the quietest (principle 2).
+function crowdRank(venueId: string, { busiest, rows }: CarouselSources): number {
+  const bands: (Band | null)[] = [];
+  const fromBusiest = busiest.find((venue) => venue.venueId === venueId);
+  if (fromBusiest) bands.push(fromBusiest.goingBand, fromBusiest.maybeBand);
+  const row = rows.find((candidate) => candidate.venueId === venueId);
+  if (row?.isHotSpot) bands.push(row.goingBand, row.maybeBand);
+  return Math.max(-1, ...bands.map((band) => (band === null ? -1 : bandRank(band))));
+}
+
+// Position in "i più animati di solito" (current hour and the next 3): lower is busier, absent is last.
+function typicalRank(venueId: string, { busiest }: CarouselSources): number {
+  const index = busiest.findIndex((venue) => venue.venueId === venueId);
+  return index === -1 ? Number.POSITIVE_INFINITY : index;
+}
+
+function byBusiest(sources: CarouselSources) {
+  return (a: CarouselItem, b: CarouselItem): number =>
+    crowdRank(b.venueId, sources) - crowdRank(a.venueId, sources) ||
+    typicalRank(a.venueId, sources) - typicalRank(b.venueId, sources) ||
+    a.name.localeCompare(b.name);
+}
+
+// The one list under the map: my night first, then every other venue from the busiest of the current hours
+// (tonight's band, then the "di solito" ranking, then name). The category is only the card's label: "sponsored"
+// stays labelled (principle 9) but gets no fixed position. A venue appears once, in the first category listing it.
 export function buildCarouselItems(sources: CarouselSources): CarouselItem[] {
   const seen = new Set<string>();
-  return [
+  const unique = [
     ...ownItem(sources),
     ...sponsoredItem(sources),
     ...friendItems(sources),
@@ -111,4 +137,7 @@ export function buildCarouselItems(sources: CarouselSources): CarouselItem[] {
     seen.add(item.venueId);
     return true;
   });
+  const mine = unique.filter((item) => item.category === 'own');
+  const others = unique.filter((item) => item.category !== 'own');
+  return [...mine, ...others.sort(byBusiest(sources))];
 }

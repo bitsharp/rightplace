@@ -152,10 +152,16 @@ export type BusiestVenue = {
   maybeBand: Band;
 };
 
+// Enough venues to fill the carousel under the map (the RPC allows up to 20).
+export const BUSIEST_LIMIT = 15;
+
 // "I più animati": the "di solito" level of now and the next hours, plus tonight's bands. Catalog data and
 // bands only, no person (principles 2, 11).
 export async function fetchBusiestTonight(citySlug: string): Promise<BusiestVenue[]> {
-  const data = await callRpc<unknown>('get_busiest_tonight', { p_city_slug: citySlug });
+  const data = await callRpc<unknown>('get_busiest_tonight', {
+    p_city_slug: citySlug,
+    p_limit: BUSIEST_LIMIT,
+  });
   return z
     .array(busiestRowSchema)
     .parse(data)

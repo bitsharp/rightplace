@@ -548,7 +548,7 @@ describe('mappa', () => {
 
     beforeEach(() => animateToRegion().mockClear());
 
-    it('è un unico elenco orizzontale: mia serata, amici, più animati, consigliata, senza duplicati', async () => {
+    it('è un unico elenco orizzontale: mia serata, poi i più affollati; amici e consigliata senza fascia dopo, per nome, senza duplicati', async () => {
       withCards();
       await renderApp('ready', '/map');
       await screen.findByTestId('venue-carousel');
@@ -562,9 +562,10 @@ describe('mappa', () => {
         label?.startsWith('map:cards.recommended.label'),
       );
       expect([own, friend, busiest, recommended].every((index) => index >= 0)).toBe(true);
-      expect(own).toBeLessThan(friend);
-      expect(friend).toBeLessThan(busiest);
+      expect(own).toBeLessThan(busiest);
+      // Né gli amici né la consigliata hanno una fascia: seguono per nome (Sunset < Terrazza).
       expect(busiest).toBeLessThan(recommended);
+      expect(recommended).toBeLessThan(friend);
       // Arena Club è già la mia serata: niente seconda card "più animati".
       expect(
         screen.queryByRole('button', { name: 'map:cards.busiest.label, Arena Club' }),

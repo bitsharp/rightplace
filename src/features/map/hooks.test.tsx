@@ -74,6 +74,9 @@ describe('useBusiestTonight', () => {
       wrapper: Wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_busiest_tonight', { p_city_slug: 'milano' });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_busiest_tonight', {
+      p_city_slug: 'milano',
+      p_limit: 15,
+    });
   });
 });
