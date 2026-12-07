@@ -23,7 +23,7 @@ const WINDOW = Dimensions.get('window').width;
 const STEP = cardWidth(WINDOW) + 8;
 
 async function setup(list: readonly CarouselItem[] = items) {
-  const handlers = { onOpen: jest.fn(), onSettle: jest.fn() };
+  const handlers = { onOpen: jest.fn() };
   const { Wrapper } = createQueryWrapper();
   const view = await render(
     <Wrapper>
@@ -57,19 +57,10 @@ describe('VenueCarousel', () => {
     expect(cardWidth(WINDOW)).toBeLessThan(WINDOW - 32);
   });
 
-  it('quando una card si ferma segnala quella card, senza aprire nulla', async () => {
-    const { onSettle, onOpen } = await setup();
+  it('scorrere e fermarsi su una card non apre nulla: solo il tap apre', async () => {
+    const { onOpen } = await setup();
     await settleAt(2);
-    expect(onSettle).toHaveBeenCalledWith(items[2]);
     expect(onOpen).not.toHaveBeenCalled();
-  });
-
-  it('fuori dai limiti la scelta resta sulla prima o sull’ultima card', async () => {
-    const { onSettle } = await setup();
-    await settleAt(9);
-    expect(onSettle).toHaveBeenLastCalledWith(items[3]);
-    await settleAt(-1);
-    expect(onSettle).toHaveBeenLastCalledWith(items[0]);
   });
 
   it('il tap su una card chiama onOpen con quella card', async () => {

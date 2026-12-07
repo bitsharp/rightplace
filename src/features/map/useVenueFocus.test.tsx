@@ -100,36 +100,11 @@ describe('useVenueFocus', () => {
     expect(onOpenVenue).not.toHaveBeenCalled();
   });
 
-  describe('preview: la card si ferma al centro del carosello', () => {
-    it('sposta la camera sul locale e ne mostra l’anello, senza aprire il dettaglio', async () => {
-      const { result, onOpenVenue } = await setup();
-      await act(async () => result.current.preview('a'));
-      expect(result.current.focus).toMatchObject({
-        point: { lat: 45.46, lng: 9.19 },
-        animated: true,
-      });
-      expect(result.current.highlight).toMatchObject({ venueId: 'a' });
-      await advance(OPEN_DELAY_MS * 3);
-      expect(onOpenVenue).not.toHaveBeenCalled();
-      expect(result.current.highlight).toMatchObject({ venueId: 'a' });
-    });
-
-    it('un nuovo anteprima sposta l’anello sul nuovo locale', async () => {
-      const { result } = await setup();
-      await act(async () => result.current.preview('a'));
-      await act(async () => result.current.preview('b'));
-      expect(result.current.highlight?.venueId).toBe('b');
-      expect(result.current.focus?.point).toEqual({ lat: 45.5, lng: 9.25 });
-    });
-
-    it('senza coordinate non muove la camera e toglie l’anello precedente', async () => {
-      const { result } = await setup();
-      await act(async () => result.current.preview('a'));
-      const before = result.current.focus;
-      await act(async () => result.current.preview('sconosciuto'));
-      expect(result.current.focus).toBe(before);
-      expect(result.current.highlight).toBeNull();
-    });
+  it('espone solo la selezione da tap: nessuna anteprima che muova la mappa', async () => {
+    const { result } = await setup();
+    expect(result.current).not.toHaveProperty('preview');
+    expect(result.current.focus).toBeUndefined();
+    expect(result.current.highlight).toBeNull();
   });
 
   describe('coordinate dalla card', () => {
@@ -156,14 +131,6 @@ describe('useVenueFocus', () => {
       await act(async () => result.current.select('fuori', null));
       expect(onOpenVenue).toHaveBeenCalledWith('fuori');
       expect(result.current.focus).toBeUndefined();
-    });
-
-    it('anche l’anteprima usa le coordinate della card', async () => {
-      const { result, onOpenVenue } = await setup();
-      await act(async () => result.current.preview('fuori', cardPoint));
-      expect(result.current.focus?.point).toEqual(cardPoint);
-      await advance(OPEN_DELAY_MS * 2);
-      expect(onOpenVenue).not.toHaveBeenCalled();
     });
   });
 });

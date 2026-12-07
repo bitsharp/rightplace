@@ -49,17 +49,5 @@ export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: 
     [rows, onOpenVenue, reduceMotion],
   );
 
-  // The card stopped at the centre of the carousel: show its venue on the map, open nothing.
-  const preview = useCallback(
-    (venueId: string, cardPoint: LatLng | null = null) => {
-      const point = coordsOfVenue(rows, venueId) ?? cardPoint;
-      if (!point) return setHighlight(null);
-      const animated = !reduceMotion;
-      setFocus({ point, delta: VENUE_FOCUS_DELTA, animated });
-      setHighlight({ venueId, point, animated });
-    },
-    [rows, reduceMotion],
-  );
-
-  return { focus, highlight, select, preview };
+  return { focus, highlight, select };
 }

@@ -25,13 +25,7 @@ function MapBottom({ map, urls }: { map: Screen; urls: Record<string, string> })
           {t('loadError')}
         </Text>
       ) : null}
-      <VenueCarousel
-        items={map.carousel}
-        you={map.you}
-        urls={urls}
-        onOpen={map.openCard}
-        onSettle={map.previewCard}
-      />
+      <VenueCarousel items={map.carousel} you={map.you} urls={urls} onOpen={map.openCard} />
     </>
   );
 }

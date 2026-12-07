@@ -611,7 +611,7 @@ describe('mappa', () => {
       expect(screen.queryByTestId('marker-highlight', { includeHiddenElements: true })).toBeNull();
     });
 
-    it('scorrendo, la card che si ferma porta la mappa sul suo locale senza aprire il dettaglio', async () => {
+    it('scorrendo le card la mappa non si muove, non compare l’anello e non si apre nulla', async () => {
       withCards();
       await renderApp('ready', '/map');
       const list = await screen.findByTestId('venue-carousel');
@@ -620,13 +620,8 @@ describe('mappa', () => {
       await fireEvent(list, 'momentumScrollEnd', {
         nativeEvent: { contentOffset: { x: 2 * step } },
       });
-      expect(animateToRegion().mock.calls.at(-1)?.[0]).toMatchObject({
-        latitude: 45.46,
-        longitude: 9.19,
-      });
-      expect(
-        screen.getByTestId('marker-highlight', { includeHiddenElements: true }),
-      ).toBeOnTheScreen();
+      expect(animateToRegion()).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('marker-highlight', { includeHiddenElements: true })).toBeNull();
       expect(screen.queryByRole('header', { name: 'venue:title' })).toBeNull();
     });
   });

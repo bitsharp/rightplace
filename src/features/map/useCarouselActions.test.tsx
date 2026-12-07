@@ -68,17 +68,11 @@ describe('useCarouselActions', () => {
     expect(onOpenVenue).toHaveBeenCalledWith('v-friends');
   });
 
-  it.each(CATEGORIES)(
-    'la card %s che si ferma al centro del carosello mostra il locale senza aprirlo',
-    async (category) => {
-      const { result, onOpenVenue } = await setup();
-      await act(async () => result.current.previewCard(card(category)));
-      expect(result.current.focus?.point).toEqual(POINT);
-      expect(result.current.highlight?.venueId).toBe(`v-${category}`);
-      await advance(OPEN_DELAY_MS * 3);
-      expect(onOpenVenue).not.toHaveBeenCalled();
-    },
-  );
+  it('non offre nessuna anteprima: solo il tap sposta la mappa', async () => {
+    const { result } = await setup();
+    expect(result.current).not.toHaveProperty('previewCard');
+    expect(result.current.focus).toBeUndefined();
+  });
 
   it('allo smontaggio pulisce il timer: nessuna apertura', async () => {
     const { result, onOpenVenue, unmount } = await setup();

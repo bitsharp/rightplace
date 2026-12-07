@@ -135,7 +135,6 @@ export function useMapScreen() {
     you: profile?.locationOptIn ? coarseCell : null,
     carousel,
     openCard: cards.openCard,
-    previewCard: cards.previewCard,
     venueFocus: cards.focus,
     highlight: cards.highlight,
     topBar,
