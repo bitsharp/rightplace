@@ -211,10 +211,10 @@ describe('spot dichiarabili sulla mappa', () => {
       expect(await screen.findByText('venue:spot.belowK')).toBeOnTheScreen();
     });
 
-    it('la legenda a schermo intero elenca la voce Spot', async () => {
+    it('la legenda elenca la voce Spot', async () => {
       seed([spotRow()]);
       await renderApp('ready', '/map');
-      await fireEvent.press(await screen.findByRole('button', { name: 'map:fullscreen.open' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'map:legend.show' }));
       expect(screen.getByText('map:legend.spot')).toBeOnTheScreen();
     });
   });

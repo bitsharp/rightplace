@@ -1,10 +1,8 @@
 import {
   buildMapLayers,
-  featuredHotSpot,
   friendFacesOf,
   mergeMapRows,
   shownFaceIds,
-  type HotSpotVenue,
   type MapVenue,
 } from './mapLayers';
 
@@ -242,29 +240,5 @@ describe('spot (strato "stasera", mai con numeri sotto k)', () => {
     expect(ids(layers.spots)).toEqual(['s1', 's2']);
     expect(ids(layers.friendOnly)).toEqual([]);
     expect(layers.friendVenues.map((row) => row.venueId)).toEqual(['s1']);
-  });
-});
-
-describe('featuredHotSpot', () => {
-  const hot = (venueId: string, goingBand: HotSpotVenue['goingBand'], name = venueId) =>
-    venue({ venueId, name, isHotSpot: true, goingBand, maybeBand: 'pochi' }) as HotSpotVenue;
-
-  it('sceglie il punto caldo con la fascia dei "Ci vado" più alta', () => {
-    const rows = [hot('a', '3–10'), hot('b', '30–50'), hot('c', '10–20')];
-    expect(featuredHotSpot(rows, [])?.venueId).toBe('b');
-  });
-
-  it('a parità di fascia vince il nome in ordine alfabetico, così la card non salta da un giro all’altro', () => {
-    const rows = [hot('z', '10–20', 'Zeta'), hot('a', '10–20', 'Alfa')];
-    expect(featuredHotSpot(rows, [])?.venueId).toBe('a');
-  });
-
-  it('salta i locali già mostrati da un’altra card (la mia serata, la sponsorizzata)', () => {
-    const rows = [hot('a', '30–50'), hot('b', '10–20')];
-    expect(featuredHotSpot(rows, ['a'])?.venueId).toBe('b');
-  });
-
-  it('senza punti caldi non c’è nessuna card', () => {
-    expect(featuredHotSpot([], [])).toBeNull();
   });
 });

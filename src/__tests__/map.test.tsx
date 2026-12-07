@@ -106,6 +106,15 @@ function seedBackend(overrides: Record<string, unknown> = {}) {
   });
 }
 
+// Un locale sponsorizzato prende la card "sponsorizzata": per vedere la card amici serve che non lo sia.
+const unsponsoredMap = () =>
+  seedBackend({
+    get_city_map: (args: unknown) =>
+      (args as { p_view: string }).p_view === 'friends'
+        ? [friendArena, friendTerrace]
+        : [{ ...arena, is_sponsored: false }, quiet, hidden],
+  });
+
 const hotSpot = (venue: string, going: string) =>
   `ui:hotSpot.a11y({"venue":"${venue}","going":"${going}","maybe":"ui:band.few"})`;
 
@@ -195,28 +204,20 @@ describe('mappa', () => {
       expect(screen.queryByText('map:legend.tonight')).toBeNull();
     });
 
-    it('a schermo intero compare la legenda (solo "stasera"), e si richiude', async () => {
+    it('il bottone legenda mostra e nasconde la legenda (solo "stasera") sopra la mappa', async () => {
       await renderApp('ready', '/map');
-      await fireEvent.press(await screen.findByRole('button', { name: 'map:fullscreen.open' }));
-      expect(screen.queryByText(/map:hint/)).toBeNull();
+      await fireEvent.press(await screen.findByRole('button', { name: 'map:legend.show' }));
       expect(screen.getByText('map:legend.tonight')).toBeOnTheScreen();
       expect(screen.queryByText('map:legend.usually')).toBeNull();
-      await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.close' }));
+      expect(screen.getAllByTestId('map-view')).toHaveLength(1);
+      await fireEvent.press(screen.getByRole('button', { name: 'map:legend.hide' }));
       expect(screen.queryByText('map:legend.tonight')).toBeNull();
     });
 
-    it('a schermo intero niente selettore, e un tap sul marker con un amico apre il locale', async () => {
-      // Android: no onDismiss, the venue opens right after the map closes.
-      jest.replaceProperty(Platform, 'OS', 'android');
+    it('non c’è più lo schermo intero della mappa', async () => {
       await renderApp('ready', '/map');
-      await fireEvent.press(await screen.findByRole('button', { name: 'map:fullscreen.open' }));
-      expect(screen.queryByRole('button', { name: 'map:view.friends' })).toBeNull();
-      await fireEvent.press(
-        (
-          await screen.findAllByTestId('marker-friends-terrace', { includeHiddenElements: true })
-        )[0]!,
-      );
-      expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
+      await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
+      expect(screen.queryByRole('button', { name: 'map:fullscreen.open' })).toBeNull();
     });
   });
 
@@ -249,7 +250,8 @@ describe('mappa', () => {
       expect(screen.queryByRole('button', { name: /hotSpot.a11y.*Terrazza/ })).toBeNull();
     });
 
-    it('elenca "N amici · @handle" per ogni locale, sotto la mappa', async () => {
+    it('elenca "N amici · @handle" per ogni locale, nel carosello', async () => {
+      unsponsoredMap();
       await openMap();
       expect(
         await screen.findByText('ui:friendsGoing({"count":2}) · @volpe.viola, @orso.grigio'),
@@ -299,10 +301,11 @@ describe('mappa', () => {
 
     it('foto per chi il server firma, iniziale per gli altri, una sola richiesta', async () => {
       signAvatars(['u-volpe']);
+      unsponsoredMap();
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
       await screen.findByText('ui:friendsGoing({"count":2}) · @volpe.viola, @orso.grigio');
-      // the marker of the venue and its row in the list
+      // the marker of the venue and its card in the carousel
       await waitFor(() =>
         expect(screen.getAllByTestId('avatar-image', { includeHiddenElements: true })).toHaveLength(
           2,
@@ -347,25 +350,14 @@ describe('mappa', () => {
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
       expect(screen.queryByRole('button', { name: 'ui:topBar.post' })).toBeNull();
-      expect(screen.queryByText(/map:pill/)).toBeNull();
+      expect(screen.queryByText('map:cards.own.label')).toBeNull();
     });
 
-    it('con una dichiarazione compaiono il "+" e la pillola, e il "+" apre il post', async () => {
+    it('con una dichiarazione compare il "+" e il "+" apre il post', async () => {
       seedBackend({ get_my_declaration: DECLARATION, get_post_target: POST_TARGET });
       await renderApp('ready', '/map');
       await fireEvent.press(await screen.findByRole('button', { name: 'ui:topBar.post' }));
       expect(await screen.findByRole('header', { name: 'post:title' })).toBeOnTheScreen();
-    });
-
-    it('la pillola apre il locale dichiarato', async () => {
-      seedBackend({ get_my_declaration: DECLARATION });
-      await renderApp('ready', '/map');
-      await fireEvent.press(
-        await screen.findByText(
-          'map:pill.text({"venue":"Arena Club","intent":"ui:intent.goingAction"})',
-        ),
-      );
-      expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
     });
 
     it('la campanella ha il pallino solo se ci sono novità e porta a "Novità"', async () => {
@@ -482,17 +474,31 @@ describe('mappa', () => {
       expect(screen.queryByText('map:cards.own.label')).toBeNull();
     });
 
-    it('la card in basso è la prima e porta al locale dichiarato', async () => {
-      seedBackend({ get_my_declaration: declarationAt('arena', 'Arena Club') });
+    it('la card della mia serata è la prima del carosello e porta al locale dichiarato', async () => {
+      seedBackend({
+        get_my_declaration: declarationAt('arena', 'Arena Club'),
+        get_recommended_venue: [
+          { venue_id: 'sunset', name: 'Sunset Rooftop', kind: 'rooftop', reason: 'history' },
+        ],
+      });
       await renderApp('ready', '/map');
       const own = await screen.findByRole('button', { name: ownCard('Arena Club', 'going') });
-      const sponsored = screen.getByRole('button', { name: 'ui:labels.sponsored, Arena Club' });
+      const recommended = await screen.findByRole('button', {
+        name: 'ui:labels.recommended, Sunset Rooftop',
+      });
       const order = screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
       expect(order.indexOf(own.props.accessibilityLabel)).toBeLessThan(
-        order.indexOf(sponsored.props.accessibilityLabel),
+        order.indexOf(recommended.props.accessibilityLabel),
       );
       await fireEvent.press(own);
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
+    });
+
+    it('lo stesso locale non compare due volte: la mia serata vince sulla sponsorizzata', async () => {
+      seedBackend({ get_my_declaration: declarationAt('arena', 'Arena Club') });
+      await renderApp('ready', '/map');
+      await screen.findByRole('button', { name: ownCard('Arena Club', 'going') });
+      expect(screen.queryByRole('button', { name: 'ui:labels.sponsored, Arena Club' })).toBeNull();
     });
   });
 
@@ -516,6 +522,79 @@ describe('mappa', () => {
         await screen.findByRole('button', { name: 'ui:labels.recommended, Sunset Rooftop' }),
       );
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
+    });
+  });
+
+  describe('carosello sulla mappa a tutto schermo', () => {
+    const animateToRegion = () =>
+      jest.requireMock<{ __animateToRegion: jest.Mock }>('react-native-maps').__animateToRegion;
+    const busiestRow = (venueId: string, name: string, goingBand = '10–20') => ({
+      venue_id: venueId,
+      name,
+      kind: 'bar',
+      typical_level: 3,
+      cover_photo_url: null,
+      going_band: goingBand,
+      maybe_band: 'pochi',
+    });
+    const withCards = () =>
+      seedBackend({
+        get_my_declaration: DECLARATION,
+        get_recommended_venue: [
+          { venue_id: 'sunset', name: 'Sunset Rooftop', kind: 'rooftop', reason: 'hot' },
+        ],
+        get_busiest_tonight: [busiestRow('quiet', 'Bar Quieto'), busiestRow('arena', 'Arena Club')],
+      });
+
+    beforeEach(() => animateToRegion().mockClear());
+
+    it('è un unico elenco orizzontale: mia serata, amici, più animati, consigliata, senza duplicati', async () => {
+      withCards();
+      await renderApp('ready', '/map');
+      await screen.findByTestId('venue-carousel');
+      const labels = (await screen.findAllByRole('button'))
+        .map((button) => button.props.accessibilityLabel as string | undefined)
+        .filter((label) => label?.includes(', ') || label?.includes('cards.own'));
+      const own = labels.findIndex((label) => label?.startsWith('map:cards.own.a11y'));
+      const friend = labels.findIndex((label) => label === 'map:cards.friends.label, Terrazza');
+      const busiest = labels.findIndex((label) => label === 'map:cards.busiest.label, Bar Quieto');
+      const recommended = labels.findIndex((label) => label?.startsWith('ui:labels.recommended'));
+      expect([own, friend, busiest, recommended].every((index) => index >= 0)).toBe(true);
+      expect(own).toBeLessThan(friend);
+      expect(friend).toBeLessThan(busiest);
+      expect(busiest).toBeLessThan(recommended);
+      // Arena Club è già la mia serata: niente seconda card "più animati".
+      expect(
+        screen.queryByRole('button', { name: 'map:cards.busiest.label, Arena Club' }),
+      ).toBeNull();
+      expect(screen.getByTestId('venue-carousel').props.horizontal).toBe(true);
+    });
+
+    it('non c’è più il pannello con scroll verticale sotto la mappa', async () => {
+      withCards();
+      await renderApp('ready', '/map');
+      await screen.findByTestId('venue-carousel');
+      expect(screen.queryByText(/map:busiest\.title/)).toBeNull();
+      expect(screen.getByText('map:cards.own.label')).toBeOnTheScreen();
+    });
+
+    it('scorrendo, la card che si ferma porta la mappa sul suo locale senza aprire il dettaglio', async () => {
+      withCards();
+      await renderApp('ready', '/map');
+      const list = await screen.findByTestId('venue-carousel');
+      await screen.findByRole('button', { name: 'map:cards.busiest.label, Bar Quieto' });
+      const step = list.props.snapToInterval as number;
+      await fireEvent(list, 'momentumScrollEnd', {
+        nativeEvent: { contentOffset: { x: 2 * step } },
+      });
+      expect(animateToRegion().mock.calls.at(-1)?.[0]).toMatchObject({
+        latitude: 45.46,
+        longitude: 9.19,
+      });
+      expect(
+        screen.getByTestId('marker-highlight', { includeHiddenElements: true }),
+      ).toBeOnTheScreen();
+      expect(screen.queryByRole('header', { name: 'venue:title' })).toBeNull();
     });
   });
 
@@ -565,10 +644,22 @@ describe('mappa', () => {
         photo_url: 'https://img.example/tocq.jpg',
       },
     ];
+    const busiestTocqueville = (going_band = '20–30') => ({
+      venue_id: 'tocq',
+      name: 'Tocqueville',
+      kind: 'club',
+      typical_level: 3,
+      cover_photo_url: null,
+      going_band,
+      maybe_band: '10–20',
+    });
+    const tocqueville_card = 'map:cards.busiest.label, Tocqueville';
     const withTocqueville = () =>
       seedBackend({
-        get_city_map: [arena, tocqueville],
+        get_city_map: (args: unknown) =>
+          (args as { p_view: string }).p_view === 'friends' ? [] : [arena, tocqueville],
         get_venue_detail: DETAIL,
+        get_busiest_tonight: [busiestTocqueville()],
       });
 
     it('scrive "STASERA {città}" con la città della mappa e il sottotitolo', async () => {
@@ -587,29 +678,21 @@ describe('mappa', () => {
     it('la card del locale scrive la fascia e mai un numero esatto, con la foto di copertina', async () => {
       withTocqueville();
       await renderApp('ready', '/map');
-      const card = await screen.findByRole('button', {
-        name: 'map:card.a11y({"venue":"Tocqueville","band":"20–30 ui:people"})',
-      });
+      const card = await screen.findByRole('button', { name: tocqueville_card });
       expect(within(card).getByText('20–30 ui:people')).toBeOnTheScreen();
-      expect(await screen.findByTestId('featured-venue-photo')).toBeOnTheScreen();
+      expect(await within(card).findByTestId('carousel-photo')).toBeOnTheScreen();
       expect(within(card).queryByText(/km/)).toBeNull();
     });
 
     it('sotto la soglia la card scrive "pochi" e nessuna cifra', async () => {
       seedBackend({
-        get_city_map: [
-          mapRow({
-            venue_id: 'few',
-            name: 'Piccolo',
-            going_band: 'pochi',
-            is_hot_spot: true,
-          }),
-        ],
+        get_city_map: [arena],
         get_venue_detail: [],
+        get_busiest_tonight: [{ ...busiestTocqueville('pochi'), name: 'Piccolo' }],
       });
       await renderApp('ready', '/map');
       const card = await screen.findByRole('button', {
-        name: 'map:card.a11y({"venue":"Piccolo","band":"ui:band.few"})',
+        name: 'map:cards.busiest.label, Piccolo',
       });
       expect(within(card).getByText('ui:band.few')).toBeOnTheScreen();
       expect(within(card).queryByText(/\d/)).toBeNull();
@@ -618,11 +701,7 @@ describe('mappa', () => {
     it('la card apre il dettaglio del locale', async () => {
       withTocqueville();
       await renderApp('ready', '/map');
-      await fireEvent.press(
-        await screen.findByRole('button', {
-          name: 'map:card.a11y({"venue":"Tocqueville","band":"20–30 ui:people"})',
-        }),
-      );
+      await fireEvent.press(await screen.findByRole('button', { name: tocqueville_card }));
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
     });
 
@@ -661,7 +740,8 @@ describe('mappa', () => {
       withTocqueville();
       await renderApp('ready', '/map', { location_opt_in: true });
       expect(await screen.findByRole('button', { name: 'map:locate' })).toBeOnTheScreen();
-      expect(await screen.findByText(/map:card\.distance/)).toBeOnTheScreen();
+      const card = await screen.findByRole('button', { name: tocqueville_card });
+      expect(await within(card).findByText(/map:card\.distance/)).toBeOnTheScreen();
       expect(Location.requestForegroundPermissionsAsync).not.toHaveBeenCalled();
     });
   });

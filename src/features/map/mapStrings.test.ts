@@ -2,8 +2,6 @@ import { resources } from '@/i18n/resources';
 
 const MAP_KEYS = [
   'legend.tonight',
-  'pill.text',
-  'pill.a11y',
   'cards.history',
   'cards.hot',
   'cards.tonightBand',

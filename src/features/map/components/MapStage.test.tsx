@@ -26,41 +26,37 @@ describe('MapStage compatta', () => {
     expect(screen.getByTestId('map-vignette', { includeHiddenElements: true })).toBeOnTheScreen();
   });
 
-  it('ha un solo bottone, con icona e senza testo visibile, per aprire lo schermo intero', async () => {
+  it('la mappa occupa tutto lo spazio: una sola MapView, niente pannello né schermo intero', async () => {
     await render(<MapStage {...baseProps} />);
-    const open = screen.getByRole('button', { name: 'map:fullscreen.open' });
-    expect(open).toBeOnTheScreen();
-    expect(screen.queryByText('map:fullscreen.open')).toBeNull();
+    expect(screen.getAllByTestId('map-view')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'map:fullscreen.open' })).toBeNull();
+    expect(screen.queryByTestId('map-fullscreen')).toBeNull();
   });
 
-  it('il bottone apre lo schermo intero con la legenda, e "chiudi" lo richiude', async () => {
+  it('il bottone legenda mostra e nasconde la legenda sopra la mappa', async () => {
     await render(<MapStage {...baseProps} />);
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.open' }));
-    expect(screen.queryByText(/map:hint/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'map:legend.show' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'map:legend.show' }));
     expect(screen.getByText('map:legend.tonight')).toBeOnTheScreen();
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.close' }));
+    expect(screen.getAllByTestId('map-view')).toHaveLength(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'map:legend.hide' }));
     expect(screen.queryByText('map:legend.tonight')).toBeNull();
   });
 
-  it('con lo schermo intero aperto c’è una sola MapView; alla chiusura torna la compatta dove eri', async () => {
+  it('la mappa ricorda la regione spostata anche se il carosello cambia', async () => {
     const region = { latitude: 45.5, longitude: 9.2, latitudeDelta: 0.01, longitudeDelta: 0.02 };
-    await render(<MapStage {...baseProps} />);
-    expect(screen.getAllByTestId('map-view')).toHaveLength(1);
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.open' }));
-    expect(screen.getAllByTestId('map-view')).toHaveLength(1);
+    const { rerender } = await render(<MapStage {...baseProps} bottom={<Text>uno</Text>} />);
     await fireEvent(screen.getByTestId('map-view'), 'regionChangeComplete', region);
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.close' }));
-    expect(screen.getAllByTestId('map-view')).toHaveLength(1);
+    await rerender(<MapStage {...baseProps} bottom={<Text>due</Text>} />);
     expect(screen.getByTestId('map-view').props.initialRegion).toEqual(region);
   });
 
-  it('la compatta ricorda la regione anche se non è mai stata aperta la schermo intero', async () => {
-    const region = { latitude: 45.4, longitude: 9.1, latitudeDelta: 0.02, longitudeDelta: 0.03 };
-    await render(<MapStage {...baseProps} />);
-    await fireEvent(screen.getByTestId('map-view'), 'regionChangeComplete', region);
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.open' }));
-    expect(screen.getByTestId('map-view').props.initialRegion).toEqual(region);
+  it('mette il carosello sopra la mappa, in basso', async () => {
+    await render(<MapStage {...baseProps} bottom={<Text>carosello</Text>} />);
+    expect(screen.getByText('carosello')).toBeOnTheScreen();
+    expect(screen.getByTestId('map-bottom')).toBeOnTheScreen();
   });
+
   it('quando la città cambia la mappa si ricentra sulla nuova città, anche se avevi spostato la vista', async () => {
     const panned = { latitude: 45.4, longitude: 9.1, latitudeDelta: 0.02, longitudeDelta: 0.03 };
     const lasPalmas = {
@@ -81,7 +77,7 @@ describe('MapStage compatta', () => {
     expect(screen.getByText('intestazione')).toBeOnTheScreen();
   });
 
-  it('filtri, schermo intero e posizione sono nella stessa colonna di controlli', async () => {
+  it('filtri, legenda e posizione sono nella stessa colonna di controlli', async () => {
     const onOpenSearch = jest.fn();
     await render(<MapStage {...baseProps} onOpenSearch={onOpenSearch} />);
     const column = screen.getByTestId('map-controls');

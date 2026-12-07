@@ -3,15 +3,19 @@ import { StyleSheet } from 'react-native';
 
 import { MapControls } from './MapControls';
 
-const handlers = () => ({ onOpenFilters: jest.fn(), onExpand: jest.fn(), onLocate: jest.fn() });
+const handlers = () => ({
+  onOpenFilters: jest.fn(),
+  onToggleLegend: jest.fn(),
+  onLocate: jest.fn(),
+});
 
 describe('MapControls', () => {
-  it('ha tre bottoni rotondi di 44 in colonna: filtri, schermo intero, posizione', async () => {
+  it('ha tre bottoni rotondi di 44 in colonna: filtri, legenda, posizione', async () => {
     await render(<MapControls {...handlers()} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual([
       'map:header.filters',
-      'map:fullscreen.open',
+      'map:legend.show',
       'map:locate',
     ]);
     for (const button of buttons) {
@@ -34,20 +38,20 @@ describe('MapControls', () => {
     const h = handlers();
     await render(<MapControls {...h} />);
     await fireEvent.press(screen.getByRole('button', { name: 'map:header.filters' }));
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.open' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'map:legend.show' }));
     await fireEvent.press(screen.getByRole('button', { name: 'map:locate' }));
     expect(h.onOpenFilters).toHaveBeenCalledTimes(1);
-    expect(h.onExpand).toHaveBeenCalledTimes(1);
+    expect(h.onToggleLegend).toHaveBeenCalledTimes(1);
     expect(h.onLocate).toHaveBeenCalledTimes(1);
   });
 
-  it('a schermo intero il bottone espandi diventa "riduci": icona e nome diversi', async () => {
+  it('il bottone legenda ha l’icona info e, a legenda aperta, diventa "nascondi"', async () => {
     const h = handlers();
-    await render(<MapControls {...h} expanded />);
-    expect(screen.getByTestId('icon-collapse', { includeHiddenElements: true })).toBeOnTheScreen();
+    await render(<MapControls {...h} legendShown />);
+    expect(screen.getByTestId('icon-info', { includeHiddenElements: true })).toBeOnTheScreen();
     expect(screen.queryByTestId('icon-expand', { includeHiddenElements: true })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'map:fullscreen.open' })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'map:fullscreen.close' }));
-    expect(h.onExpand).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'map:legend.show' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'map:legend.hide' }));
+    expect(h.onToggleLegend).toHaveBeenCalledTimes(1);
   });
 });

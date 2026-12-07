@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
-import { colors } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
@@ -11,7 +11,7 @@ import type { MapRegion } from '../domain/region';
 import type { HighlightTarget } from '../useBusiestFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
-import { MapFullScreen } from './MapFullScreen';
+import { MapLegend } from './MapLegend';
 import type { OwnIdentity } from './OwnMarker';
 import { MapControls } from './MapControls';
 
@@ -27,11 +27,13 @@ type Props = {
   onPickSpot?: (point: { lat: number; lng: number }) => void;
   avatarUrls?: Record<string, string>;
   onOpenSearch: () => void;
-  // Title drawn over the top of the compact map.
+  // Title drawn over the top of the map.
   header?: ReactNode;
+  // The venue carousel (and its notices) over the bottom of the map.
+  bottom?: ReactNode;
   // Opens the existing location toggle (privacy settings) from the "location is off" notice.
   onEnableLocation?: () => void;
-  // A tap on "I più animati": move the camera there and ring the venue before its detail opens.
+  // A card of the carousel: move the camera there and ring the venue (before its detail opens, when tapped).
   busiestFocus?: MapFocus;
   highlight?: HighlightTarget | null;
 };
@@ -53,22 +55,23 @@ function useLocate(
   };
 }
 
-// Compact map: markers only and one icon button. Hint and legend live in full screen.
+// The map fills the screen: title on top, round buttons on the right, the carousel and the optional legend below.
 export function MapStage({
   city,
   layers,
   you,
   onOpenVenue,
   header,
+  bottom,
   onOpenSearch,
   onEnableLocation,
   busiestFocus,
   highlight,
   ...eventProps
 }: Props) {
-  const [fullScreen, setFullScreen] = useState(false);
+  const [legendShown, setLegendShown] = useState(false);
   const [focus, setFocus] = useState<MapFocus | undefined>(undefined);
-  // Local framing only (never persisted), shared by the compact and the full-screen map: whichever moved last wins.
+  // Local framing only (never persisted): it survives a re-render of the map.
   // Tied to its city: when the city changes the map goes back to the new city centre.
   const [framing, setFraming] = useState<{ slug: string; region: MapRegion } | null>(null);
   const region = framing && framing.slug === city?.slug ? framing.region : undefined;
@@ -84,33 +87,16 @@ export function MapStage({
     <View testID="map-box" style={styles.box}>
       {city ? (
         <>
-          {/* Never two MapViews at once: the compact one is unmounted while full screen is open. */}
-          {fullScreen ? null : (
-            <MapCanvas
-              key={city.slug}
-              city={city}
-              layers={layers}
-              you={you}
-              initialRegion={region}
-              onRegionChange={setRegion}
-              onOpenVenue={onOpenVenue}
-              focus={focus}
-              highlight={highlight}
-              {...eventProps}
-            />
-          )}
-          <MapFullScreen
-            visible={fullScreen}
+          <MapCanvas
+            key={city.slug}
             city={city}
             layers={layers}
             you={you}
             initialRegion={region}
             onRegionChange={setRegion}
-            onClose={() => setFullScreen(false)}
-            onOpenSearch={onOpenSearch}
-            onLocate={locate}
-            focus={focus}
             onOpenVenue={onOpenVenue}
+            focus={focus}
+            highlight={highlight}
             {...eventProps}
           />
           <View pointerEvents="box-none" style={styles.top}>
@@ -118,9 +104,18 @@ export function MapStage({
           </View>
           <MapControls
             onOpenFilters={onOpenSearch}
-            onExpand={() => setFullScreen(true)}
+            onToggleLegend={() => setLegendShown((shown) => !shown)}
+            legendShown={legendShown}
             onLocate={locate}
           />
+          <View testID="map-bottom" pointerEvents="box-none" style={styles.bottom}>
+            {legendShown ? (
+              <View pointerEvents="none" style={styles.legend}>
+                <MapLegend />
+              </View>
+            ) : null}
+            {bottom}
+          </View>
         </>
       ) : null}
     </View>
@@ -130,12 +125,10 @@ export function MapStage({
 const styles = StyleSheet.create({
   box: {
     flex: 1,
-    minHeight: 180,
     backgroundColor: colors.mapCanvas,
-    borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
   },
   top: { position: 'absolute', top: 0, left: 0, right: 0 },
+  bottom: { position: 'absolute', left: 0, right: 0, bottom: spacing.lg, gap: spacing.sm },
+  legend: { marginHorizontal: spacing.lg },
 });

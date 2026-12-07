@@ -13,16 +13,9 @@ import { useActiveCities } from '@/features/venues/hooks';
 
 import type { BusiestVenue, MyDeclaration } from './api';
 import { placeEventSpots, type EventSpotPlacement } from './domain/eventSpots';
-import {
-  buildMapLayers,
-  featuredHotSpot,
-  mergeMapRows,
-  shownFaceIds,
-  type HotSpotVenue,
-  type MapVenue,
-} from './domain/mapLayers';
+import { buildMapLayers, mergeMapRows, shownFaceIds, type MapVenue } from './domain/mapLayers';
 import { buildOwnSpot, coordsOfVenue, type OwnSpot } from './domain/ownSpot';
-import type { FeaturedCard } from './components/MapCards';
+import { buildCarouselItems, type CarouselItem } from './domain/carousel';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
 import { useBusiestFocus } from './useBusiestFocus';
 import { useCurrentCity } from './useCurrentCity';
@@ -42,21 +35,6 @@ function useOpenVenue() {
       if (last.current.venueId === venueId && now - last.current.at < DOUBLE_TAP_MS) return;
       last.current = { venueId, at: now };
       router.push({ pathname: '/venue/[id]', params: { id: venueId } });
-    },
-    [router],
-  );
-}
-
-// A face in the list under the map opens that friend's profile (principle 6: only accepted follows are listed).
-function useOpenFriend() {
-  const router = useRouter();
-  const last = useRef({ handle: '', at: 0 });
-  return useCallback(
-    (handle: string) => {
-      const now = Date.now();
-      if (last.current.handle === handle && now - last.current.at < DOUBLE_TAP_MS) return;
-      last.current = { handle, at: now };
-      router.push({ pathname: '/u/[handle]', params: { handle } });
     },
     [router],
   );
@@ -88,31 +66,15 @@ function useOwnSpot(
   return buildOwnSpot(mine, fromMap ?? fromDetail);
 }
 
-// The card under the map: the busiest hot spot that no other card already shows, with its cover photo
-// (catalog data from the venue detail, cached for an hour; never other people's data).
-function useFeatured(
-  hotSpots: readonly HotSpotVenue[],
-  covered: readonly (string | undefined)[],
-): FeaturedCard | null {
-  const venue = featuredHotSpot(
-    hotSpots,
-    covered.filter((id): id is string => id !== undefined),
-  );
-  const detail = useVenueDetail(venue?.venueId ?? '', venue !== null);
-  return venue ? { venue, photoUrl: detail.data?.photoUrl ?? null } : null;
-}
-
 // One map: the general rows (bands, hot spots, estimates) plus the friends going, merged by venue.
 function useMapLayers(citySlug: string) {
   const general = useCityMap(citySlug, 'general');
   const friends = useCityMap(citySlug, 'friends');
   const generalRows = general.data ?? NO_ROWS;
   const friendRows = friends.data ?? NO_ROWS;
-  const layers = useMemo(
-    () => buildMapLayers(mergeMapRows(generalRows, friendRows)),
-    [generalRows, friendRows],
-  );
-  return { layers, generalRows, loadFailed: general.isError || friends.isError };
+  const rows = useMemo(() => mergeMapRows(generalRows, friendRows), [generalRows, friendRows]);
+  const layers = useMemo(() => buildMapLayers(rows), [rows]);
+  return { layers, rows, generalRows, loadFailed: general.isError || friends.isError };
 }
 
 export function useMapScreen() {
@@ -121,7 +83,7 @@ export function useMapScreen() {
   const citySlug = useCurrentCity();
   useMapLiveRefresh(userId);
   const cities = useActiveCities();
-  const { layers, generalRows, loadFailed } = useMapLayers(citySlug);
+  const { layers, rows, generalRows, loadFailed } = useMapLayers(citySlug);
   // One batch for the whole screen (top bar and map): only the faces the markers and the list draw.
   const friendIds = useMemo(
     () => shownFaceIds(layers.friendVenues, DEFAULT_MAX_FACES),
@@ -134,11 +96,33 @@ export function useMapScreen() {
   const busiest = useBusiestTonight(citySlug);
   const ownSpot = useOwnSpot(declaration.data, generalRows);
   const sponsored = generalRows.find((row) => row.isSponsored) ?? null;
-  const featured = useFeatured(layers.hotSpots, [declaration.data?.venueId, sponsored?.venueId]);
   const coarseCell = useCoarsePositionStore((state) => state.cell);
   const openVenue = useOpenVenue();
-  const busiestFocus = useBusiestFocus(generalRows, openVenue);
-  const openFriend = useOpenFriend();
+  const busiestFocus = useBusiestFocus(rows, openVenue);
+  const carousel = useMemo(
+    () =>
+      buildCarouselItems({
+        own: declaration.data ?? null,
+        ownPoint: ownSpot ? { lat: ownSpot.lat, lng: ownSpot.lng } : null,
+        rows,
+        sponsored,
+        friendVenues: layers.friendVenues,
+        busiest: busiest.data ?? NO_BUSIEST,
+        recommended: recommended.data ?? null,
+      }),
+    [
+      declaration.data,
+      ownSpot,
+      rows,
+      sponsored,
+      layers.friendVenues,
+      busiest.data,
+      recommended.data,
+    ],
+  );
+  // A tap on a card: the busiest ones already show the venue on the map before the detail opens.
+  const openCard = (item: CarouselItem) =>
+    item.category === 'busiest' ? busiestFocus.select(item.venueId) : openVenue(item.venueId);
   // The point chosen with a 3 s press: while set, the "serata in questo punto" sheet is open.
   const [spotPoint, setSpotPoint] = useState<LatLng | null>(null);
 
@@ -152,18 +136,14 @@ export function useMapScreen() {
     loadFailed,
     // Only a user who turned the toggle on ever has a cell; it is already ~500 m coarse.
     you: profile?.locationOptIn ? coarseCell : null,
-    featured,
-    sponsored,
-    recommended: recommended.data ?? null,
-    busiest: busiest.data ?? NO_BUSIEST,
-    selectBusiest: busiestFocus.select,
+    carousel,
+    openCard,
+    previewCard: (item: CarouselItem) => busiestFocus.preview(item.venueId),
     busiestFocus: busiestFocus.focus,
     highlight: busiestFocus.highlight,
-    declaration: declaration.data ?? null,
     topBar,
     avatarUrls: topBar.avatarUrls,
     openVenue,
-    openFriend,
     spotPoint,
     pickSpot: setSpotPoint,
     closeSpot: () => setSpotPoint(null),

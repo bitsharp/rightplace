@@ -16,11 +16,9 @@
   "legend": {
     "tonight": "Stasera",
     "event": "Serata",
-    "spot": "Spot"
-  },
-  "pill": {
-    "text": "Stasera: {{venue}} · {{intent}}",
-    "a11y": "La tua serata: {{venue}}, {{intent}}. Apri il locale"
+    "spot": "Spot",
+    "show": "Mostra la legenda",
+    "hide": "Nascondi la legenda"
   },
   "cards": {
     "history": "Dalla tua cronologia di ricerca",
@@ -29,14 +27,16 @@
     "own": {
       "label": "LA TUA SERATA",
       "a11y": "La tua serata: {{venue}}, {{intent}}"
+    },
+    "friends": {
+      "label": "AMICI"
+    },
+    "busiest": {
+      "label": "I PIÙ ANIMATI"
     }
   },
   "loadError": "Non riusciamo a caricare la mappa. Riprova tra poco.",
   "mapA11y": "Mappa dei locali di {{city}}",
-  "fullscreen": {
-    "open": "Apri la mappa a schermo intero",
-    "close": "Riduci la mappa"
-  },
   "own": {
     "going": "Ci vai",
     "maybe": "Forse",
@@ -50,10 +50,6 @@
     "a11y": "Spot dichiarato: {{name}}. Apri la scheda"
   },
   "card": {
-    "distance": "{{km}} km",
-    "a11y": "{{venue}}, {{band}}. Apri il dettaglio"
-  },
-  "busiest": {
-    "title": "I più animati del {{day}}"
+    "distance": "{{km}} km"
   }
 }
