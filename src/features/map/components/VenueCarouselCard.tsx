@@ -28,7 +28,13 @@ type Props = {
 
 const COVER_SIZE = 88;
 // Every card has this height (and cardWidth wide): longer texts are cut with an ellipsis, never stretch the card.
-export const CARD_HEIGHT = 112;
+export const CARD_HEIGHT = 128;
+// Space the carousel takes at the bottom of the map: card, its margin from the tab bar and a gap, so the
+// mandatory Apple Maps "Maps / Legal" attribution stays visible above the cards.
+export const CAROUSEL_INSET = CARD_HEIGHT + spacing.lg + spacing.sm;
+// Larger system fonts grow the texts up to here: the card is sized for it.
+const MAX_FONT_SCALE = 1.3;
+const LINE = 14;
 export const CARD_GAP = spacing.sm;
 // The next card peeks in from the right by this much.
 const PEEK = 44;
@@ -44,7 +50,7 @@ const LABEL_KEY: Record<CarouselCategory, string> = {
   sponsored: 'ui:labels.sponsored',
   friends: 'map:cards.friends.label',
   busiest: 'map:cards.busiest.label',
-  recommended: 'ui:labels.recommended',
+  recommended: 'map:cards.recommended.label',
 };
 
 function toneOf(item: CarouselItem): LabelTone {
@@ -110,26 +116,49 @@ export function VenueCarouselCard({ item, photoUrl, you, urls, onPress }: Props)
         style={styles.cover}
       />
       <View style={styles.texts}>
-        <MonoLabel tone={toneOf(item)}>{label}</MonoLabel>
-        <Text variant="body15Strong" numberOfLines={1}>
+        <MonoLabel
+          tone={toneOf(item)}
+          numberOfLines={1}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
+          style={styles.tagText}
+        >
+          {label}
+        </MonoLabel>
+        <Text variant="body15Strong" numberOfLines={1} maxFontSizeMultiplier={MAX_FONT_SCALE}>
           {item.name}
         </Text>
         {item.category === 'friends' ? (
           <Friends item={item} urls={urls} />
         ) : detail ? (
-          <Text variant="body12" color="textSecondary" numberOfLines={1}>
+          <Text
+            variant="body12"
+            color="textSecondary"
+            numberOfLines={1}
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
+          >
             {detail}
           </Text>
         ) : null}
         <View style={styles.meta}>
           {km === null ? null : (
-            <Text variant="body12" color="textSecondary">
+            <Text
+              variant="body12"
+              color="textSecondary"
+              numberOfLines={1}
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+            >
               {t('card.distance', { km: formatDistanceKm(km, i18n.language) })}
             </Text>
           )}
           {item.kind ? (
             <View style={styles.tag}>
-              <Text variant="label10" color="textSecondary">
+              <Text
+                variant="label10"
+                color="textSecondary"
+                numberOfLines={1}
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                style={styles.tagText}
+              >
                 {t(`venues:kind.${item.kind}`)}
               </Text>
             </View>
@@ -154,15 +183,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   cover: { width: COVER_SIZE, height: COVER_SIZE, borderRadius: radius.button },
-  texts: { flex: 1, minWidth: 0, gap: 3 },
+  texts: { flex: 1, minWidth: 0, gap: 3, justifyContent: 'center' },
   flex: { flex: 1 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  meta: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: spacing.sm },
   tag: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.border,
+    flexShrink: 0,
   },
+  tagText: { lineHeight: LINE },
 });

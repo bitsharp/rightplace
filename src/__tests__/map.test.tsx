@@ -484,7 +484,7 @@ describe('mappa', () => {
       await renderApp('ready', '/map');
       const own = await screen.findByRole('button', { name: ownCard('Arena Club', 'going') });
       const recommended = await screen.findByRole('button', {
-        name: 'ui:labels.recommended, Sunset Rooftop',
+        name: 'map:cards.recommended.label, Sunset Rooftop',
       });
       const order = screen.getAllByRole('button').map((button) => button.props.accessibilityLabel);
       expect(order.indexOf(own.props.accessibilityLabel)).toBeLessThan(
@@ -519,7 +519,7 @@ describe('mappa', () => {
       });
       await renderApp('ready', '/map');
       await fireEvent.press(
-        await screen.findByRole('button', { name: 'ui:labels.recommended, Sunset Rooftop' }),
+        await screen.findByRole('button', { name: 'map:cards.recommended.label, Sunset Rooftop' }),
       );
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
     });
@@ -558,7 +558,9 @@ describe('mappa', () => {
       const own = labels.findIndex((label) => label?.startsWith('map:cards.own.a11y'));
       const friend = labels.findIndex((label) => label === 'map:cards.friends.label, Terrazza');
       const busiest = labels.findIndex((label) => label === 'map:cards.busiest.label, Bar Quieto');
-      const recommended = labels.findIndex((label) => label?.startsWith('ui:labels.recommended'));
+      const recommended = labels.findIndex((label) =>
+        label?.startsWith('map:cards.recommended.label'),
+      );
       expect([own, friend, busiest, recommended].every((index) => index >= 0)).toBe(true);
       expect(own).toBeLessThan(friend);
       expect(friend).toBeLessThan(busiest);
@@ -603,7 +605,7 @@ describe('mappa', () => {
       withCards();
       await renderApp('ready', '/map');
       await fireEvent.press(
-        await screen.findByRole('button', { name: 'ui:labels.recommended, Sunset Rooftop' }),
+        await screen.findByRole('button', { name: 'map:cards.recommended.label, Sunset Rooftop' }),
       );
       expect(await screen.findByRole('header', { name: 'venue:title' })).toBeOnTheScreen();
       expect(screen.queryByTestId('marker-highlight', { includeHiddenElements: true })).toBeNull();

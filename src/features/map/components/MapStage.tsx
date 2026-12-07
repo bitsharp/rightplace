@@ -14,6 +14,7 @@ import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
 import { MapLegend } from './MapLegend';
 import type { OwnIdentity } from './OwnMarker';
 import { MapControls } from './MapControls';
+import { CAROUSEL_INSET } from './VenueCarouselCard';
 
 type Props = {
   city: MapCity | null;
@@ -97,6 +98,7 @@ export function MapStage({
             onOpenVenue={onOpenVenue}
             focus={focus}
             highlight={highlight}
+            bottomInset={CAROUSEL_INSET}
             {...eventProps}
           />
           <View pointerEvents="box-none" style={styles.top}>

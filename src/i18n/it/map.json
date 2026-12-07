@@ -31,6 +31,9 @@
     "friends": {
       "label": "AMICI"
     },
+    "recommended": {
+      "label": "PER TE"
+    },
     "busiest": {
       "label": "I PIÙ ANIMATI"
     }

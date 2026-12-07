@@ -47,6 +47,8 @@ type Props = {
   focus?: MapFocus;
   // The venue just picked from "I più animati": a ring on its coordinates.
   highlight?: HighlightTarget | null;
+  // Height covered by the carousel: the map keeps its attribution (Apple "Maps / Legal") above it.
+  bottomInset?: number;
 };
 
 // A request to centre on a point (the coarse "Tu" cell). The object itself is the request: a new object
@@ -78,6 +80,7 @@ export function MapCanvas({
   avatarUrls,
   focus,
   highlight = null,
+  bottomInset = 0,
 }: Props) {
   const { t } = useTranslation('map');
   const mapRef = useRef<MapView>(null);
@@ -100,6 +103,7 @@ export function MapCanvas({
       accessibilityLabel={t('mapA11y', { city: city.name })}
       initialRegion={initialRegion ?? cityRegion(city)}
       onRegionChangeComplete={onRegionChange}
+      mapPadding={{ top: 0, left: 0, right: 0, bottom: bottomInset }}
       showsUserLocation={false}
       showsPointsOfInterests={false}
       showsTraffic={false}

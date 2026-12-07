@@ -24,7 +24,7 @@ describe('VenueCarouselCard', () => {
     ['sponsored', 'ui:labels.sponsored', {}],
     ['friends', 'map:cards.friends.label', { handles: ['volpe.viola'], friendIds: ['u1'] }],
     ['busiest', 'map:cards.busiest.label', {}],
-    ['recommended', 'ui:labels.recommended', { reason: 'hot' }],
+    ['recommended', 'map:cards.recommended.label', { reason: 'hot' }],
   ];
   it.each(cases)(
     'la card %s scrive la sua etichetta di categoria',
@@ -144,10 +144,56 @@ describe('VenueCarouselCard', () => {
       });
     });
 
+    it('l’etichetta mono e il tipo stanno su una riga e la riga del tipo non va a capo', async () => {
+      await render(
+        <VenueCarouselCard
+          {...props}
+          item={item({ category: 'recommended', reason: 'history', band: null })}
+        />,
+      );
+      expect(screen.getByText('map:cards.recommended.label').props.numberOfLines).toBe(1);
+      const chip = screen.getByText('venues:kind.club');
+      expect(chip.props.numberOfLines).toBe(1);
+      const meta = StyleSheet.flatten(chip.parent?.parent?.props.style);
+      expect(meta.flexWrap).not.toBe('wrap');
+    });
+
+    it('con testi lunghissimi e font grandi il contenuto sta nell’altezza della card', async () => {
+      await render(
+        <VenueCarouselCard
+          {...props}
+          you={{ lat: 45.4641, lng: 9.1919 }}
+          item={item({ name: longName, category: 'recommended', reason: 'history', band: null })}
+        />,
+      );
+      const line = (node: ReturnType<typeof screen.getByText>) => {
+        const style = StyleSheet.flatten(node.props.style);
+        const scale = node.props.maxFontSizeMultiplier ?? 1;
+        return { height: (style.lineHeight ?? 0) * scale, lines: node.props.numberOfLines };
+      };
+      const rows = [
+        line(screen.getByText('map:cards.recommended.label')),
+        line(screen.getByText(longName)),
+        line(screen.getByText('map:cards.history')),
+        line(screen.getByText('venues:kind.club')),
+      ];
+      expect(rows.every((row) => row.lines === 1 && row.height > 0)).toBe(true);
+      const card = StyleSheet.flatten(screen.getByRole('button').props.style);
+      const texts = StyleSheet.flatten(screen.getByText(longName).parent?.props.style);
+      const chipBox = 2 + 2 * 2; // border + vertical padding of the type chip
+      const content =
+        rows.reduce((sum, row) => sum + row.height, 0) + chipBox + 3 * (texts.gap ?? 0);
+      const inner = CARD_HEIGHT - 2 * (card.padding ?? 0) - 2 * (card.borderWidth ?? 0);
+      expect(content).toBeLessThanOrEqual(inner);
+    });
+
     it('il testo sta in una colonna che si restringe (minWidth 0) accanto alla copertina quadrata', async () => {
       await render(<VenueCarouselCard {...props} item={item()} />);
       const cover = StyleSheet.flatten(screen.getByTestId('venue-cover-art').parent?.props.style);
       expect(cover.width).toBe(cover.height);
+      const texts = StyleSheet.flatten(screen.getByText('Tocqueville 13').parent?.props.style);
+      expect(texts).toMatchObject({ minWidth: 0, justifyContent: 'center' });
+      expect(cover.height).toBeLessThanOrEqual(CARD_HEIGHT);
     });
   });
 

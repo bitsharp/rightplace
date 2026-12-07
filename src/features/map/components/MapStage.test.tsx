@@ -3,6 +3,7 @@ import { Alert, Text } from 'react-native';
 
 import { cityRegion } from '../domain/region';
 import { MapStage } from './MapStage';
+import { CARD_HEIGHT, CAROUSEL_INSET } from './VenueCarouselCard';
 
 const baseProps = {
   city: { slug: 'milano', name: 'Milano', lat: 45.4642, lng: 9.19, defaultZoom: 13 },
@@ -55,6 +56,13 @@ describe('MapStage compatta', () => {
     await render(<MapStage {...baseProps} bottom={<Text>carosello</Text>} />);
     expect(screen.getByText('carosello')).toBeOnTheScreen();
     expect(screen.getByTestId('map-bottom')).toBeOnTheScreen();
+  });
+
+  it('lascia sopra il carosello l’attribuzione "Maps / Legal" di Apple Maps', async () => {
+    await render(<MapStage {...baseProps} />);
+    const { bottom } = screen.getByTestId('map-view').props.mapPadding;
+    expect(bottom).toBe(CAROUSEL_INSET);
+    expect(CAROUSEL_INSET).toBeGreaterThan(CARD_HEIGHT);
   });
 
   it('quando la città cambia la mappa si ricentra sulla nuova città, anche se avevi spostato la vista', async () => {

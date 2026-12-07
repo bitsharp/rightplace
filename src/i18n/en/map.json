@@ -31,6 +31,9 @@
     "friends": {
       "label": "FRIENDS"
     },
+    "recommended": {
+      "label": "FOR YOU"
+    },
     "busiest": {
       "label": "BUSIEST"
     }
