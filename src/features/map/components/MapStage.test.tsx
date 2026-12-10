@@ -3,6 +3,8 @@ import { Alert, Text } from 'react-native';
 
 import { cityRegion } from '../domain/region';
 import { MapStage } from './MapStage';
+import { tabBarInset } from '@/components/app/tabBarInset';
+
 import { CARD_HEIGHT, CAROUSEL_INSET } from './VenueCarouselCard';
 
 const baseProps = {
@@ -58,10 +60,15 @@ describe('MapStage compatta', () => {
     expect(screen.getByTestId('map-bottom')).toBeOnTheScreen();
   });
 
+  it('il carosello sta sopra la tab bar flottante, non sotto', async () => {
+    await render(<MapStage {...baseProps} bottom={<Text>carosello</Text>} />);
+    expect(screen.getByTestId('map-bottom')).toHaveStyle({ bottom: tabBarInset(0) });
+  });
+
   it('lascia sopra il carosello l’attribuzione "Maps / Legal" di Apple Maps', async () => {
     await render(<MapStage {...baseProps} />);
     const { bottom } = screen.getByTestId('map-view').props.mapPadding;
-    expect(bottom).toBe(CAROUSEL_INSET);
+    expect(bottom).toBe(CAROUSEL_INSET + tabBarInset(0));
     expect(CAROUSEL_INSET).toBeGreaterThan(CARD_HEIGHT);
   });
 

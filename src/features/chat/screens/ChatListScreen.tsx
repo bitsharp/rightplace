@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useTabBarInset } from '@/components/app/tabBarInset';
 import { TopBar } from '@/components/app/TopBar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
@@ -25,11 +26,12 @@ export function ChatListScreen() {
   const router = useRouter();
   const rooms = useMyChatRooms();
   const topBar = useTopBar();
+  const inset = useTabBarInset();
   const [section, setSection] = useState<Section>('nights');
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
       <TopBar {...topBar} />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: inset }]}>
         <Text accessibilityRole="header" variant="display22">
           {t('title')}
         </Text>

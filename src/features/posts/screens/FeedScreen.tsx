@@ -3,6 +3,7 @@ import { FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-nat
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PhotoViewer } from '@/components/app/PhotoViewer';
+import { useTabBarInset } from '@/components/app/tabBarInset';
 import { TopBar } from '@/components/app/TopBar';
 import { Card } from '@/components/ui/Card';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -20,6 +21,7 @@ import { useTopBar } from '../useTopBar';
 export function FeedScreen() {
   const { t } = useTranslation('feed');
   const topBar = useTopBar();
+  const inset = useTabBarInset();
   const screen = useFeedScreen();
   const { feed } = screen;
   return (
@@ -28,7 +30,7 @@ export function FeedScreen() {
       <FlatList
         data={feed.posts}
         keyExtractor={(post) => post.id}
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { paddingBottom: inset }]}
         ListHeaderComponent={<FeedHeader />}
         ListEmptyComponent={<FeedEmpty loading={feed.isLoading} failed={feed.isError} />}
         ListFooterComponent={<FollowMore onPress={screen.followMore} />}
@@ -48,7 +50,11 @@ export function FeedScreen() {
           />
         )}
       />
-      {screen.notice ? <Toast tone="success" message={t(`actions.${screen.notice}`)} /> : null}
+      {screen.notice ? (
+        <View style={{ marginBottom: inset }}>
+          <Toast tone="success" message={t(`actions.${screen.notice}`)} />
+        </View>
+      ) : null}
       <PhotoViewer
         photos={screen.viewer.photos}
         index={screen.viewer.index}
@@ -108,7 +114,7 @@ function FollowMore({ onPress }: { onPress: () => void }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  list: { paddingHorizontal: spacing.xl, paddingBottom: spacing.lg, gap: spacing.md + 2 },
+  list: { paddingHorizontal: spacing.xl, gap: spacing.md + 2 },
   header: { gap: spacing.md, paddingBottom: spacing.xs },
   banner: {
     flexDirection: 'row',

@@ -26,6 +26,8 @@ type Props = {
   onLoadMore: () => void;
   refreshing?: boolean;
   onRefresh?: () => void;
+  // Space left under the last row (e.g. the floating tab bar); replaces the default bottom padding.
+  bottomInset?: number;
 };
 
 // Three square tiles per row: a photo post shows its thumbnail, a text-only post its caption.
@@ -39,6 +41,7 @@ export function PostGrid({
   onLoadMore,
   refreshing,
   onRefresh,
+  bottomInset,
 }: Props) {
   const { width } = useWindowDimensions();
   const size = Math.floor((width - SIDE_PADDING - GAP * (COLUMNS - 1)) / COLUMNS);
@@ -50,7 +53,10 @@ export function PostGrid({
       keyExtractor={(post) => post.id}
       ListHeaderComponent={header}
       ListEmptyComponent={empty}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[
+        styles.content,
+        bottomInset !== undefined && { paddingBottom: bottomInset },
+      ]}
       columnWrapperStyle={styles.row}
       onEndReached={onLoadMore}
       onEndReachedThreshold={0.6}

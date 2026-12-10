@@ -259,8 +259,8 @@ describe('amici: dati aggiornati quando si riapre la tab', () => {
     expect(await screen.findByText('friends:followingCount({"count":0})')).toBeOnTheScreen();
 
     world.follow.set('u-gatto', 'accepted'); // B accepts on his own phone
-    await fireEvent.press(screen.getByText('common:tabs.map'));
-    await fireEvent.press(await screen.findByText('common:tabs.friends'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.map' }));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'common:tabs.friends' }));
 
     expect(await screen.findByText('friends:followingCount({"count":1})')).toBeOnTheScreen();
   });
@@ -272,8 +272,8 @@ describe('amici: dati aggiornati quando si riapre la tab', () => {
     const before = rpcCalls('get_follow_requests').length;
 
     world.requests.add('u-lupo');
-    await fireEvent.press(screen.getByText('common:tabs.map'));
-    await fireEvent.press(await screen.findByText('common:tabs.friends'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.map' }));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'common:tabs.friends' }));
 
     await waitFor(() => expect(rpcCalls('get_follow_requests').length).toBeGreaterThan(before));
   });

@@ -29,7 +29,7 @@ type Props = {
 const COVER_SIZE = 88;
 // Every card has this height (and cardWidth wide): longer texts are cut with an ellipsis, never stretch the card.
 export const CARD_HEIGHT = 128;
-// Space the carousel takes at the bottom of the map: card, its margin from the tab bar and a gap, so the
+// Space the carousel takes at the bottom of the map (above the floating tab bar): card, a margin and a gap, so the
 // mandatory Apple Maps "Maps / Legal" attribution stays visible above the cards.
 export const CAROUSEL_INSET = CARD_HEIGHT + spacing.lg + spacing.sm;
 // Larger system fonts grow the texts up to here: the card is sized for it.

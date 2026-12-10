@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { useTabBarInset } from '@/components/app/tabBarInset';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { EventSpotPlacement } from '../domain/eventSpots';
@@ -84,6 +85,8 @@ export function MapStage({
     if (venueFocus) setFocus(venueFocus);
   }
   const locate = useLocate(you, setFocus, onEnableLocation);
+  // The map stays full screen behind the floating tab bar; carousel and attribution sit above it.
+  const tabInset = useTabBarInset();
   return (
     <View testID="map-box" style={styles.box}>
       {city ? (
@@ -98,7 +101,7 @@ export function MapStage({
             onOpenVenue={onOpenVenue}
             focus={focus}
             highlight={highlight}
-            bottomInset={CAROUSEL_INSET}
+            bottomInset={CAROUSEL_INSET + tabInset}
             {...eventProps}
           />
           <View pointerEvents="box-none" style={styles.top}>
@@ -110,7 +113,11 @@ export function MapStage({
             legendShown={legendShown}
             onLocate={locate}
           />
-          <View testID="map-bottom" pointerEvents="box-none" style={styles.bottom}>
+          <View
+            testID="map-bottom"
+            pointerEvents="box-none"
+            style={[styles.bottom, { bottom: tabInset }]}
+          >
             {legendShown ? (
               <View pointerEvents="none" style={styles.legend}>
                 <MapLegend />
@@ -131,6 +138,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   top: { position: 'absolute', top: 0, left: 0, right: 0 },
-  bottom: { position: 'absolute', left: 0, right: 0, bottom: spacing.lg, gap: spacing.sm },
+  bottom: { position: 'absolute', left: 0, right: 0, gap: spacing.sm },
   legend: { marginHorizontal: spacing.lg },
 });

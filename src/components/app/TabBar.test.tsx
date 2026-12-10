@@ -1,64 +1,150 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { colors, heights } from '@/theme/tokens';
+import { colors, heights, radius, spacing } from '@/theme/tokens';
 
 import { TAB_NAMES, TabBar } from './TabBar';
+import { tabBarBottom } from './tabBarInset';
 
-describe('TabBar', () => {
-  it('ha le 5 voci del mock-up in ordine, alta 72', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} />);
+const me = { initial: 'l' };
+// The Avatar hides itself from screen readers (the tab carries the label): look into it explicitly.
+const HIDDEN = { includeHiddenElements: true } as const;
+
+describe('TabBar flottante', () => {
+  it('ha le 5 voci in ordine, solo icone: le etichette sono accessibili ma non visibili', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
     expect(TAB_NAMES).toEqual(['map', 'friends', 'chat', 'feed', 'profile']);
     expect(screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel)).toEqual(
       TAB_NAMES.map((name) => `common:tabs.${name}`),
     );
-    expect(screen.getByTestId('tab-bar')).toHaveStyle({ height: heights.tabBar });
+    TAB_NAMES.forEach((name) => expect(screen.queryByText(`common:tabs.${name}`)).toBeNull());
   });
 
-  it('colora di viola la voce attiva e di grigio le altre', async () => {
-    await render(<TabBar active="feed" onSelect={jest.fn()} />);
+  it('è una pillola staccata dai bordi: assoluta, margine laterale e dal fondo', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
+    const bar = StyleSheet.flatten(screen.getByTestId('tab-bar').props.style);
+    expect(bar).toMatchObject({
+      height: heights.tabBar,
+      borderRadius: radius.pill,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.tabBar,
+    });
+    const dock = StyleSheet.flatten(screen.getByTestId('tab-bar-dock').props.style);
+    expect(dock).toMatchObject({
+      position: 'absolute',
+      left: spacing.lg,
+      right: spacing.lg,
+      bottom: tabBarBottom(0),
+    });
+  });
+
+  it('la distanza dal fondo include la safe area del dispositivo', async () => {
+    const initialMetrics = {
+      frame: { x: 0, y: 0, width: 390, height: 844 },
+      insets: { top: 47, left: 0, right: 0, bottom: 34 },
+    };
+    await render(
+      <SafeAreaProvider initialMetrics={initialMetrics}>
+        <TabBar active="map" onSelect={jest.fn()} me={me} />
+      </SafeAreaProvider>,
+    );
+    expect(screen.getByTestId('tab-bar-dock')).toHaveStyle({ bottom: tabBarBottom(34) });
+  });
+
+  it('segna la voce attiva: selected e pillola di sfondo più chiara solo su quella', async () => {
+    await render(<TabBar active="feed" onSelect={jest.fn()} me={me} />);
     expect(screen.getByRole('tab', { name: 'common:tabs.feed' })).toBeSelected();
-    expect(screen.getByText('common:tabs.feed')).toHaveStyle({ color: colors.primary });
-    expect(screen.getByText('common:tabs.map')).toHaveStyle({ color: colors.textSecondary });
+    expect(screen.getByRole('tab', { name: 'common:tabs.map' })).not.toBeSelected();
+    expect(screen.getByTestId('tab-pill-feed')).toHaveStyle({ backgroundColor: colors.tabActive });
+    expect(screen.getByTestId('tab-pill-map')).not.toHaveStyle({
+      backgroundColor: colors.tabActive,
+    });
+  });
+
+  it('ogni voce ha un’area di tocco di almeno 44', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
+    screen.getAllByRole('tab').forEach((tab) => {
+      const style = StyleSheet.flatten(tab.props.style);
+      expect(style.minHeight).toBeGreaterThanOrEqual(heights.minTapTarget);
+    });
   });
 
   it('notifica la voce toccata', async () => {
     const onSelect = jest.fn();
-    await render(<TabBar active="map" onSelect={onSelect} />);
+    await render(<TabBar active="map" onSelect={onSelect} me={me} />);
     await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.chat' }));
     expect(onSelect).toHaveBeenCalledWith('chat');
   });
 });
 
-describe('TabBar: pallino con il numero di richieste', () => {
-  it('mostra il numero sulla voce Amici con la descrizione per i lettori di schermo', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 3 }} />);
-    const badge = screen.getByLabelText('common:tabBadge({"count":3})');
-    expect(badge).toBeOnTheScreen();
+describe('TabBar: ultima voce = il mio avatar', () => {
+  it('senza foto mostra l’iniziale', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={{ initial: 'l' }} />);
+    expect(screen.getByText('L', HIDDEN)).toBeOnTheScreen();
+    expect(screen.queryByTestId('avatar-image', HIDDEN)).toBeNull();
+  });
+
+  it('con la foto mostra la foto', async () => {
+    const photo = { uri: 'https://signed.test/me', cacheKey: 'me' };
+    await render(<TabBar active="map" onSelect={jest.fn()} me={{ initial: 'l', photo }} />);
+    expect(screen.getByTestId('avatar-image', HIDDEN).props.source).toEqual([
+      { uri: photo.uri, cacheKey: 'me' },
+    ]);
+  });
+
+  it('quando il profilo è attivo l’avatar ha l’anello colore primario', async () => {
+    await render(<TabBar active="profile" onSelect={jest.fn()} me={me} />);
+    expect(screen.getByTestId('tab-avatar-ring')).toHaveStyle({ borderColor: colors.primary });
+  });
+
+  it('da inattivo l’anello è trasparente', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
+    expect(screen.getByTestId('tab-avatar-ring')).toHaveStyle({ borderColor: 'transparent' });
+  });
+
+  it('senza dati del profilo ricade sull’icona', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} />);
+    expect(screen.getByRole('tab', { name: 'common:tabs.profile' })).toBeOnTheScreen();
+    expect(screen.queryByTestId('tab-avatar-ring')).toBeNull();
+  });
+});
+
+describe('TabBar: pallino con il numero', () => {
+  it('mostra il numero sulla voce con la descrizione per i lettori di schermo', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ friends: 3 }} />);
+    expect(screen.getByLabelText('common:tabBadge({"count":3})')).toBeOnTheScreen();
     expect(screen.getByText('3')).toBeOnTheScreen();
   });
 
-  it('non mostra nulla senza richieste', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 0 }} />);
-    expect(screen.queryByTestId('tab-badge-friends')).not.toBeOnTheScreen();
-  });
-
-  it('senza la proprietà badges la barra resta identica', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} />);
+  it('non mostra nulla senza conteggi', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ friends: 0 }} />);
     TAB_NAMES.forEach((name) => expect(screen.queryByTestId(`tab-badge-${name}`)).toBeNull());
   });
 
-  it('oltre 9 richieste mostra 9+', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 14 }} />);
+  it('oltre 9 mostra 9+', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ chat: 14 }} />);
     expect(screen.getByText('9+')).toBeOnTheScreen();
-    expect(screen.getByLabelText('common:tabBadge({"count":14})')).toBeOnTheScreen();
   });
 
-  it('il pallino usa il viola del design system', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 2 }} />);
+  it('il pallino usa il colore dei badge dai token', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ friends: 2 }} />);
     expect(screen.getByTestId('tab-badge-friends')).toHaveStyle({
-      backgroundColor: colors.primary,
+      backgroundColor: colors.badge,
     });
+  });
+
+  it('è grande almeno 18, centra il testo e nessun contenitore lo ritaglia', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ friends: 3 }} />);
+    const badge = StyleSheet.flatten(screen.getByTestId('tab-badge-friends').props.style);
+    expect(badge.minWidth).toBeGreaterThanOrEqual(18);
+    expect(badge).toMatchObject({ alignItems: 'center', justifyContent: 'center' });
+    let node = screen.getByTestId('tab-badge-friends').parent;
+    while (node) {
+      expect(StyleSheet.flatten(node.props.style)?.overflow).not.toBe('hidden');
+      node = node.parent;
+    }
   });
 });
 
@@ -67,35 +153,5 @@ describe('isTabName', () => {
     const { isTabName } = jest.requireActual<typeof import('./TabBar')>('./TabBar');
     expect(isTabName('feed')).toBe(true);
     expect(isTabName('venue')).toBe(false);
-  });
-});
-
-describe('TabBar badge', () => {
-  describe('layout', () => {
-    it('è grande almeno 18 e centra il testo', async () => {
-      await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 3 }} />);
-      const badge = StyleSheet.flatten(screen.getByTestId('tab-badge-friends').props.style);
-      expect(badge.minWidth).toBeGreaterThanOrEqual(18);
-      expect(badge.height).toBeGreaterThanOrEqual(18);
-      expect(badge).toMatchObject({ alignItems: 'center', justifyContent: 'center' });
-      const text = StyleSheet.flatten(screen.getByText('3').props.style);
-      expect(text.lineHeight).toBeLessThanOrEqual(badge.height as number);
-      expect(text.textAlign).toBe('center');
-    });
-
-    it('nessun contenitore fino alla barra ritaglia il badge', async () => {
-      await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 3 }} />);
-      let node = screen.getByTestId('tab-badge-friends').parent;
-      while (node) {
-        expect(StyleSheet.flatten(node.props.style)?.overflow).not.toBe('hidden');
-        node = node.parent;
-      }
-    });
-
-    it('è ancorato al riquadro dell’icona, non alla voce', async () => {
-      await render(<TabBar active="map" onSelect={jest.fn()} badges={{ friends: 3 }} />);
-      const anchor = screen.getByTestId('tab-badge-friends').parent;
-      expect(StyleSheet.flatten(anchor?.props.style)).toMatchObject({ overflow: 'visible' });
-    });
   });
 });

@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Dimensions, Text } from 'react-native';
+import { Dimensions, StyleSheet, Text } from 'react-native';
 
 import type { FeedPost } from '../domain/types';
 import { PostGrid } from './PostGrid';
@@ -32,6 +32,14 @@ const props = {
 
 describe('PostGrid', () => {
   beforeEach(() => jest.clearAllMocks());
+
+  it('lascia in fondo lo spazio chiesto (la tab bar flottante) oltre al margine abituale', async () => {
+    await render(<PostGrid {...props} posts={[post('a')]} bottomInset={120} />);
+    const { paddingBottom } = StyleSheet.flatten(
+      screen.getByTestId('post-grid').props.contentContainerStyle,
+    );
+    expect(paddingBottom).toBe(120);
+  });
 
   it('mostra l’intestazione e tessere quadrate larghe un terzo dello spazio utile', async () => {
     await render(<PostGrid {...props} posts={[post('a')]} />);

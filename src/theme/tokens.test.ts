@@ -34,7 +34,7 @@ describe('theme tokens', () => {
       buttonMedium: 44,
       field: 52,
       segmented: 36,
-      tabBar: 72,
+      tabBar: 64,
     });
   });
 });

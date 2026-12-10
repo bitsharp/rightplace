@@ -60,10 +60,10 @@ describe('foto profilo nel feed', () => {
       posts: [post('p1', { id: ME, handle: 'lince.rosso' }, { is_mine: true })],
     });
     await renderApp('ready', '/feed');
-    // the post and, next to my @handle, the top bar
+    // the post, the top bar next to my @handle and the last tab of the floating bar
     expect(
       await screen.findAllByTestId('avatar-image', { includeHiddenElements: true }),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
   it('senza foto visibili resta l’iniziale', async () => {

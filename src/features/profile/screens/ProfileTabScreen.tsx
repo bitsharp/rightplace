@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useTabBarInset } from '@/components/app/tabBarInset';
 import { TopBar } from '@/components/app/TopBar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useSession } from '@/features/auth/useSession';
@@ -22,6 +23,7 @@ export function ProfileTabScreen() {
   const topBar = useTopBar();
   const summary = useProfileSummary(userId);
   const grid = useProfileGrid(userId ?? '');
+  const inset = useTabBarInset();
   if (!profile) return null;
 
   const { posts } = grid;
@@ -31,6 +33,7 @@ export function ProfileTabScreen() {
       <PostGrid
         posts={posts.posts}
         photoUrls={grid.photoUrls}
+        bottomInset={inset}
         header={<MyProfileHeader handle={profile.handle} summary={summary.data} />}
         empty={
           <EmptyState

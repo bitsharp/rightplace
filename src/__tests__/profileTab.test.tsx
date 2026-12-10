@@ -203,10 +203,10 @@ describe('tab Profilo in stile Instagram', () => {
     signUrls([ME]);
     seed();
     await renderApp('ready', '/profile');
-    // the header of the profile and, next to my @handle, the top bar
+    // the header of the profile, the top bar next to my @handle and the last tab of the floating bar
     expect(
       await screen.findAllByTestId('avatar-image', { includeHiddenElements: true }),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
   describe('Condividi', () => {

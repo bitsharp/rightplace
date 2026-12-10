@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { useTabBarInset } from '@/components/app/tabBarInset';
 import { TopBar } from '@/components/app/TopBar';
 import { SearchField } from '@/components/ui/SearchField';
 import { Text } from '@/components/ui/Text';
@@ -37,6 +38,7 @@ function useNotice() {
 
 export function FriendsScreen() {
   const topBar = useTopBar();
+  const inset = useTabBarInset();
   useRefreshOnTabFocus();
   const actions = useFollowActions();
   const [text, setText] = useState('');
@@ -48,7 +50,7 @@ export function FriendsScreen() {
       <TopBar {...topBar} />
       <SearchHeader text={text} onChangeText={setText} />
       <ScrollView
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: inset }]}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       >
@@ -62,7 +64,11 @@ export function FriendsScreen() {
           </>
         )}
       </ScrollView>
-      {notice ? <Toast tone="success" message={t(`person.${notice}`)} /> : null}
+      {notice ? (
+        <View style={{ marginBottom: inset }}>
+          <Toast tone="success" message={t(`person.${notice}`)} />
+        </View>
+      ) : null}
       <PersonSheet person={selected} onClose={() => setSelected(null)} onDone={setNotice} />
       <TourOverlay screen="friends" />
     </SafeAreaView>

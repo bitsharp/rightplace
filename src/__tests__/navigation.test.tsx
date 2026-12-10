@@ -52,9 +52,9 @@ describe('tab bar e route', () => {
   it('mostra le 5 voci e naviga tra le tab', async () => {
     await renderApp('ready', '/map');
     for (const tab of ['map', 'friends', 'chat', 'feed', 'profile']) {
-      expect(await screen.findByText(`common:tabs.${tab}`)).toBeOnTheScreen();
+      expect(await screen.findByRole('tab', { name: `common:tabs.${tab}` })).toBeOnTheScreen();
     }
-    await fireEvent.press(screen.getByText('common:tabs.friends'));
+    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.friends' }));
     expect(await screen.findByLabelText('friends:searchLabel')).toBeOnTheScreen();
   });
 

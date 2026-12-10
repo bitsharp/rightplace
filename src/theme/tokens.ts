@@ -13,6 +13,8 @@ const palette = {
   surface3: '#3A3A4E',
   // Not in the mock-up: needed for form errors (prompt 05), kept warm so it never reads as "Forse".
   error: '#FF7A90',
+  // Unread counters on the floating tab bar: the one red of the app, so it reads as "something is waiting".
+  badge: '#FF3B5C',
 } as const;
 
 export function withAlpha(hex: string, alpha: number): string {
@@ -38,6 +40,10 @@ export const colors = {
   male: palette.male,
   mapCanvas: palette.mapCanvas,
   error: palette.error,
+  // Floating tab bar: nearly opaque surface (the map shows faintly through) and a lighter pill behind the active tab.
+  tabBar: withAlpha(palette.surface, 0.94),
+  tabActive: withAlpha(palette.surface3, 0.9),
+  badge: palette.badge,
   overlay: withAlpha(palette.background, 0.9),
   backdrop: withAlpha(palette.background, 0.7),
   goingTint: withAlpha(palette.violet, 0x22 / 255),
@@ -72,7 +78,7 @@ export const heights = {
   search: 48,
   segmented: 36,
   chip: 36,
-  tabBar: 72,
+  tabBar: 64,
   minTapTarget: 44,
 } as const;
 

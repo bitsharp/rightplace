@@ -1,3 +1,4 @@
+import { View } from 'react-native';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,6 +8,7 @@ import { MessageBubble } from '@/components/app/MessageBubble';
 import { PlanCard } from '@/components/app/PlanCard';
 import { PostCard } from '@/components/app/PostCard';
 import { TabBar, type TabName } from '@/components/app/TabBar';
+import { tabBarInset } from '@/components/app/tabBarInset';
 import { TopBar } from '@/components/app/TopBar';
 import { TransportRow } from '@/components/app/TransportRow';
 import { Toggle } from '@/components/ui/Toggle';
@@ -161,7 +163,10 @@ export function NavigationSection() {
         onOpenFeedback={noop}
         onOpenStory={noop}
       />
-      <TabBar active={tab} onSelect={setTab} />
+      {/* The bar is absolutely positioned (floating): give it a box of its own in the catalogue. */}
+      <View style={{ height: tabBarInset(0) }}>
+        <TabBar active={tab} onSelect={setTab} me={{ initial: SAMPLE_HANDLE.charAt(0) }} />
+      </View>
     </Section>
   );
 }
