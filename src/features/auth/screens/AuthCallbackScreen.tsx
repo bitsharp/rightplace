@@ -8,7 +8,7 @@ import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { colors } from '@/theme/tokens';
 
-import { exchangeAuthCode } from '../api';
+import { exchangeAuthCode, hasSession } from '../api';
 
 type Params = { code?: string; next?: string; error_description?: string };
 
@@ -20,8 +20,9 @@ export function AuthCallbackScreen() {
 
   useEffect(() => {
     if (!code) return;
-    exchangeAuthCode(code).then((result) => {
-      if (!result.ok) return setFailed(true);
+    exchangeAuthCode(code).then(async (result) => {
+      // The one-time code may already be spent by the Google/Apple sign-in that opened this link: a session exists.
+      if (!result.ok && !(await hasSession())) return setFailed(true);
       router.replace(next === 'reset-password' ? '/reset-password' : '/');
     });
   }, [code, next]);

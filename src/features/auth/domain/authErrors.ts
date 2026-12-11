@@ -6,6 +6,7 @@ export const AUTH_ERROR_CODES = [
   'WEAK_PASSWORD',
   'RATE_LIMITED',
   'NETWORK',
+  'SOCIAL_FAILED',
   'UNKNOWN',
 ] as const;
 

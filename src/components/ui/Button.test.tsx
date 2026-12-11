@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import * as Haptics from 'expo-haptics';
+import { View } from 'react-native';
 
 import { colors, heights, radius } from '@/theme/tokens';
 
@@ -13,6 +14,18 @@ describe('Button', () => {
     await render(<Button label="auth:signIn.cta" onPress={onPress} />);
     await fireEvent.press(screen.getByRole('button', { name: 'auth:signIn.cta' }));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('mostra un elemento a sinistra della label, nascosto agli screen reader', async () => {
+    await render(<Button label="x" onPress={jest.fn()} leading={<View testID="logo" />} />);
+    expect(screen.getByTestId('logo', { includeHiddenElements: true })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'x' })).toBeOnTheScreen();
+  });
+
+  it('durante il caricamento sostituisce anche l’elemento a sinistra con lo spinner', async () => {
+    await render(<Button label="x" loading onPress={jest.fn()} leading={<View testID="logo" />} />);
+    expect(screen.queryByTestId('logo')).toBeNull();
+    expect(screen.getByTestId('button-spinner')).toBeOnTheScreen();
   });
 
   it('è viola e alto 56 nella variante primaria grande', async () => {

@@ -94,3 +94,31 @@ export function updatePassword(password: string) {
 export function exchangeAuthCode(code: string) {
   return withLoginLog(outcome(() => supabase.auth.exchangeCodeForSession(code)));
 }
+
+export type GoogleUrlOutcome = { ok: true; url: string } | { ok: false; error: AuthErrorCode };
+
+// skipBrowserRedirect: the app opens the URL in the system auth session itself, then exchanges the PKCE code.
+export async function googleAuthUrl(): Promise<GoogleUrlOutcome> {
+  try {
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: authCallbackUrl(), skipBrowserRedirect: true },
+    });
+    if (error || !data.url) return { ok: false, error: toAuthErrorCode(error) };
+    return { ok: true, url: data.url };
+  } catch (thrown) {
+    return { ok: false, error: toAuthErrorCode(thrown) };
+  }
+}
+
+// `nonce` is the raw value: Apple received its SHA-256, Supabase hashes it again to check the token.
+export function signInWithAppleToken(token: string, nonce: string) {
+  return withLoginLog(
+    outcome(() => supabase.auth.signInWithIdToken({ provider: 'apple', token, nonce })),
+  );
+}
+
+export async function hasSession(): Promise<boolean> {
+  const { data } = await supabase.auth.getSession();
+  return data.session !== null;
+}

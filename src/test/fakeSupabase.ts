@@ -151,6 +151,14 @@ export const fakeSupabase = {
     resend: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     resetPasswordForEmail: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     updateUser: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
+    signInWithOAuth: jest.fn(async (): Promise<Result> => ({
+      data: { provider: 'google', url: 'https://accounts.example/auth' },
+      error: null,
+    })),
+    signInWithIdToken: jest.fn(async (): Promise<Result> => ({
+      data: { session: state.session },
+      error: null,
+    })),
     exchangeCodeForSession: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     startAutoRefresh: jest.fn(),
     stopAutoRefresh: jest.fn(),

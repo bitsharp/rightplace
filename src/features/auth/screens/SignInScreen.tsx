@@ -8,6 +8,7 @@ import { Text } from '@/components/ui/Text';
 import { AuthLink, EmailField } from '../components/AuthFields';
 import { AuthHeader } from '../components/AuthHeader';
 import { CaptchaField } from '../components/CaptchaField';
+import { SocialButtons } from '../components/SocialButtons';
 import { useSignInForm } from '../useSignInForm';
 
 export function SignInScreen() {
@@ -41,6 +42,7 @@ export function SignInScreen() {
         onPress={form.forgot}
         disabled={!form.canReset}
       />
+      <SocialButtons />
       <AuthLink href="/sign-up" label={t('signIn.toSignUp')} />
     </Screen>
   );

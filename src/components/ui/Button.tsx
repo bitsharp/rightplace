@@ -1,4 +1,5 @@
-import { ActivityIndicator, Pressable, StyleSheet, type ViewStyle } from 'react-native';
+import type { ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { confirmFeedback, selectionFeedback } from '@/lib/haptics';
 import { colors, heights, radius, spacing, type ColorToken } from '@/theme/tokens';
@@ -19,6 +20,8 @@ type Props = {
   // The option currently chosen in a group of buttons (announced, no change of look: the variant does that).
   selected?: boolean;
   feedback?: Feedback;
+  // Decorative glyph before the label (e.g. a provider logo); the label alone names the button.
+  leading?: ReactNode;
   accessibilityLabel?: string;
   style?: ViewStyle;
 };
@@ -44,7 +47,7 @@ export function Button({
   loading = false,
   ...rest
 }: Props) {
-  const { disabled = false, selected = false, feedback, accessibilityLabel, style } = rest;
+  const { disabled = false, selected = false, feedback, accessibilityLabel, style, leading } = rest;
   const inactive = disabled || loading;
   const handlePress = () => {
     if (feedback) FEEDBACK[feedback]();
@@ -66,19 +69,40 @@ export function Button({
         style,
       ]}
     >
-      <ButtonContent label={label} size={size} loading={loading} color={VARIANTS[variant].text} />
+      <ButtonContent
+        label={label}
+        size={size}
+        loading={loading}
+        color={VARIANTS[variant].text}
+        leading={leading}
+      />
     </Pressable>
   );
 }
 
-type ContentProps = { label: string; size: Size; loading: boolean; color: ColorToken };
+type ContentProps = {
+  label: string;
+  size: Size;
+  loading: boolean;
+  color: ColorToken;
+  leading?: ReactNode;
+};
 
-function ButtonContent({ label, size, loading, color }: ContentProps) {
+function ButtonContent({ label, size, loading, color, leading }: ContentProps) {
   if (loading) return <ActivityIndicator testID="button-spinner" color={colors[color]} />;
-  return (
+  const text = (
     <Text variant={size === 'lg' ? 'body16Strong' : 'body14Medium'} color={color} numberOfLines={1}>
       {label}
     </Text>
+  );
+  if (!leading) return text;
+  return (
+    <View style={styles.row}>
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        {leading}
+      </View>
+      {text}
+    </View>
   );
 }
 
@@ -86,6 +110,7 @@ const styles = StyleSheet.create({
   base: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xl },
   lg: { height: heights.button, borderRadius: radius.pill },
   md: { height: heights.buttonMedium, borderRadius: radius.pill },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   pressed: { opacity: 0.85 },
   disabled: { opacity: 0.4 },
 });

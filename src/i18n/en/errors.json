@@ -7,7 +7,8 @@
     "WEAK_PASSWORD": "Password too weak: use at least 8 characters, ideally mixed.",
     "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
     "NETWORK": "You seem to be offline. Check your connection and try again.",
-    "UNKNOWN": "Something went wrong. Please try again shortly."
+    "UNKNOWN": "Something went wrong. Please try again shortly.",
+    "SOCIAL_FAILED": "Sign-in failed. Try again or use email and password."
   },
   "rpc": {
     "NOT_AUTHENTICATED": "Your session expired. Please sign in again.",

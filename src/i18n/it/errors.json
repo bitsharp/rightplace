@@ -7,7 +7,8 @@
     "WEAK_PASSWORD": "Password troppo debole: usa almeno 8 caratteri, meglio se vari.",
     "RATE_LIMITED": "Troppi tentativi. Aspetta qualche minuto e riprova.",
     "NETWORK": "Sembra che tu sia offline. Controlla la connessione e riprova.",
-    "UNKNOWN": "Qualcosa è andato storto. Riprova tra poco."
+    "UNKNOWN": "Qualcosa è andato storto. Riprova tra poco.",
+    "SOCIAL_FAILED": "Accesso non riuscito. Riprova o usa email e password."
   },
   "rpc": {
     "NOT_AUTHENTICATED": "La sessione è scaduta. Accedi di nuovo.",

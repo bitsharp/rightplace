@@ -1,9 +1,12 @@
 import { endActiveUsageSession } from '@/features/usage/activeTracker';
 import { useNotificationStore } from '@/features/notifications/store/notificationStore';
-import { fakeSupabase } from '@/test/fakeSupabase';
+import { fakeSupabase, fakeUserSession } from '@/test/fakeSupabase';
 
 import {
   exchangeAuthCode,
+  googleAuthUrl,
+  hasSession,
+  signInWithAppleToken,
   resendConfirmation,
   sendPasswordReset,
   signIn,
@@ -95,6 +98,59 @@ describe('auth api', () => {
     expect(fakeSupabase.auth.updateUser).toHaveBeenCalledWith({ password: 'Nuova-password-1' });
     await expect(exchangeAuthCode('abc')).resolves.toEqual({ ok: true });
     expect(fakeSupabase.auth.exchangeCodeForSession).toHaveBeenCalledWith('abc');
+  });
+});
+
+describe('accesso social', () => {
+  const loginCalls = () => fakeSupabase.rpc.mock.calls.filter(([name]) => name === 'log_login');
+
+  it('chiede a Supabase l’URL OAuth di Google con PKCE, senza aprire il browser da solo', async () => {
+    await expect(googleAuthUrl()).resolves.toEqual({
+      ok: true,
+      url: 'https://accounts.example/auth',
+    });
+    expect(fakeSupabase.auth.signInWithOAuth).toHaveBeenCalledWith({
+      provider: 'google',
+      options: { redirectTo: 'rightplace://auth/callback', skipBrowserRedirect: true },
+    });
+  });
+
+  it('traduce l’errore di Supabase quando l’URL OAuth non arriva', async () => {
+    fakeSupabase.auth.signInWithOAuth.mockResolvedValueOnce({
+      data: { url: null },
+      error: new TypeError('Network request failed'),
+    });
+    await expect(googleAuthUrl()).resolves.toEqual({ ok: false, error: 'NETWORK' });
+    fakeSupabase.auth.signInWithOAuth.mockResolvedValueOnce({ data: { url: null }, error: null });
+    await expect(googleAuthUrl()).resolves.toEqual({ ok: false, error: 'UNKNOWN' });
+  });
+
+  it('accede con il token Apple e il nonce in chiaro, registrando un login', async () => {
+    await expect(signInWithAppleToken('id-token', 'raw-nonce')).resolves.toEqual({ ok: true });
+    expect(fakeSupabase.auth.signInWithIdToken).toHaveBeenCalledWith({
+      provider: 'apple',
+      token: 'id-token',
+      nonce: 'raw-nonce',
+    });
+    expect(loginCalls()).toHaveLength(1);
+  });
+
+  it('con il token Apple rifiutato non registra login', async () => {
+    fakeSupabase.auth.signInWithIdToken.mockResolvedValueOnce({
+      data: null,
+      error: { name: 'AuthApiError', code: 'bad_jwt' },
+    });
+    await expect(signInWithAppleToken('x', 'n')).resolves.toEqual({ ok: false, error: 'UNKNOWN' });
+    expect(loginCalls()).toHaveLength(0);
+  });
+
+  it('sa dire se una sessione esiste già (codice consumato da un altro ingresso)', async () => {
+    await expect(hasSession()).resolves.toBe(false);
+    fakeSupabase.auth.getSession.mockResolvedValueOnce({
+      data: { session: fakeUserSession() },
+      error: null,
+    });
+    await expect(hasSession()).resolves.toBe(true);
   });
 });
 

@@ -10,6 +10,7 @@ import { UiKitLink } from '@/features/dev/UiKitLink';
 import { AuthLink, EmailField } from '../components/AuthFields';
 import { AuthHeader } from '../components/AuthHeader';
 import { CaptchaField } from '../components/CaptchaField';
+import { SocialButtons } from '../components/SocialButtons';
 import { PasswordStrengthMeter } from '../components/PasswordStrengthMeter';
 import { useSignUpForm } from '../useSignUpForm';
 
@@ -45,6 +46,7 @@ export function SignUpScreen() {
         loading={submitting}
         feedback="confirm"
       />
+      <SocialButtons />
       <AuthLink href="/sign-in" label={t('signUp.toSignIn')} />
       <UiKitLink />
     </Screen>
