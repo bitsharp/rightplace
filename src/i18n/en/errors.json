@@ -63,6 +63,7 @@
     "INVALID_TEXT": "The message must be 1 to 1000 characters.",
     "SELF": "You cannot message yourself.",
     "INVALID_BIO": "The bio can be at most 150 characters and 4 lines.",
+    "INVALID_TERMS_VERSION": "The terms version is not valid.",
     "INVALID_REPLY": "You cannot reply to this message: it may no longer be available."
   }
 }

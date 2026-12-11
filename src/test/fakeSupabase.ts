@@ -1,12 +1,19 @@
 // In-memory stand-in for the Supabase client (the only external boundary of auth/profile code).
 // Registered globally in jest.setup.ts as the `@/lib/supabase` module; reset before every test.
+import { TERMS_VERSION } from '@/features/legal/termsVersion';
+
 type AuthEvent =
   'INITIAL_SESSION' | 'SIGNED_IN' | 'SIGNED_OUT' | 'TOKEN_REFRESHED' | 'USER_UPDATED';
 type Listener = (event: AuthEvent, session: FakeSession | null) => void;
 
 export type FakeSession = {
   access_token: string;
-  user: { id: string; email: string; email_confirmed_at: string | null };
+  user: {
+    id: string;
+    email: string;
+    email_confirmed_at: string | null;
+    user_metadata?: Record<string, unknown>;
+  };
 };
 
 type Result = { data: unknown; error: unknown };
@@ -232,6 +239,9 @@ export function fakeProfileRow(overrides: Record<string, unknown> = {}): Record<
     is_support: false,
     deleted_at: null,
     cities: { slug: 'milano' },
+    // consent already given for the current terms: tests of other flows must not stop at the consent step
+    terms_accepted_at: '2026-12-11T10:00:00Z',
+    terms_version: TERMS_VERSION,
     ...overrides,
   };
 }

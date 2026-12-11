@@ -11,7 +11,18 @@ describe('toAuthSession', () => {
       userId: 'user-1',
       email: 'lince@example.com',
       emailConfirmed: false,
+      signUpTermsVersion: null,
     });
+  });
+
+  it('porta la versione dei termini spuntata alla registrazione email, se c’è', () => {
+    const session = fakeUserSession({ user_metadata: { terms_version: '2026-12-11' } });
+    expect(toAuthSession(session)?.signUpTermsVersion).toBe('2026-12-11');
+  });
+
+  it('ignora un valore non testuale nei metadati', () => {
+    const session = fakeUserSession({ user_metadata: { terms_version: 42 } });
+    expect(toAuthSession(session)?.signUpTermsVersion).toBeNull();
   });
 });
 

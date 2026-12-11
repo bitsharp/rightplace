@@ -1,6 +1,7 @@
 import { prepareForSignOut } from '@/features/notifications/signOutCleanup';
 import { endActiveUsageSession } from '@/features/usage/activeTracker';
 import { logLogin } from '@/features/usage/api';
+import { TERMS_VERSION } from '@/features/legal/termsVersion';
 import type { Language } from '@/i18n/domain/pickLanguage';
 import { authCallbackUrl } from '@/lib/deepLinks';
 import { supabase } from '@/lib/supabase';
@@ -40,10 +41,11 @@ export function signUp({
     supabase.auth.signUp({
       email,
       password,
-      // locale reaches profiles.locale via the sign-up trigger, so the confirmation email is localised
+      // locale reaches profiles.locale via the sign-up trigger, so the confirmation email is localised;
+      // terms_version is the consent ticked here: the client records it with accept_terms once the session exists
       options: {
         captchaToken: captcha(captchaToken),
-        data: { locale },
+        data: { locale, terms_version: TERMS_VERSION },
         emailRedirectTo: authCallbackUrl(),
       },
     }),

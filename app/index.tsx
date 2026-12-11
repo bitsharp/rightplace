@@ -8,6 +8,7 @@ import { useTourHydrated } from '@/features/tour/useTourHydrated';
 const HOME: Record<Exclude<SessionStatus, 'loading'>, Href> = {
   signedOut: '/sign-up',
   unverified: '/verify-email',
+  needsConsent: '/consent',
   needsProfile: '/profile-setup',
   needsHandle: '/handle',
   ready: '/map',

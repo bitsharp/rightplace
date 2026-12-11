@@ -8,18 +8,36 @@ import { fakeProfileRow, fakeUserSession, setFakeSession, setFakeTable } from '.
 
 export const APP_DIR = path.join(__dirname, '..', '..', 'app');
 
-type AppState = 'signedOut' | 'unverified' | 'needsProfile' | 'needsHandle' | 'ready';
+type AppState =
+  'signedOut' | 'unverified' | 'needsConsent' | 'needsProfile' | 'needsHandle' | 'ready';
 
 // Puts the fake backend in a given session state, then renders the real router.
 export async function renderApp(
   state: AppState,
   initialUrl = '/',
   profile: Record<string, unknown> = {},
+  userMetadata: Record<string, unknown> = {},
 ) {
   useAuthStore.setState({ initialized: false, session: null });
   if (state !== 'signedOut') {
-    setFakeSession(fakeUserSession(state === 'unverified' ? { email_confirmed_at: null } : {}));
+    setFakeSession(
+      fakeUserSession({
+        user_metadata: userMetadata,
+        ...(state === 'unverified' ? { email_confirmed_at: null } : {}),
+      }),
+    );
   }
+  // new social user: no consent and no profile data yet
+  if (state === 'needsConsent')
+    setFakeTable('profiles', [
+      fakeProfileRow({
+        birth_date: null,
+        gender: null,
+        terms_accepted_at: null,
+        terms_version: null,
+        ...profile,
+      }),
+    ]);
   if (state === 'needsProfile')
     setFakeTable('profiles', [fakeProfileRow({ birth_date: null, gender: null })]);
   if (state === 'needsHandle')

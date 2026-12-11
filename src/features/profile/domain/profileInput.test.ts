@@ -16,6 +16,7 @@ const profile: MyProfile = {
   isSupport: false,
   isAdmin: false,
   citySlug: 'milano',
+  termsAccepted: true,
   deleted: false,
 };
 

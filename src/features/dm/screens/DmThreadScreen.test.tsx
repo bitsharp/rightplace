@@ -35,7 +35,7 @@ const rpcCalls = (name: string) =>
 async function open(rpc: Record<string, unknown> = {}) {
   useAuthStore.setState({
     initialized: true,
-    session: { userId: 'me', email: 'x@y.z', emailConfirmed: true },
+    session: { userId: 'me', email: 'x@y.z', emailConfirmed: true, signUpTermsVersion: null },
   });
   setFakeRpc({
     get_dm_messages: [MINE, THEIRS],

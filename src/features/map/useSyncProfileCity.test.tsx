@@ -58,7 +58,12 @@ describe('useSyncProfileCity', () => {
     useCoarsePositionStore.setState({ cell: null });
     useAuthStore.setState({
       initialized: true,
-      session: { userId: 'user-1', email: 'lince@example.com', emailConfirmed: true },
+      session: {
+        userId: 'user-1',
+        email: 'lince@example.com',
+        emailConfirmed: true,
+        signUpTermsVersion: null,
+      },
     });
     setFakeTable('profiles', [fakeProfileRow()]);
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);

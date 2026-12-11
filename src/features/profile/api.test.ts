@@ -73,6 +73,47 @@ describe('profile api', () => {
     });
   });
 
+  it('legge se i termini in vigore sono stati accettati', async () => {
+    setFakeTable('profiles', [fakeProfileRow()]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({ termsAccepted: true });
+    setFakeTable('profiles', [fakeProfileRow({ terms_accepted_at: null, terms_version: null })]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({ termsAccepted: false });
+    setFakeTable('profiles', [fakeProfileRow({ terms_version: '2026-01-01' })]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({ termsAccepted: false });
+  });
+
+  it('prima del db push (colonne del consenso assenti) il profilo si carica lo stesso e nessuno è bloccato', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    setFakeTable('profiles', [fakeProfileRow({ terms_accepted_at: null, terms_version: null })]);
+    const real = fakeSupabase.from.getMockImplementation();
+    fakeSupabase.from.mockImplementation(((table: string) => {
+      const builder = real?.(table);
+      if (!builder) throw new Error('fake missing');
+      return {
+        ...builder,
+        select: (columns?: string) =>
+          columns?.includes('terms_accepted_at')
+            ? {
+                eq: () => ({
+                  maybeSingle: async () => ({
+                    data: null,
+                    error: {
+                      code: '42703',
+                      message: 'column profiles.terms_version does not exist',
+                    },
+                  }),
+                }),
+              }
+            : builder.select(columns),
+      };
+    }) as never);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({
+      handle: 'lince.rosso',
+      termsAccepted: true,
+    });
+    expect(warn).toHaveBeenCalled();
+  });
+
   it('espone lo slug della città del proprio profilo, null se non ne ha', async () => {
     setFakeTable('profiles', [fakeProfileRow({ cities: { slug: 'las-palmas' } })]);
     await expect(fetchMyProfile('user-1')).resolves.toMatchObject({ citySlug: 'las-palmas' });

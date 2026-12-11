@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { hasCurrentConsent, type TermsConsent } from '@/features/legal/domain/termsConsent';
 import type { Language } from '@/i18n/domain/pickLanguage';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
@@ -30,6 +31,12 @@ const profileRowSchema = z.object({
 // which must not take the whole profile down (the client ships before `db push`).
 const adminRowSchema = z.object({ is_admin: z.boolean().optional().default(false) });
 
+// Read apart like is_admin: before `db push` the columns do not exist and the read fails; that must not lock anyone out.
+const termsRowSchema = z.object({
+  terms_accepted_at: z.string().nullable().optional().default(null),
+  terms_version: z.string().nullable().optional().default(null),
+});
+
 const PROFILE_COLUMNS = Object.keys(profileRowSchema.shape)
   .map((column) => (column === 'cities' ? 'cities(slug)' : column))
   .join(', ');
@@ -54,10 +61,16 @@ export type MyProfile = {
   isAdmin: boolean;
   // slug of profiles.city_id (the city the server uses for e.g. the feed digest); null = never set
   citySlug: string | null;
+  // accepted the current terms and privacy (true as well when consent is not trackable yet)
+  termsAccepted: boolean;
   deleted: boolean;
 };
 
-function toMyProfile(row: z.infer<typeof profileRowSchema>, isAdmin: boolean): MyProfile {
+function toMyProfile(
+  row: z.infer<typeof profileRowSchema>,
+  isAdmin: boolean,
+  terms: TermsConsent,
+): MyProfile {
   return {
     id: row.id,
     handle: row.handle,
@@ -73,18 +86,34 @@ function toMyProfile(row: z.infer<typeof profileRowSchema>, isAdmin: boolean): M
     isSupport: row.is_support,
     isAdmin,
     citySlug: row.cities?.slug ?? null,
+    termsAccepted: hasCurrentConsent(terms),
     deleted: row.deleted_at !== null,
   };
 }
 
 // Own row only: RLS on profiles never returns other people (they go through public_profiles).
 export async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
-  const [{ data, error }, isAdmin] = await Promise.all([
+  const [{ data, error }, isAdmin, terms] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle(),
     fetchIsAdmin(userId),
+    fetchTermsConsent(userId),
   ]);
   if (error) throw new RpcError(toRpcErrorCode(error));
-  return data ? toMyProfile(profileRowSchema.parse(data), isAdmin) : null;
+  return data ? toMyProfile(profileRowSchema.parse(data), isAdmin, terms) : null;
+}
+
+async function fetchTermsConsent(userId: string): Promise<TermsConsent> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('terms_accepted_at, terms_version')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) {
+    console.warn('terms consent unavailable', error);
+    return null;
+  }
+  const row = termsRowSchema.parse(data ?? {});
+  return { acceptedAt: row.terms_accepted_at, version: row.terms_version };
 }
 
 async function fetchIsAdmin(userId: string): Promise<boolean> {

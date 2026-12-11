@@ -13,7 +13,8 @@ Decisione di Luca dell'11/12/2026. Email + password resta com'è (con Turnstile)
 ## Privacy
 
 - Nessun dato del provider (nome, foto, metadati) viene letto o scritto in `profiles`: l'identità pubblica resta l'@handle. L'email resta solo in Supabase Auth.
-- Dopo il primo accesso social l'utente passa dallo stesso onboarding degli altri (età ≥ 18, genere, @handle) grazie alle guardie del `RootNavigator`.
+- Dopo il primo accesso social l'utente passa dallo stesso onboarding degli altri (consenso, età ≥ 18, genere, @handle) grazie alle guardie del `RootNavigator`.
+- **Consenso a termini e privacy, uguale per tutti** (decisione di Luca, 11/12/2026): la nota sotto i bottoni resta un'informativa, il consenso vero è il **primo passo dell'onboarding** (`/consent`, casella obbligatoria, `accept_terms`). Vale anche per chi era già registrato (una volta sola) e di nuovo a ogni cambio di `TERMS_VERSION`. Dettagli in `docs/profile.md`, sezione "Consenso a termini e privacy".
 - Google: Supabase richiede di suo gli scope `openid email profile`; il client non legge mai i metadati restituiti.
 - **Stessa email di un account email + password**: Supabase collega le identità se l'email è verificata. Nessuna logica nel client.
 

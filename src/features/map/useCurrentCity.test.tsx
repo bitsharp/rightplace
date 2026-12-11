@@ -61,7 +61,12 @@ describe('useCurrentCity', () => {
   it('in automatico e senza posizione usa la città salvata nel profilo', async () => {
     useAuthStore.setState({
       initialized: true,
-      session: { userId: 'user-1', email: 'lince@example.com', emailConfirmed: true },
+      session: {
+        userId: 'user-1',
+        email: 'lince@example.com',
+        emailConfirmed: true,
+        signUpTermsVersion: null,
+      },
     });
     setFakeTable('profiles', [fakeProfileRow({ cities: { slug: 'las-palmas' } })]);
     const { result } = await renderCity();

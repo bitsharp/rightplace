@@ -39,6 +39,15 @@ Nessuna superficie nuova da moderare in modo diverso:
 - sui post della griglia il tocco lungo apre le stesse azioni del feed (segnala, blocca autore, elimina il proprio);
 - il filtro automatico sulle foto, la rimozione entro 24 ore e i termini di tolleranza zero restano nel prompt 16 e valgono anche per `avatars` quando verrà fatto (da collegare lì: oggi nessun filtro automatico controlla le foto profilo).
 
+## Consenso a termini e privacy (registro per l'accountability GDPR)
+
+- **Dove si registra**: `profiles.terms_accepted_at` (data) e `profiles.terms_version` (versione), scritte **solo** da `accept_terms(p_version)` (versione non vuota, max 20 caratteri, solo per sé; non sono nel grant di update diretto). Le legge solo il proprietario (RLS `profiles_own_read`): non sono in `public_profiles` e nessuna RPC pubblica le restituisce. Con l'account sparisce anche la riga.
+- **Versione**: la costante `TERMS_VERSION` in `src/features/legal/termsVersion.ts` (oggi `2026-12-11`). Cambiarla richiede di nuovo il consenso a **tutti** al prossimo avvio: va cambiata solo quando i testi legali cambiano in modo sostanziale.
+- **Guardia**: sessione con profilo ma `terms_accepted_at` nullo o `terms_version` diversa da `TERMS_VERSION` → stato `needsConsent` → schermata `/consent`, prima di età, genere e @tag. Casella obbligatoria "Ho letto e accetto…" con link a `/legal/terms` e `/legal/privacy`, "Continua" abilitato solo se spuntata, "Esci" sempre disponibile.
+- **Email**: la casella della registrazione resta; la versione spuntata viaggia nei metadati dell'account (`terms_version`) e, appena esiste la sessione (dopo la conferma email), il client chiama `accept_terms` una volta, così non vede il consenso due volte. La data registrata è quella della conferma, non quella del clic. Se la chiamata fallisce, la guardia chiede il consenso al passo `/consent`.
+- **Google e Apple**: nessuna casella nella schermata di accesso (solo la nota informativa): il consenso è il passo `/consent`.
+- **Prima del `db push`**: se le colonne non esistono la lettura fallisce, il client logga un warning e tratta il consenso come dato (nessuno viene chiuso fuori da un `eas update` uscito prima della migration).
+
 ## Navigazione
 
 - `/profile` (tab): barra in alto (anche nella tab Chat, per l'icona feedback), avatar (tocco = Cambia foto / Rimuovi), "N post · N follower · N seguiti", Modifica profilo, Condividi (solo con `EXPO_PUBLIC_SHARE_ENABLED`), griglia a 3 colonne con paginazione a cursore (30 per pagina).

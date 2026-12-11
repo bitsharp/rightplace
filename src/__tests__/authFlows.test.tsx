@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 
+import { TERMS_VERSION } from '@/features/legal/termsVersion';
 import { renderApp, sendCaptchaToken } from '@/test/appFlows';
 import {
   fakeSupabase,
@@ -47,7 +48,11 @@ describe('registrazione', () => {
     expect(fakeSupabase.auth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
         email: 'lince@example.com',
-        options: expect.objectContaining({ captchaToken: 'cf-token' }),
+        // the ticked consent travels with the account: recorded server-side once the session exists
+        options: expect.objectContaining({
+          captchaToken: 'cf-token',
+          data: expect.objectContaining({ terms_version: TERMS_VERSION }),
+        }),
       }),
     );
     expect(await screen.findByRole('header', { name: 'auth:verify.title' })).toBeOnTheScreen();

@@ -53,6 +53,7 @@ const SERVER_ERROR_CODES = [
   'SELF',
   'INVALID_BIO',
   'INVALID_REPLY',
+  'INVALID_TERMS_VERSION',
 ] as const;
 
 export const RPC_ERROR_CODES = [...SERVER_ERROR_CODES, 'NETWORK', 'UNKNOWN'] as const;

@@ -38,9 +38,19 @@ describe('deriveSessionStatus', () => {
       deriveSessionStatus({
         initialized: true,
         session: { emailConfirmed: true },
-        profile: { birthDate: null, handleConfirmedAt: null, deleted: false },
+        profile: { birthDate: null, handleConfirmedAt: null, deleted: false, termsAccepted: true },
       }),
     ).toBe('needsProfile');
+  });
+
+  it('è needsConsent se i termini in vigore non sono stati accettati, prima di ogni altro passo', () => {
+    expect(
+      deriveSessionStatus({
+        initialized: true,
+        session: { emailConfirmed: true },
+        profile: { birthDate: null, handleConfirmedAt: null, deleted: false, termsAccepted: false },
+      }),
+    ).toBe('needsConsent');
   });
 
   it('è needsHandle se il profilo è completo ma il @tag non è ancora confermato', () => {
@@ -48,7 +58,12 @@ describe('deriveSessionStatus', () => {
       deriveSessionStatus({
         initialized: true,
         session: { emailConfirmed: true },
-        profile: { birthDate: '2000-01-01', handleConfirmedAt: null, deleted: false },
+        profile: {
+          birthDate: '2000-01-01',
+          handleConfirmedAt: null,
+          deleted: false,
+          termsAccepted: true,
+        },
       }),
     ).toBe('needsHandle');
   });
@@ -62,6 +77,7 @@ describe('deriveSessionStatus', () => {
           birthDate: '2000-01-01',
           handleConfirmedAt: '2026-11-01T10:00:00Z',
           deleted: false,
+          termsAccepted: true,
         },
       }),
     ).toBe('ready');
@@ -72,7 +88,7 @@ describe('deriveSessionStatus', () => {
       deriveSessionStatus({
         initialized: true,
         session: { emailConfirmed: true },
-        profile: { birthDate: null, handleConfirmedAt: null, deleted: true },
+        profile: { birthDate: null, handleConfirmedAt: null, deleted: true, termsAccepted: true },
       }),
     ).toBe('signedOut');
     expect(

@@ -83,6 +83,9 @@ function AppScreens({
       <Stack.Protected guard={status !== 'signedOut'}>
         <Stack.Screen name="reset-password" />
       </Stack.Protected>
+      <Stack.Protected guard={status === 'needsConsent'}>
+        <Stack.Screen name="consent" />
+      </Stack.Protected>
       <Stack.Protected guard={status === 'needsProfile'}>
         <Stack.Screen name="profile-setup" />
       </Stack.Protected>

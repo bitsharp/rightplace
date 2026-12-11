@@ -1,5 +1,6 @@
 import { endActiveUsageSession } from '@/features/usage/activeTracker';
 import { useNotificationStore } from '@/features/notifications/store/notificationStore';
+import { TERMS_VERSION } from '@/features/legal/termsVersion';
 import { fakeSupabase, fakeUserSession } from '@/test/fakeSupabase';
 
 import {
@@ -39,7 +40,7 @@ describe('auth api', () => {
       password: 'Serata-2026',
       options: {
         captchaToken: 'cf-token',
-        data: { locale: 'en' },
+        data: { locale: 'en', terms_version: TERMS_VERSION },
         emailRedirectTo: 'rightplace://auth/callback',
       },
     });
