@@ -1045,6 +1045,8 @@ export type Database = {
           locale: string;
           location_opt_in: boolean;
           notification_prefs: NonNullable<Json>;
+          terms_accepted_at: string | null;
+          terms_version: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -1070,6 +1072,8 @@ export type Database = {
           locale?: string;
           location_opt_in?: boolean;
           notification_prefs?: NonNullable<Json>;
+          terms_accepted_at?: string | null;
+          terms_version?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -1094,6 +1098,8 @@ export type Database = {
           locale?: string;
           location_opt_in?: boolean;
           notification_prefs?: NonNullable<Json>;
+          terms_accepted_at?: string | null;
+          terms_version?: string | null;
           updated_at?: string;
         };
         Relationships: [
@@ -1528,6 +1534,7 @@ export type Database = {
     };
     Functions: {
       accept_follow: { Args: { p_follower_id: string }; Returns: undefined };
+      accept_terms: { Args: { p_version: string }; Returns: undefined };
       add_post_comment: {
         Args: { p_parent_id?: string; p_post_id: string; p_text: string };
         Returns: {
