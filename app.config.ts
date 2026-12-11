@@ -35,6 +35,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ios: {
     bundleIdentifier: APP_ID,
     supportsTablet: false,
+    // Accesso con Apple (prompt 29): capability sull'App ID, obbligatoria con altri accessi social (linea guida 4.8)
+    usesAppleSignIn: true,
     // Perché false: usiamo solo HTTPS (esente); senza, App Store Connect chiede la conformità export a ogni build
     infoPlist: { CFBundleAllowMixedLocalizations: true, ITSAppUsesNonExemptEncryption: false },
   },
@@ -56,6 +58,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     'expo-localization',
     'expo-image',
     'expo-notifications',
+    'expo-apple-authentication',
     [
       'expo-splash-screen',
       { backgroundColor: BACKGROUND, image: './assets/splash-icon.png', imageWidth: 160 },

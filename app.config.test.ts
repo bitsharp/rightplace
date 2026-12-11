@@ -102,6 +102,11 @@ describe('app.config', () => {
     expect(Object.keys(english)).toEqual(expect.arrayContaining(ALLOWED_IOS_PERMISSIONS));
   });
 
+  it('abilita Sign in with Apple su iOS con il plugin ufficiale', () => {
+    expect(config.ios?.usesAppleSignIn).toBe(true);
+    expect(config.plugins).toContain('expo-apple-authentication');
+  });
+
   it('legge la chiave Google Maps Android dalle variabili d’ambiente', () => {
     process.env.GOOGLE_MAPS_ANDROID_API_KEY = 'maps-key';
     const withKey = buildConfig({ config: {} } as ConfigContext);
