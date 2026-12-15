@@ -69,7 +69,7 @@ export async function preparePhoto(
   return saved.uri;
 }
 
-export type PhotoBucket = 'chat-photos' | 'posts' | 'feedback' | 'avatars';
+export type PhotoBucket = 'chat-photos' | 'posts' | 'feedback' | 'avatars' | 'spot-banners';
 
 // `cleanUri` must be the output of preparePhoto: the original file is never uploaded.
 // The path is always <user id>/<uuid>.jpg: it is the only shape the RPCs accept.

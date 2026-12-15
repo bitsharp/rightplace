@@ -43,4 +43,14 @@ describe('VenueCoverPhoto', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'venue:cover.open' }));
     expect(screen.getByText('ui:photoViewer.counter({"current":1,"total":1})')).toBeOnTheScreen();
   });
+
+  it('il banner di una serata creata da un utente: niente didascalia Google e niente cache su disco', async () => {
+    await render(
+      <VenueCoverPhoto photoUrl={null} bannerUrl="https://signed.test/s1" kind="spot" />,
+    );
+    const image = screen.getByTestId('venue-cover-image');
+    expect(image.props.source).toEqual([{ uri: 'https://signed.test/s1' }]);
+    expect(image.props.cachePolicy).toBe('memory');
+    expect(screen.queryByText('venue:cover.caption')).toBeNull();
+  });
 });

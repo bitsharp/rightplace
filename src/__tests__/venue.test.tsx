@@ -262,6 +262,34 @@ describe('dettaglio locale e dichiarazione', () => {
       expect(screen.getByText('venue:cover.caption')).toBeOnTheScreen();
     });
 
+    it('una serata creata da un utente mostra il suo banner, firmato dal server', async () => {
+      seedBackend({ detail: { kind: 'spot', google_place_id: 'spot:abc', photo_url: null } });
+      fakeSupabase.functions.invoke.mockImplementation(async (name: string) => ({
+        data:
+          name === 'spot-banner-urls'
+            ? { urls: [{ venueId: 'arena', url: 'https://signed.test/b' }] }
+            : { urls: [] },
+        error: null,
+      }));
+      await renderApp('ready', '/venue/arena');
+      expect(await screen.findByTestId('venue-cover-image')).toHaveProp('source', [
+        { uri: 'https://signed.test/b' },
+      ]);
+      expect(fakeSupabase.functions.invoke).toHaveBeenCalledWith('spot-banner-urls', {
+        body: { venueIds: ['arena'] },
+      });
+    });
+
+    it('un locale del catalogo non chiede mai un banner', async () => {
+      seedBackend({ detail: { photo_url: null } });
+      await renderApp('ready', '/venue/arena');
+      await screen.findByText('Arena Club');
+      expect(fakeSupabase.functions.invoke).not.toHaveBeenCalledWith(
+        'spot-banner-urls',
+        expect.anything(),
+      );
+    });
+
     it('senza photo_url il dettaglio resta com’è', async () => {
       seedBackend({ detail: { photo_url: null } });
       await renderApp('ready', '/venue/arena');

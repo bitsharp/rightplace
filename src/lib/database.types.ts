@@ -2040,6 +2040,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      get_spot_banner_paths: {
+        Args: { p_venue_ids: string[] };
+        Returns: { banner_path: string; venue_id: string }[];
+      };
       get_stories: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2270,6 +2274,10 @@ export type Database = {
         }[];
       };
       set_profile_city: { Args: { p_city_slug: string }; Returns: undefined };
+      set_spot_banner: {
+        Args: { p_path: string | null; p_venue_id: string };
+        Returns: undefined;
+      };
       set_venue_details: {
         Args: { p_google_place_id: string; p_website_uri: string };
         Returns: boolean;

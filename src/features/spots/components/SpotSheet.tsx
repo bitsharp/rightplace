@@ -16,7 +16,9 @@ import { spacing } from '@/theme/tokens';
 
 import type { SpotAudience } from '../api';
 import { SPOT_NAME_MAX, validateSpotName } from '../domain/spotName';
-import { useDeclareAtSpot } from '../hooks';
+import { useBannerPicker } from '../banner/hooks';
+import { useSpotSubmit } from '../useSpotSubmit';
+import { BannerPicker } from './BannerPicker';
 
 type Props = {
   // The point chosen with the long press; null keeps the sheet closed.
@@ -37,19 +39,20 @@ export function SpotSheet({ point, onClose }: Props) {
 
 function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const { t } = useTranslation('spots');
-  const declare = useDeclareAtSpot();
+  const spot = useSpotSubmit(onClose);
+  const picker = useBannerPicker();
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
   // Friends first: the Miro feedback asked for nights among friends; the city is an explicit choice.
   const [audience, setAudience] = useState<SpotAudience>('friends');
   const check = validateSpotName(name);
   const nameError = submitted && check !== 'ok' ? t(`nameError.${check}`) : undefined;
-  const serverCode = rpcErrorCodeOf(declare.error);
+  const serverCode = rpcErrorCodeOf(spot.declareError);
 
   const choose = (intent: Intent) => {
     setSubmitted(true);
     if (check !== 'ok') return;
-    declare.mutate({ ...point, name, intent, audience }, { onSuccess: onClose });
+    spot.submit({ point, name, intent, audience, bannerUri: picker.uri });
   };
 
   return (
@@ -66,34 +69,57 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
         autoCapitalize="sentences"
         returnKeyType="done"
       />
+      <AudienceChoice value={audience} onChange={setAudience} />
+      <BannerPicker
+        uri={picker.uri}
+        failed={picker.failed}
+        onPick={() => void picker.pick()}
+        onRemove={picker.remove}
+      />
+      <ErrorLine message={spot.bannerFailed ? t('sheet.bannerFailed') : null} />
+      <ErrorLine message={serverCode ? t(`errors:rpc.${serverCode}`) : null} />
+      <Button label={t('sheet.going')} loading={spot.pending} onPress={() => choose('going')} />
+      <Button
+        label={t('sheet.maybe')}
+        variant="secondary"
+        disabled={spot.pending}
+        onPress={() => choose('maybe')}
+      />
+    </View>
+  );
+}
+
+function AudienceChoice({
+  value,
+  onChange,
+}: {
+  value: SpotAudience;
+  onChange: (value: SpotAudience) => void;
+}) {
+  const { t } = useTranslation('spots');
+  return (
+    <>
       <SegmentedControl
         options={[
           { value: 'friends', label: t('sheet.audienceFriends'), tone: 'going' },
           { value: 'city', label: t('sheet.audienceCity'), tone: 'maybe' },
         ]}
-        value={audience}
-        onChange={setAudience}
+        value={value}
+        onChange={onChange}
       />
       <Text variant="body12" color="textSecondary">
-        {audience === 'friends' ? t('sheet.visibilityFriends') : t('sheet.visibilityCity')}
+        {value === 'friends' ? t('sheet.visibilityFriends') : t('sheet.visibilityCity')}
       </Text>
-      {serverCode ? (
-        <Text variant="body13" color="error">
-          {t(`errors:rpc.${serverCode}`)}
-        </Text>
-      ) : null}
-      <Button
-        label={t('sheet.going')}
-        loading={declare.isPending}
-        onPress={() => choose('going')}
-      />
-      <Button
-        label={t('sheet.maybe')}
-        variant="secondary"
-        disabled={declare.isPending}
-        onPress={() => choose('maybe')}
-      />
-    </View>
+    </>
+  );
+}
+
+function ErrorLine({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <Text variant="body13" color="error">
+      {message}
+    </Text>
   );
 }
 

@@ -5,6 +5,16 @@ import { createQueryWrapper } from '@/test/queryWrapper';
 
 import { SpotSheet } from './SpotSheet';
 
+jest.mock('@/features/auth/useSession', () => ({ useSession: () => ({ userId: 'user-1' }) }));
+jest.mock('@/lib/photos/photos', () => ({
+  pickPhoto: jest.fn(async () => ({
+    status: 'picked',
+    photo: { uri: 'file:///raw.jpg', width: 10, height: 10 },
+  })),
+  preparePhoto: jest.fn(async () => 'file:///clean.jpg'),
+  uploadPhoto: jest.fn(async () => 'user-1/11111111-2222-4333-8444-555555555555.jpg'),
+}));
+
 const POINT = { lat: 45.46421234, lng: 9.19006789 };
 
 async function renderSheet(point: typeof POINT | null = POINT, onClose = jest.fn()) {
@@ -19,7 +29,12 @@ const declareCalls = () =>
   fakeSupabase.rpc.mock.calls.filter(([name]) => name === 'declare_at_spot');
 
 describe('SpotSheet', () => {
-  beforeEach(() => setFakeRpc({ declare_at_spot: [{ venue_id: 's1', declaration_id: 'd1' }] }));
+  beforeEach(() =>
+    setFakeRpc({
+      declare_at_spot: [{ venue_id: 's1', declaration_id: 'd1' }],
+      set_spot_banner: null,
+    }),
+  );
 
   it('è chiuso senza un punto scelto', async () => {
     await renderSheet(null);
@@ -111,5 +126,53 @@ describe('SpotSheet', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['cityMap'] }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['myDeclaration'] });
+  });
+
+  describe('foto banner (facoltativa)', () => {
+    const bannerCalls = () =>
+      fakeSupabase.rpc.mock.calls.filter(([name]) => name === 'set_spot_banner');
+
+    it('dopo la dichiarazione carica la foto, la collega allo spot e chiude', async () => {
+      const onClose = await renderSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.bannerAdd' }));
+      expect(await screen.findByTestId('spot-banner-preview')).toBeOnTheScreen();
+      await typeName('Casa di Anna');
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(bannerCalls()[0]?.[1]).toEqual({
+        p_venue_id: 's1',
+        p_path: 'user-1/11111111-2222-4333-8444-555555555555.jpg',
+      });
+    });
+
+    it('la foto scelta si può togliere: nessun banner caricato', async () => {
+      const onClose = await renderSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.bannerAdd' }));
+      await fireEvent.press(
+        await screen.findByRole('button', { name: 'spots:sheet.bannerRemove' }),
+      );
+      expect(screen.queryByTestId('spot-banner-preview')).toBeNull();
+      await typeName('Casa di Anna');
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
+      await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      expect(bannerCalls()).toHaveLength(0);
+    });
+
+    it('se il banner non si carica la serata resta dichiarata e lo sheet resta aperto con l’avviso', async () => {
+      fakeSupabase.rpc.mockImplementation(async (name: string) => {
+        if (name === 'declare_at_spot')
+          return { data: [{ venue_id: 's1', declaration_id: 'd1' }], error: null };
+        if (name === 'set_spot_banner') return { data: null, error: { message: 'NOT_FOUND' } };
+        return { data: [], error: null };
+      });
+      const onClose = await renderSheet();
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.bannerAdd' }));
+      await screen.findByTestId('spot-banner-preview');
+      await typeName('Casa di Anna');
+      await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
+      expect(await screen.findByText('spots:sheet.bannerFailed')).toBeOnTheScreen();
+      expect(onClose).not.toHaveBeenCalled();
+      expect(declareCalls()).toHaveLength(1);
+    });
   });
 });
