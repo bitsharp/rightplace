@@ -102,6 +102,21 @@ describe('TopBar', () => {
     expect(onOpenFeedback).toHaveBeenCalled();
   });
 
+  it('senza storie passate dalla schermata non mostra la barra delle storie', async () => {
+    await render(<TopBar {...baseProps} canPost={false} stories={undefined} />);
+    expect(screen.queryByTestId('story-strip')).toBeNull();
+  });
+
+  it('con le storie (Feed) mostra la barra', async () => {
+    await render(<TopBar {...baseProps} canPost={false} />);
+    expect(screen.getByTestId('story-strip')).toBeOnTheScreen();
+  });
+
+  it('il cuore delle novità è grande (30)', async () => {
+    await render(<TopBar {...baseProps} canPost={false} />);
+    expect(screen.getByTestId('icon-heart', { includeHiddenElements: true }).props.width).toBe(30);
+  });
+
   it('l’icona del feedback sta subito prima del cuore', async () => {
     await render(<TopBar {...baseProps} canPost={false} />);
     const labels = screen.getAllByRole('button').map((node) => node.props.accessibilityLabel);

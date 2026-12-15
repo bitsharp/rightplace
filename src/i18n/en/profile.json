@@ -150,7 +150,10 @@
   },
   "posts": {
     "emptyMine": "Your day-after posts show up here for 7 days.",
-    "loadError": "We can't load the posts. Pull down to try again."
+    "loadError": "We can't load the posts. Pull down to try again.",
+    "inviteTitle": "No posts yet",
+    "inviteCta": "Post a photo",
+    "inviteNeedsNight": "Say where you're going tonight: the day after you can post photos and stories of the night."
   },
   "edit": {
     "title": "Edit profile"

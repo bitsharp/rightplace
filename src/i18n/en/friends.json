@@ -19,7 +19,8 @@
     "accept": "Accept",
     "decline": "Decline",
     "a11yAccept": "Accept the request from {{handle}}",
-    "a11yDecline": "Decline the request from {{handle}}"
+    "a11yDecline": "Decline the request from {{handle}}",
+    "accepted": "Now follows you"
   },
   "following": {
     "title": "Following",
@@ -55,5 +56,11 @@
     "empty": "No posts right now.",
     "loadError": "We can't load the posts. Try again shortly.",
     "more": "Report or block"
+  },
+  "connections": {
+    "followersTitle": "{{handle}}'s followers",
+    "followingTitle": "Followed by {{handle}}",
+    "closed": "You can see this list only if you follow this person and they accepted your request.",
+    "empty": "Nobody yet."
   }
 }

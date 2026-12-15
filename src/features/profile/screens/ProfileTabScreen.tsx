@@ -12,6 +12,7 @@ import { useProfileGrid } from '@/features/posts/useProfileGrid';
 import { useTopBar } from '@/features/posts/useTopBar';
 import { colors } from '@/theme/tokens';
 
+import { EmptyPostsInvite } from '../components/EmptyPostsInvite';
 import { MyProfileHeader } from '../components/MyProfileHeader';
 import { useProfileSummary } from '../summary/hooks';
 
@@ -29,18 +30,19 @@ export function ProfileTabScreen() {
   const { posts } = grid;
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <TopBar {...topBar} />
+      {/* Stories live in the Feed only (Miro, Dec 2026). */}
+      <TopBar {...topBar} stories={undefined} />
       <PostGrid
         posts={posts.posts}
         photoUrls={grid.photoUrls}
         bottomInset={inset}
         header={<MyProfileHeader handle={profile.handle} summary={summary.data} />}
         empty={
-          <EmptyState
-            message={
-              posts.isError ? t('posts.loadError') : posts.isLoading ? '' : t('posts.emptyMine')
-            }
-          />
+          posts.isError || posts.isLoading ? (
+            <EmptyState message={posts.isError ? t('posts.loadError') : ''} />
+          ) : (
+            <EmptyPostsInvite canPost={topBar.canPost} onPost={topBar.onPost} />
+          )
         }
         onOpenPost={grid.openPost}
         onLongPressPost={grid.openActions}

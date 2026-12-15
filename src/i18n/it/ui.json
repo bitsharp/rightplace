@@ -57,7 +57,8 @@
     "unfollowTitle": "Smettere di seguire {{handle}}?",
     "unfollowBody": "Non vedrai più dove va e cosa posta. Per seguirlo di nuovo dovrai rifare la richiesta.",
     "unfollowConfirm": "Smetti di seguire",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "followBack": "Segui anche tu"
   },
   "chat": {
     "followersOnly": "Vista solo dai tuoi follower",
@@ -156,5 +157,11 @@
   "avatar": {
     "enlarge": "Ingrandisci foto",
     "enlargeHint": "Tieni premuto per ingrandire la foto profilo"
+  },
+  "messageDelete": {
+    "title": "Eliminare il messaggio?",
+    "body": "Sparisce per tutti, senza lasciare traccia nella chat.",
+    "confirm": "Elimina",
+    "cancel": "Annulla"
   }
 }

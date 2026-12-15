@@ -23,7 +23,8 @@ type Props = {
   meta: string;
   followState: FollowStatus;
   followsMe?: boolean;
-  onAction: (action: FollowAction) => void;
+  // Absent = no follow button (my own row in someone else's list).
+  onAction?: (action: FollowAction) => void;
   onLongPress?: () => void;
   // Opens the person's profile.
   onPress?: () => void;
@@ -73,7 +74,9 @@ export function FriendRow({
           </Text>
         ) : null}
       </View>
-      <FollowButton publicHandle={publicHandle} button={button} onAction={onAction} />
+      {onAction ? (
+        <FollowButton publicHandle={publicHandle} button={button} onAction={onAction} />
+      ) : null}
     </Pressable>
   );
 }

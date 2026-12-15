@@ -9,6 +9,9 @@ export const FOLLOW_REQUESTS_KEY = [...FOLLOW_REQUESTS_ROOT_KEY, 'list'] as cons
 export const FOLLOW_REQUESTS_COUNT_KEY = [...FOLLOW_REQUESTS_ROOT_KEY, 'count'] as const;
 export const BLOCKED_KEY = ['blocked'] as const;
 export const PHONE_HASH_STATUS_KEY = ['phoneHashStatus'] as const;
+export const USER_CONNECTIONS_KEY = ['userConnections'] as const;
+export const userConnectionsKey = (userId: string, list: string) =>
+  [...USER_CONNECTIONS_KEY, userId, list] as const;
 
 // Everything that is visible only through an accepted follow: when the set of followed people
 // changes, the map of friends, the feed, the stories bar and the venue friends must be reloaded.
@@ -23,6 +26,8 @@ const FOLLOW_DEPENDENT_KEYS = [
   ['userPosts'],
   ['profileSummary'],
   ['avatarUrls'],
+  // a friend's followers / following lists (and my follow state in them)
+  ['userConnections'],
 ] as const;
 
 export function invalidateFollowDependents(queryClient: QueryClient): Promise<unknown> {

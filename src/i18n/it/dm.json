@@ -34,10 +34,18 @@
     "blocked": "Utente bloccato.",
     "copyText": "Copia testo",
     "copyTitle": "Azioni sul messaggio",
-    "reply": "Rispondi"
+    "reply": "Rispondi",
+    "delete": "Elimina",
+    "deleteFailed": "Non sono riuscito a eliminare il messaggio. Riprova."
   },
   "profile": {
     "message": "Messaggio",
     "openError": "Non riusciamo ad aprire la conversazione."
+  },
+  "search": {
+    "label": "Cerca un amico",
+    "placeholder": "Scrivi un @tag",
+    "empty": "Nessun amico con questo nome. Puoi scrivere solo a chi segui o ti segue.",
+    "a11yWrite": "Scrivi a {{handle}}"
   }
 }

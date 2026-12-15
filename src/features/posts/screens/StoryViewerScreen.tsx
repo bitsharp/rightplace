@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
 import { PhotoViewer } from '@/components/app/PhotoViewer';
 import { PhotoFrame } from '@/components/app/PhotoFrame';
+import { TextPostPanel } from '@/components/app/TextPostPanel';
 import { PostSocialActions } from '@/components/app/PostCard';
 import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
@@ -138,6 +139,8 @@ function StoryTitle({ first, title, onOpenAuthor }: TitleProps) {
   );
 }
 
+const STORY_PHOTO_HEIGHT = 420;
+
 type PageProps = {
   post: FeedPost;
   width: number;
@@ -164,21 +167,27 @@ function StoryPage({
   return (
     <View style={[styles.page, { width }]}>
       <MonoLabel>{t('story.position', { current: position, total })}</MonoLabel>
-      <Pressable
-        disabled={!onOpenPhoto}
-        accessibilityRole={onOpenPhoto ? 'button' : undefined}
-        accessibilityLabel={onOpenPhoto ? tUi('photoViewer.open') : undefined}
-        onPress={onOpenPhoto}
-      >
-        <PhotoFrame
-          height={420}
-          uri={photoUri}
-          scene={post.id.charCodeAt(0)}
-          accessibilityLabel={t('story.a11yPhoto', { handle: formatHandle(post.authorHandle) })}
-          cacheKey={post.id}
-        />
-      </Pressable>
-      {post.caption ? <LinkedText text={post.caption} variant="body16" /> : null}
+      {post.hasPhoto ? (
+        <>
+          <Pressable
+            disabled={!onOpenPhoto}
+            accessibilityRole={onOpenPhoto ? 'button' : undefined}
+            accessibilityLabel={onOpenPhoto ? tUi('photoViewer.open') : undefined}
+            onPress={onOpenPhoto}
+          >
+            <PhotoFrame
+              height={STORY_PHOTO_HEIGHT}
+              uri={photoUri}
+              scene={post.id.charCodeAt(0)}
+              accessibilityLabel={t('story.a11yPhoto', { handle: formatHandle(post.authorHandle) })}
+              cacheKey={post.id}
+            />
+          </Pressable>
+          {post.caption ? <LinkedText text={post.caption} variant="body16" /> : null}
+        </>
+      ) : (
+        <TextPostPanel text={post.caption ?? ''} minHeight={STORY_PHOTO_HEIGHT} />
+      )}
       <Text variant="body13" color="textSecondary">
         {postMetaText(t, post, new Date())}
       </Text>

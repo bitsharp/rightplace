@@ -57,7 +57,7 @@ const declareCalls = () =>
 async function longPressMap(x = 200, y = 300) {
   const surface = await screen.findByTestId('map-press-surface', { includeHiddenElements: true });
   const touch = { nativeEvent: { pageX: x, pageY: y, touches: [{}] } };
-  // renderRouter installs Jest fake timers: the 3 s of the press pass by advancing them.
+  // renderRouter installs Jest fake timers: the 1 s of the press pass by advancing them.
   await act(async () => fireEvent(surface, 'touchStart', touch));
   await act(async () => void jest.advanceTimersByTime(SPOT_LONG_PRESS_MS + 100));
   await act(async () => fireEvent(surface, 'touchEnd'));
@@ -75,11 +75,11 @@ describe('spot dichiarabili sulla mappa', () => {
       seed();
     });
 
-    it('pressione lunga di 3 s → sheet → nome + SI → declare_at_spot col punto premuto', async () => {
+    it('pressione lunga di 1 s → sheet → nome + SI → declare_at_spot col punto premuto', async () => {
       await renderApp('ready', '/map');
       await longPressMap();
       expect(await screen.findByText('spots:sheet.title')).toBeOnTheScreen();
-      expect(screen.getByText('spots:sheet.visibility')).toBeOnTheScreen();
+      expect(screen.getByText('spots:sheet.visibilityFriends')).toBeOnTheScreen();
 
       await fireEvent.changeText(screen.getByLabelText('spots:sheet.nameLabel'), 'Casa di Anna');
       await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
@@ -90,6 +90,7 @@ describe('spot dichiarabili sulla mappa', () => {
         p_lng: 9.2,
         p_name: 'Casa di Anna',
         p_intent: 'going',
+        p_audience: 'friends',
       });
       await waitFor(() => expect(screen.queryByText('spots:sheet.title')).toBeNull());
     });
@@ -137,7 +138,7 @@ describe('spot dichiarabili sulla mappa', () => {
       expect(screen.getByText('spots:sheet.title')).toBeOnTheScreen();
     });
 
-    it('un rilascio prima dei 3 secondi non apre nulla', async () => {
+    it('un rilascio prima di 1 secondo non apre nulla', async () => {
       await renderApp('ready', '/map');
       const surface = await screen.findByTestId('map-press-surface', {
         includeHiddenElements: true,
@@ -145,7 +146,7 @@ describe('spot dichiarabili sulla mappa', () => {
       await act(async () =>
         fireEvent(surface, 'touchStart', { nativeEvent: { pageX: 1, pageY: 1, touches: [{}] } }),
       );
-      await act(async () => void jest.advanceTimersByTime(1500));
+      await act(async () => void jest.advanceTimersByTime(SPOT_LONG_PRESS_MS - 500));
       await act(async () => fireEvent(surface, 'touchEnd'));
       expect(screen.queryByText('spots:sheet.title')).toBeNull();
     });

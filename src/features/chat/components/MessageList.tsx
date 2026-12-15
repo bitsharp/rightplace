@@ -24,7 +24,7 @@ type Props = {
   onRetry: (messageId: string) => void;
   onLongPress: (message: ChatMessage) => void;
   onOpenPhoto: (messageId: string) => void;
-  // The heart: a double tap on a photo, or the menu. The server decides who may like what.
+  // The heart: a double tap on a message (likes or unlikes), or the menu. The server decides who may like what.
   onToggleLike: (message: ChatMessage) => void;
   onOpenLikers: (message: ChatMessage) => void;
   // Swipe to the right on a delivered bubble. Absent = no swipe.
@@ -142,14 +142,8 @@ function MessageItem({
           ? () => onOpenPhoto(message.id)
           : undefined
       }
-      // a double tap only ever likes: it never takes a like back by accident
-      onDoubleTapPhoto={
-        message.kind === 'photo' && canOpenActions(message)
-          ? () => {
-              if (!message.likedByMe) onToggleLike(message);
-            }
-          : undefined
-      }
+      // A double tap toggles the heart, on text and photos alike (testers could not find how to take it back).
+      onDoubleTap={canOpenActions(message) ? () => onToggleLike(message) : undefined}
       quote={message.replyTo}
       onOpenQuote={onOpenQuote}
       highlighted={highlighted}

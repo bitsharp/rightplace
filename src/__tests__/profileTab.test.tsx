@@ -158,10 +158,10 @@ describe('tab Profilo in stile Instagram', () => {
     expect(screen.getByText('solo parole')).toBeOnTheScreen();
   });
 
-  it('senza post spiega che compaiono qui per 7 giorni', async () => {
+  it('senza post invita a pubblicare la prima foto', async () => {
     seed([]);
     await renderApp('ready', '/profile');
-    expect(await screen.findByText('profile:posts.emptyMine')).toBeOnTheScreen();
+    expect(await screen.findByText('profile:posts.inviteTitle')).toBeOnTheScreen();
   });
 
   it('tocco su una miniatura: il viewer si apre sulla foto, tra le mie foto', async () => {

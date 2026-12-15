@@ -35,7 +35,8 @@ export function MapScreen() {
   const { avatarUrls, ...topBar } = map.topBar;
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <TopBar {...topBar} />
+      {/* Stories live in the Feed only (Miro, Dec 2026). */}
+      <TopBar {...topBar} stories={undefined} />
       <MapStage
         city={map.city}
         layers={map.layers}

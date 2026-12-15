@@ -17,6 +17,7 @@ jest.mock('@/features/friends/hooks', () => ({
     ],
   }),
   useRemoveFollower: () => ({ mutate: jest.fn() }),
+  useRequestFollow: () => ({ mutate: jest.fn() }),
 }));
 
 beforeEach(() => useAvatarViewer.setState({ photo: null, hosts: [] }));

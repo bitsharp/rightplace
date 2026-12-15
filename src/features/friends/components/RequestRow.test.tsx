@@ -15,15 +15,45 @@ const request: FollowRequest = {
 };
 
 describe('RequestRow', () => {
+  it('toccando handle o avatar apre il profilo di chi chiede', async () => {
+    const onOpenProfile = jest.fn();
+    await render(
+      <RequestRow
+        request={request}
+        onAccept={jest.fn()}
+        onDecline={jest.fn()}
+        onOpenProfile={onOpenProfile}
+      />,
+    );
+    await fireEvent.press(
+      screen.getByRole('link', { name: 'ui:profileLink.open({"handle":"@volpe.viola"})' }),
+    );
+    expect(onOpenProfile).toHaveBeenCalledWith('volpe.viola');
+  });
+
   it('mostra solo handle e fascia di chi chiede di seguirti', async () => {
-    await render(<RequestRow request={request} onAccept={jest.fn()} onDecline={jest.fn()} />);
+    await render(
+      <RequestRow
+        request={request}
+        onAccept={jest.fn()}
+        onDecline={jest.fn()}
+        onOpenProfile={jest.fn()}
+      />,
+    );
     expect(screen.getByText('@volpe.viola')).toBeOnTheScreen();
     expect(screen.getByText(/friends:meta/)).toBeOnTheScreen();
   });
 
   it('Accetta chiama onAccept con l’id del richiedente', async () => {
     const onAccept = jest.fn();
-    await render(<RequestRow request={request} onAccept={onAccept} onDecline={jest.fn()} />);
+    await render(
+      <RequestRow
+        request={request}
+        onAccept={onAccept}
+        onDecline={jest.fn()}
+        onOpenProfile={jest.fn()}
+      />,
+    );
     await fireEvent.press(
       screen.getByRole('button', {
         name: 'friends:requests.a11yAccept({"handle":"@volpe.viola"})',
@@ -35,7 +65,14 @@ describe('RequestRow', () => {
   it('Rifiuta chiama onDecline e non accetta', async () => {
     const onAccept = jest.fn();
     const onDecline = jest.fn();
-    await render(<RequestRow request={request} onAccept={onAccept} onDecline={onDecline} />);
+    await render(
+      <RequestRow
+        request={request}
+        onAccept={onAccept}
+        onDecline={onDecline}
+        onOpenProfile={jest.fn()}
+      />,
+    );
     await fireEvent.press(
       screen.getByRole('button', {
         name: 'friends:requests.a11yDecline({"handle":"@volpe.viola"})',
@@ -47,7 +84,14 @@ describe('RequestRow', () => {
 
   describe('layout a 320 pt', () => {
     it('l’handle e la meta restano su una riga con ellissi', async () => {
-      await render(<RequestRow request={request} onAccept={jest.fn()} onDecline={jest.fn()} />);
+      await render(
+        <RequestRow
+          request={request}
+          onAccept={jest.fn()}
+          onDecline={jest.fn()}
+          onOpenProfile={jest.fn()}
+        />,
+      );
       const handle = screen.getByText('@volpe.viola');
       expect(handle.props.numberOfLines).toBe(1);
       expect(handle.props.ellipsizeMode).toBe('tail');
@@ -55,13 +99,27 @@ describe('RequestRow', () => {
     });
 
     it('il blocco testo può restringersi (flex 1, minWidth 0)', async () => {
-      await render(<RequestRow request={request} onAccept={jest.fn()} onDecline={jest.fn()} />);
+      await render(
+        <RequestRow
+          request={request}
+          onAccept={jest.fn()}
+          onDecline={jest.fn()}
+          onOpenProfile={jest.fn()}
+        />,
+      );
       const texts = screen.getByText('@volpe.viola').parent;
       expect(StyleSheet.flatten(texts?.props.style)).toMatchObject({ flex: 1, minWidth: 0 });
     });
 
     it('i bottoni stanno sotto il testo, non nella sua riga', async () => {
-      await render(<RequestRow request={request} onAccept={jest.fn()} onDecline={jest.fn()} />);
+      await render(
+        <RequestRow
+          request={request}
+          onAccept={jest.fn()}
+          onDecline={jest.fn()}
+          onOpenProfile={jest.fn()}
+        />,
+      );
       const actions = screen.getByTestId('request-actions');
       expect(StyleSheet.flatten(actions.props.style)).toMatchObject({ flexDirection: 'row' });
       const textRow = screen.getByText('@volpe.viola').parent?.parent;

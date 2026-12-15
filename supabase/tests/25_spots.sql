@@ -304,14 +304,14 @@ select throws_ok($$ select private.purge_expired_spots() $$, '42501', null, 'un 
 select throws_ok($$ select private.city_for_point(45.4, 9.19) $$, '42501', null, 'un client non esegue city_for_point');
 reset role;
 select ok(
-  not has_function_privilege('anon', 'public.declare_at_spot(double precision, double precision, text, text)', 'execute')
+  not has_function_privilege('anon', 'public.declare_at_spot(double precision, double precision, text, text, text)', 'execute')
   and not has_function_privilege('anon', 'public.declare_at_place(text, text)', 'execute')
   and not has_function_privilege('anon', 'public.upsert_search_place(text, jsonb)', 'execute')
   and not has_function_privilege('anon', 'public.consume_places_search_session(uuid, uuid)', 'execute')
   and not has_function_privilege('anon', 'public.get_city_map(text, text)', 'execute'),
   'anon non esegue nulla di nuovo');
 select ok(
-  has_function_privilege('authenticated', 'public.declare_at_spot(double precision, double precision, text, text)', 'execute')
+  has_function_privilege('authenticated', 'public.declare_at_spot(double precision, double precision, text, text, text)', 'execute')
   and has_function_privilege('authenticated', 'public.declare_at_place(text, text)', 'execute')
   and has_function_privilege('service_role', 'public.upsert_search_place(text, jsonb)', 'execute')
   and has_function_privilege('service_role', 'public.consume_places_search_session(uuid, uuid)', 'execute')

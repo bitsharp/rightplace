@@ -9,6 +9,7 @@ import { isGooglePlaceId } from '@/features/venues/domain/googleMaps';
 
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { useCoarsePositionStore } from '@/features/profile/location';
+import { useSpotBannerUrl } from '@/features/spots/banner/hooks';
 
 import type { VenueDetail, VenueFriend } from './api';
 import type { ChatStatus } from './components/GoToChatButton';
@@ -68,6 +69,8 @@ export function useVenueScreen(venueId: string) {
   const friends = stats.data?.friends ?? NO_FRIENDS;
   const avatarUrls = useAvatarUrls(friends.map((friend) => friend.userId));
   const venue = detail.data ?? null;
+  const isUserSpot = venue ? venue.kind === 'spot' && !isGooglePlaceId(venue.googlePlaceId) : false;
+  const banner = useSpotBannerUrl(isUserSpot ? venueId : undefined);
   const links = venue ? linksFor(venue, direction) : [];
   const declaration = declarationFor(mine.data ?? null, { kind: 'night', id: venueId });
   // While the next segment loads, the previous numbers must not pose as the new segment's.
@@ -77,7 +80,8 @@ export function useVenueScreen(venueId: string) {
     venue,
     isSpot: venue?.kind === 'spot',
     // Only spots named by users carry UGC (their name): that is what can be reported.
-    isUserSpot: venue ? venue.kind === 'spot' && !isGooglePlaceId(venue.googlePlaceId) : false,
+    isUserSpot,
+    bannerUrl: banner.data ?? null,
     loadFailed: detail.isError,
     bands: stats.data ?? null,
     statsView: current ? statsView(current, segment) : null,

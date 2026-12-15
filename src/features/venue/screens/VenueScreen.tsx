@@ -103,7 +103,7 @@ function VenueBody({ screen }: BodyProps) {
   if (!venue) return null;
   return (
     <>
-      <VenueCoverPhoto photoUrl={venue.photoUrl} kind={venue.kind} />
+      <VenueCoverPhoto photoUrl={venue.photoUrl} bannerUrl={screen.bannerUrl} kind={venue.kind} />
       <View style={[styles.pad, styles.body]}>
         <VenueHeader detail={venue} status={screen.status} distanceKm={screen.distanceKm} />
         <Bands screen={screen} />

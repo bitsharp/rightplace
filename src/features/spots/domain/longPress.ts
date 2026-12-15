@@ -1,5 +1,5 @@
-// Product decision (prompt 20): 3 s, with a visible ring. If testers find it too long, change this constant only.
-export const SPOT_LONG_PRESS_MS = 3000;
+// Product decision: 1 s with a visible ring (prompt 20 started at 3 s; testers found it too long, Miro Dec 2026).
+export const SPOT_LONG_PRESS_MS = 1000;
 // Beyond this the finger is panning the map, not pressing a spot.
 export const LONG_PRESS_MOVE_TOLERANCE_PX = 12;
 

@@ -57,7 +57,8 @@
     "unfollowTitle": "Unfollow {{handle}}?",
     "unfollowBody": "You will no longer see where they go or what they post. To follow again you will need to send a new request.",
     "unfollowConfirm": "Unfollow",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "followBack": "Follow back"
   },
   "chat": {
     "followersOnly": "Only your followers see this",
@@ -156,5 +157,11 @@
   "avatar": {
     "enlarge": "Enlarge photo",
     "enlargeHint": "Press and hold to enlarge the profile photo"
+  },
+  "messageDelete": {
+    "title": "Delete this message?",
+    "body": "It disappears for everyone, leaving no trace in the chat.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
   }
 }

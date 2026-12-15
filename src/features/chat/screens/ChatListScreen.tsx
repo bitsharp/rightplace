@@ -9,6 +9,7 @@ import { TopBar } from '@/components/app/TopBar';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Text } from '@/components/ui/Text';
+import { DmFriendSearch } from '@/features/dm/components/DmFriendSearch';
 import { DmInbox } from '@/features/dm/components/DmInbox';
 import { useTopBar } from '@/features/posts/useTopBar';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
@@ -22,50 +23,65 @@ type Section = 'nights' | 'messages';
 
 export function ChatListScreen() {
   const { t } = useTranslation('chat');
-  const { t: tDm } = useTranslation('dm');
-  const router = useRouter();
-  const rooms = useMyChatRooms();
   const topBar = useTopBar();
   const inset = useTabBarInset();
   const [section, setSection] = useState<Section>('nights');
+  const [searching, setSearching] = useState(false);
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <TopBar {...topBar} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: inset }]}>
+      {/* Stories live in the Feed only (Miro, Dec 2026). */}
+      <TopBar {...topBar} stories={undefined} />
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: inset }]}
+      >
         <Text accessibilityRole="header" variant="display22">
           {t('title')}
         </Text>
-        <TourAnchor id="chat.night">
-          <SegmentedControl
-            options={[
-              { value: 'nights', label: tDm('tabs.nights'), tone: 'going' },
-              { value: 'messages', label: tDm('tabs.messages'), tone: 'going' },
-            ]}
-            value={section}
-            onChange={setSection}
-          />
-        </TourAnchor>
-        {section === 'messages' ? <DmInbox /> : null}
-        {section === 'nights' && rooms.isError ? (
-          <EmptyState message={t('list.loadError')} />
-        ) : null}
-        {section === 'nights' && rooms.data?.length === 0 ? (
-          <EmptyState message={t('list.empty')} />
-        ) : null}
-        {section === 'nights'
-          ? rooms.data?.map((room) => (
-              <RoomRow
-                key={room.roomId}
-                room={room}
-                onPress={(roomId) =>
-                  router.push({ pathname: '/night/[id]/chat', params: { id: roomId } })
-                }
-              />
-            ))
-          : null}
+        <DmFriendSearch onActiveChange={setSearching} />
+        {searching ? null : <ChatSections section={section} onSectionChange={setSection} />}
       </ScrollView>
       <TourOverlay screen="chat" />
     </SafeAreaView>
+  );
+}
+
+type SectionsProps = { section: Section; onSectionChange: (section: Section) => void };
+
+function ChatSections({ section, onSectionChange }: SectionsProps) {
+  const { t } = useTranslation('chat');
+  const { t: tDm } = useTranslation('dm');
+  const router = useRouter();
+  const rooms = useMyChatRooms();
+  return (
+    <>
+      <TourAnchor id="chat.night">
+        <SegmentedControl
+          options={[
+            { value: 'nights', label: tDm('tabs.nights'), tone: 'going' },
+            { value: 'messages', label: tDm('tabs.messages'), tone: 'going' },
+          ]}
+          value={section}
+          onChange={onSectionChange}
+        />
+      </TourAnchor>
+      {section === 'messages' ? <DmInbox /> : null}
+      {section === 'nights' && rooms.isError ? <EmptyState message={t('list.loadError')} /> : null}
+      {section === 'nights' && rooms.data?.length === 0 ? (
+        <EmptyState message={t('list.empty')} />
+      ) : null}
+      {section === 'nights'
+        ? rooms.data?.map((room) => (
+            <RoomRow
+              key={room.roomId}
+              room={room}
+              onPress={(roomId) =>
+                router.push({ pathname: '/night/[id]/chat', params: { id: roomId } })
+              }
+            />
+          ))
+        : null}
+    </>
   );
 }
 

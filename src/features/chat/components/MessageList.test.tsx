@@ -84,7 +84,7 @@ describe('MessageList: like', () => {
     expect(onOpenLikers).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
   });
 
-  it('il doppio tocco su una foto la mette tra i like (una sola volta se già messo)', async () => {
+  it('il doppio tocco su una foto la mette tra i like', async () => {
     jest.useFakeTimers();
     const { onToggleLike } = await show([message('m1', { kind: 'photo', text: null })]);
     const photo = screen.getByLabelText('ui:photoViewer.open');
@@ -94,7 +94,7 @@ describe('MessageList: like', () => {
     jest.useRealTimers();
   });
 
-  it('se la foto è già tra i miei like il doppio tocco non la toglie', async () => {
+  it('se la foto è già tra i miei like il doppio tocco la toglie', async () => {
     jest.useFakeTimers();
     const { onToggleLike } = await show([
       message('m1', { kind: 'photo', text: null, likedByMe: true }),
@@ -102,6 +102,35 @@ describe('MessageList: like', () => {
     const photo = screen.getByLabelText('ui:photoViewer.open');
     await fireEvent.press(photo);
     await fireEvent.press(photo);
+    expect(onToggleLike).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 'm1', likedByMe: true }),
+    );
+    jest.useRealTimers();
+  });
+
+  it('il doppio tocco su un messaggio di testo mette il like', async () => {
+    jest.useFakeTimers();
+    const { onToggleLike } = await show([message('m1')]);
+    await fireEvent.press(screen.getByText('testo m1'));
+    await fireEvent.press(screen.getByText('testo m1'));
+    expect(onToggleLike).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+    jest.useRealTimers();
+  });
+
+  it('il doppio tocco su un messaggio di testo con il mio like lo toglie', async () => {
+    jest.useFakeTimers();
+    const { onToggleLike } = await show([message('m1', { likedByMe: true })]);
+    await fireEvent.press(screen.getByText('testo m1'));
+    await fireEvent.press(screen.getByText('testo m1'));
+    expect(onToggleLike).toHaveBeenCalledWith(expect.objectContaining({ likedByMe: true }));
+    jest.useRealTimers();
+  });
+
+  it('un messaggio ancora in invio non si può mettere tra i like', async () => {
+    jest.useFakeTimers();
+    const { onToggleLike } = await show([message('m1', { isMine: true, pending: true })]);
+    await fireEvent.press(screen.getByText('testo m1'));
+    await fireEvent.press(screen.getByText('testo m1'));
     expect(onToggleLike).not.toHaveBeenCalled();
     jest.useRealTimers();
   });

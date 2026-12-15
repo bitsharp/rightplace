@@ -9,6 +9,7 @@ import {
   declineFollow,
   fetchBlockedUsers,
   fetchFollowers,
+  fetchUserConnections,
   fetchFollowing,
   fetchFollowRequests,
   fetchFollowRequestsCount,
@@ -100,6 +101,22 @@ describe('liste', () => {
       tonightVenueName: null,
     });
     expect(lastCall()?.[0]).toBe('get_following');
+  });
+
+  it('fetchUserConnections chiede la lista di quell’utente e converte lo stato di follow', async () => {
+    respondWith([{ ...person, follow_state: 'pending', follows_me: false, is_me: false }]);
+    expect(await fetchUserConnections('a1', 'followers')).toEqual([
+      expect.objectContaining({
+        userId: 'u1',
+        followState: 'pending',
+        followsMe: false,
+        isMe: false,
+      }),
+    ]);
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_user_connections', {
+      p_user_id: 'a1',
+      p_list: 'followers',
+    });
   });
 
   it('fetchFollowers converte i follower', async () => {

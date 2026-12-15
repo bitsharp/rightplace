@@ -42,3 +42,7 @@ Pipeline di invio: selettore (`exif: false`) → `preparePhoto` (lato lungo ≤ 
 3. **EXIF**: scarica con l'URL firmato una foto scattata con la posizione attiva e lancia `exiftool foto.jpg`: nessun tag GPS, nessuna `Make/Model`.
 4. **Scadenza**: `update chat_rooms set expires_at = now() - interval '1 minute' where id = '<room>';` Entro 10 minuti (di solito 5) la stanza, i messaggi e i file sono spariti: `select count(*) from chat_messages where room_id = '<room>'` e `select count(*) from storage.objects where bucket_id = 'chat-photos' and name like '<user>/%'`; la coda `private.storage_deletion_queue` torna vuota.
 5. **Lingue**: apri la chat con l'app in italiano e in inglese (profilo → lingua).
+
+## Cancellare un messaggio (Miro, dic 2026)
+
+L'autore cancella il proprio messaggio dal menu a pressione lunga ("Elimina", con conferma) tramite `delete_chat_message`: spariscono riga, like e foto (in coda allo Storage); una risposta che lo citava mostra solo "non disponibile". Gli altri client lo tolgono dalla lista con l'evento Realtime `DELETE` (porta solo l'id, non è filtrabile per stanza).

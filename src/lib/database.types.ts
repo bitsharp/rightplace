@@ -1604,18 +1604,39 @@ export type Database = {
       };
       declare_at_place: { Args: { p_google_place_id: string; p_intent: string }; Returns: string };
       declare_at_spot: {
-        Args: { p_intent: string; p_lat: number; p_lng: number; p_name: string };
+        Args: {
+          p_audience?: string;
+          p_intent: string;
+          p_lat: number;
+          p_lng: number;
+          p_name: string;
+        };
         Returns: {
           declaration_id: string;
           venue_id: string;
         }[];
       };
       decline_follow: { Args: { p_follower_id: string }; Returns: undefined };
+      delete_chat_message: { Args: { p_message_id: string }; Returns: undefined };
+      delete_dm: { Args: { p_message_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_post: { Args: { p_post_id: string }; Returns: undefined };
       delete_post_comment: { Args: { p_comment_id: string }; Returns: undefined };
       end_usage_session: { Args: { p_id: number }; Returns: undefined };
       generate_handle: { Args: Record<PropertyKey, never>; Returns: string };
+      get_user_connections: {
+        Args: { p_list: string; p_user_id: string };
+        Returns: {
+          age_band: string;
+          follow_state: string;
+          follows_me: boolean;
+          gender: string;
+          handle: string;
+          is_creator: boolean;
+          is_me: boolean;
+          user_id: string;
+        }[];
+      };
       get_active_cities: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2019,6 +2040,10 @@ export type Database = {
           user_id: string;
         }[];
       };
+      get_spot_banner_paths: {
+        Args: { p_venue_ids: string[] };
+        Returns: { banner_path: string; venue_id: string }[];
+      };
       get_stories: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2249,6 +2274,10 @@ export type Database = {
         }[];
       };
       set_profile_city: { Args: { p_city_slug: string }; Returns: undefined };
+      set_spot_banner: {
+        Args: { p_path: string | null; p_venue_id: string };
+        Returns: undefined;
+      };
       set_venue_details: {
         Args: { p_google_place_id: string; p_website_uri: string };
         Returns: boolean;

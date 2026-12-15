@@ -49,7 +49,21 @@ export async function findFriendsFromContacts(options: {
 }): Promise<ContactsResult> {
   const permission = await Contacts.requestPermissionsAsync();
   if (!permission.granted) return { status: 'denied' };
-  const hashes = await uniqueHashes(await readPhoneNumbers(), options.defaultCountry);
+  return matchAddressBook(options.defaultCountry);
+}
+
+// Friends who signed up since the last scan appear without a new tap (Miro, Dec 2026). Never asks:
+// without a permission already given it does nothing (null).
+export async function refreshFriendsFromContacts(options: {
+  defaultCountry: string;
+}): Promise<ContactsResult | null> {
+  const permission = await Contacts.getPermissionsAsync();
+  if (!permission.granted) return null;
+  return matchAddressBook(options.defaultCountry);
+}
+
+async function matchAddressBook(defaultCountry: string): Promise<ContactsResult> {
+  const hashes = await uniqueHashes(await readPhoneNumbers(), defaultCountry);
   if (hashes.length === 0) return { status: 'ok', matches: [] };
   return { status: 'ok', matches: await matchInBatches(hashes) };
 }

@@ -9,6 +9,7 @@ import {
   reportMessage,
   sendChatMessage,
   setChatMessageLike,
+  deleteChatMessage,
 } from './api';
 
 const respondWith = (data: unknown, error: unknown = null) =>
@@ -244,6 +245,12 @@ describe('like ai messaggi', () => {
     await expect(fetchRoomMessages('r1')).resolves.toMatchObject([
       { likeCount: 3, likedByMe: true, topLiker: { userId: 'u9', handle: 'orso.verde' } },
     ]);
+  });
+
+  it('deleteChatMessage chiede al server di cancellare quel messaggio', async () => {
+    respondWith(null);
+    await deleteChatMessage('m1');
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('delete_chat_message', { p_message_id: 'm1' });
   });
 
   it('setChatMessageLike manda lo stato voluto e restituisce il contatore del server', async () => {

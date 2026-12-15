@@ -96,7 +96,7 @@ describe('profilo pubblico in stile Instagram', () => {
     ).toBeOnTheScreen();
   });
 
-  it('i contatori degli altri non aprono le liste (sono solo numeri)', async () => {
+  it('i contatori di un amico aprono le sue liste di follower (Miro, dic 2026)', async () => {
     seedFeedBackend({
       users: [VOLPE],
       accepted: ['u-volpe'],
@@ -111,7 +111,10 @@ describe('profilo pubblico in stile Instagram', () => {
     });
     await renderApp('ready', '/u/volpe.viola');
     await screen.findByText('12');
-    expect(screen.queryByRole('button', { name: /profile:header.a11yFollowers/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: /profile:header.a11yFollowers/ }));
+    expect(
+      await screen.findByText('friends:connections.followersTitle({"handle":"@volpe.viola"})'),
+    ).toBeOnTheScreen();
   });
 
   it('un seguito senza post mostra lo stato vuoto, non il lucchetto', async () => {

@@ -32,3 +32,7 @@ Categoria `dm`, canale Android `messaggi`, coalescenza per thread, **mai il test
 1. `npx supabase db push` (migration `20261124000300_direct_messages.sql`).
 2. `npx supabase functions deploy send-push --no-verify-jwt` (nuovo canale `messaggi`).
 3. `eas update` (canale Android `messaggi` creato all'avvio: nessuna nuova build).
+
+## Cancellare un messaggio (Miro, dic 2026)
+
+Il mittente cancella il proprio messaggio per entrambi con `delete_dm` (menu a pressione lunga, "Elimina" con conferma). L'altro telefono lo toglie con l'evento Realtime `DELETE` e ricarica la casella.

@@ -34,10 +34,18 @@
     "blocked": "User blocked.",
     "copyText": "Copy text",
     "copyTitle": "Message actions",
-    "reply": "Reply"
+    "reply": "Reply",
+    "delete": "Delete",
+    "deleteFailed": "Could not delete the message. Try again."
   },
   "profile": {
     "message": "Message",
     "openError": "We couldn't open the conversation."
+  },
+  "search": {
+    "label": "Search a friend",
+    "placeholder": "Type an @tag",
+    "empty": "No friend with this name. You can only write to people you follow or who follow you.",
+    "a11yWrite": "Write to {{handle}}"
   }
 }

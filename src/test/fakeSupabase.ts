@@ -80,7 +80,10 @@ function queryBuilder(table: string) {
 }
 
 export type FakeRealtimeStatus = 'SUBSCRIBED' | 'CHANNEL_ERROR' | 'TIMED_OUT' | 'CLOSED';
-type ChangeHandler = (payload: { new: Record<string, unknown> }) => void;
+type ChangeHandler = (payload: {
+  new?: Record<string, unknown>;
+  old?: Record<string, unknown>;
+}) => void;
 
 // Stand-in for a Realtime channel: tests push INSERT payloads and status changes by hand.
 export type FakeChannel = {
@@ -91,6 +94,8 @@ export type FakeChannel = {
   emitInsert: (row: Record<string, unknown>) => void;
   // Any change (INSERT or DELETE) on a subscription made with event '*', e.g. the likes of a chat.
   emitChange: (row: Record<string, unknown>) => void;
+  // A DELETE on a subscription made with event 'DELETE': Realtime sends only the old primary key.
+  emitDelete: (old: Record<string, unknown>) => void;
   emitStatus: (status: FakeRealtimeStatus) => void;
 };
 
@@ -117,6 +122,8 @@ function createFakeChannel(name: string): FakeChannel {
         .forEach(({ handler }) => handler({ new: row })),
     emitChange: (row) =>
       handlers.filter(({ event }) => event === '*').forEach(({ handler }) => handler({ new: row })),
+    emitDelete: (old) =>
+      handlers.filter(({ event }) => event === 'DELETE').forEach(({ handler }) => handler({ old })),
     emitStatus: (status) => onStatus?.(status),
   };
   fakeChannels.push(channel);

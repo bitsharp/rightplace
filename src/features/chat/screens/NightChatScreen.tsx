@@ -90,7 +90,7 @@ function ChatOverlays({ screen, notice, onNotice, onToggleLike }: OverlaysProps)
     <>
       {notice ? (
         <Toast
-          tone={notice === 'likeFailed' ? 'info' : 'success'}
+          tone={notice === 'likeFailed' || notice === 'deleteFailed' ? 'info' : 'success'}
           message={t(`actions.${notice}`)}
         />
       ) : null}
@@ -112,6 +112,7 @@ function ChatOverlays({ screen, notice, onNotice, onToggleLike }: OverlaysProps)
         onDone={onNotice}
         onToggleLike={onToggleLike}
         onReply={screen.startReply}
+        onDelete={(message) => screen.deleteMessage(message, () => onNotice('deleteFailed'))}
       />
       <ChatLikersSheet message={screen.likersOf} onClose={() => screen.openLikers(null)} />
     </>

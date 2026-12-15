@@ -15,5 +15,12 @@ const BY_STATUS: Record<FollowStatus, Omit<FollowButtonState, 'showFollowsYou'>>
 };
 
 export function followButtonState(status: FollowStatus, followsMe: boolean): FollowButtonState {
-  return { ...BY_STATUS[status], showFollowsYou: followsMe && status === 'none' };
+  const followBack = followsMe && status === 'none';
+  const base = BY_STATUS[status];
+  // Like Instagram: someone who already follows me gets "Follow back" instead of a plain request.
+  return {
+    ...base,
+    labelKey: followBack ? 'follow.followBack' : base.labelKey,
+    showFollowsYou: followBack,
+  };
 }

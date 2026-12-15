@@ -46,7 +46,9 @@
     "like": "Mi piace",
     "unlike": "Non mi piace più",
     "likeFailed": "Non riusciamo a mettere il like. Riprova.",
-    "reply": "Rispondi"
+    "reply": "Rispondi",
+    "delete": "Elimina",
+    "deleteFailed": "Non sono riuscito a eliminare il messaggio. Riprova."
   },
   "back": "Indietro",
   "likes_one": "{{count}} like",

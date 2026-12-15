@@ -58,5 +58,14 @@ export function useFindMeByPhone() {
     }
   };
 
-  return { number, setNumber, status, save, clear, registered: registeredQuery.data === true };
+  return {
+    number,
+    setNumber,
+    status,
+    save,
+    clear,
+    registered: registeredQuery.data === true,
+    // false until the server answered: callers that prompt for a number wait for it, so nothing flickers.
+    known: registeredQuery.isSuccess,
+  };
 }

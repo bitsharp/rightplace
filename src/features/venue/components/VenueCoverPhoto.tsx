@@ -14,12 +14,20 @@ import { HeroFade } from './HeroGradients';
 const ASPECT_RATIO = 4 / 3;
 const PLACEHOLDER_HEIGHT = 240;
 
-type Props = { photoUrl: string | null; kind: string };
+type Props = {
+  photoUrl: string | null;
+  kind: string;
+  // Banner of a night created by a user (signed URL, 1 h): their photo, not Google's.
+  bannerUrl?: string | null;
+};
 
 // Full-width cover of the venue page. The photo is public and third party (switchable server-side, caption
 // "Foto da Google Maps"); it can be cached on disk, unlike the ephemeral user photos (principle 5).
 // Absent or broken: the illustration of the venue kind (no caption: it is not a photo), never an empty box.
-export function VenueCoverPhoto({ photoUrl, kind }: Props) {
+// A user's banner is ephemeral UGC: memory cache only and no "Google Maps" caption.
+export function VenueCoverPhoto({ photoUrl: googleUrl, kind, bannerUrl = null }: Props) {
+  const photoUrl = googleUrl ?? bannerUrl;
+  const isBanner = !googleUrl && Boolean(bannerUrl);
   const { t } = useTranslation('venue');
   const [failed, setFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -40,7 +48,7 @@ export function VenueCoverPhoto({ photoUrl, kind }: Props) {
             <Image
               testID="venue-cover-image"
               source={{ uri: photoUrl }}
-              cachePolicy="memory-disk"
+              cachePolicy={isBanner ? 'memory' : 'memory-disk'}
               contentFit="cover"
               onLoad={() => setLoaded(true)}
               onError={() => setFailed(true)}
@@ -48,9 +56,11 @@ export function VenueCoverPhoto({ photoUrl, kind }: Props) {
             />
           </Pressable>
           <HeroFade />
-          <View pointerEvents="none" style={styles.caption}>
-            <MonoLabel>{t('cover.caption')}</MonoLabel>
-          </View>
+          {isBanner ? null : (
+            <View pointerEvents="none" style={styles.caption}>
+              <MonoLabel>{t('cover.caption')}</MonoLabel>
+            </View>
+          )}
           <PhotoViewer
             photos={[{ id: 'cover', uri: photoUrl }]}
             index={viewerOpen ? 0 : null}

@@ -2,6 +2,7 @@ import { RpcError } from '@/lib/rpcError';
 import { fakeSupabase } from '@/test/fakeSupabase';
 
 import {
+  deleteDm,
   dmErrorOf,
   fetchDmMessages,
   fetchDmThreads,
@@ -177,5 +178,11 @@ describe('dmErrorOf', () => {
     respondWith(null, { message: 'NOT_LINKED' });
     const error = await sendDm('t1', 'x').catch((caught: unknown) => caught);
     expect(dmErrorOf(error)).toBe('NOT_LINKED');
+  });
+
+  it('deleteDm chiede al server di cancellare quel messaggio', async () => {
+    respondWith(null);
+    await deleteDm('d1');
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('delete_dm', { p_message_id: 'd1' });
   });
 });

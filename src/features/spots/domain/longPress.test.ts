@@ -13,8 +13,8 @@ const IDLE: PressState = { kind: 'idle' };
 const at = (x: number, y: number) => ({ x, y });
 
 describe('pressione lunga per creare uno spot', () => {
-  it('dura 3 secondi', () => {
-    expect(SPOT_LONG_PRESS_MS).toBe(3000);
+  it('dura 1 secondo', () => {
+    expect(SPOT_LONG_PRESS_MS).toBe(1000);
   });
 
   it('un dito che tocca avvia la pressione con progresso 0', () => {
@@ -57,12 +57,15 @@ describe('pressione lunga per creare uno spot', () => {
     expect(tickPress(cancelled, SPOT_LONG_PRESS_MS * 2).kind).toBe('cancelled');
   });
 
-  it('rilasciare prima dei 3 secondi annulla senza scegliere alcun punto', () => {
+  it('rilasciare prima della pressione completa annulla senza scegliere alcun punto', () => {
     const start = startPress(IDLE, at(5, 5), 0, 1);
-    expect(endPress(tickPress(start, 1500))).toEqual({ state: IDLE, picked: null });
+    expect(endPress(tickPress(start, SPOT_LONG_PRESS_MS / 2))).toEqual({
+      state: IDLE,
+      picked: null,
+    });
   });
 
-  it('rilasciare dopo i 3 secondi sceglie il punto di partenza', () => {
+  it('rilasciare a pressione completa sceglie il punto di partenza', () => {
     const fired = tickPress(startPress(IDLE, at(5, 6), 0, 1), SPOT_LONG_PRESS_MS);
     expect(endPress(fired)).toEqual({ state: IDLE, picked: at(5, 6) });
   });

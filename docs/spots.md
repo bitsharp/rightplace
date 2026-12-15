@@ -6,7 +6,7 @@ Uno **spot** è una riga di `venues` con `kind = 'spot'`. Così dichiarazioni, n
 
 | `source` | Come nasce                                                                                               | Dati                                                | Scadenza                                     |
 | -------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------- |
-| `user`   | Pressione lunga di 3 s sulla mappa + nome (`declare_at_spot`)                                            | Nome scelto, punto arrotondato a 4 decimali (~10 m) | `spot_expires_at` = fine della night (06:00) |
+| `user`   | Pressione lunga di 1 s sulla mappa + nome (`declare_at_spot`)                                            | Nome scelto, punto arrotondato a 4 decimali (~10 m) | `spot_expires_at` = fine della night (06:00) |
 | `places` | Indirizzo scelto con la ricerca Google (`places-detail` → `upsert_search_place`), poi `declare_at_place` | Indirizzo formattato come nome, coordinate Google   | 30 giorni dalla sync (regole Places)         |
 
 I luoghi con `establishment`/`point_of_interest` scelti dalla ricerca sono invece venue normali (`kind` mappato come nel prompt 06).
@@ -37,3 +37,11 @@ Alle 06:00 lo spot sparisce dalla mappa (filtro). La riga viene cancellata da `p
 ## Client
 
 `src/features/spots`: dominio puro (`spotName`, `longPress`), `useSpotLongPress` (macchina a stati su `onTouchStart/Move/End` del contenitore della mappa: pan e pinch non interferiscono), `SpotPressSurface` + anello di avanzamento, `SpotSheet`. Il gesto non è verificabile in Jest su device: va provato a mano su iOS e Android.
+
+## Serata solo amici (Miro, dic 2026)
+
+Nello sheet si sceglie **Solo amici** (default) o **Tutta la città**: `declare_at_spot(..., p_audience)` salva `venues.spot_audience` (`friends` | `city`, solo per spot `source = 'user'`). Uno spot solo amici è aperto (`private.spot_open_to`) solo all'autore, ai suoi follower **accettati** senza blocco (principio 6) e a chi lo ha già dichiarato: per tutti gli altri non esiste su mappa (entrambe le viste), scheda, statistiche, consigliato e `declare` (`NOT_FOUND` / `VENUE_NOT_ACTIVE`). Ridichiarando lo stesso spot l'autore può cambiare pubblico. Limite noto: il nome dello spot può comparire come "dove va stasera" a chi segue un partecipante ma non l'autore (`user_tonight_venue`), senza però poter aprire la scheda.
+
+## Foto banner (Miro, dic 2026)
+
+Nello sheet si può aggiungere una **foto banner facoltativa** (solo galleria: il picker di sistema non chiede permessi). Il client carica la copia pulita (JPEG senza EXIF, `preparePhoto`) nel bucket privato `spot-banners` sotto `<user_id>/<uuid>.jpg`, poi `set_spot_banner(venue, path)`: solo l'autore di uno spot vivo, il file precedente va in coda di cancellazione. La foto si legge solo tramite l'Edge Function `spot-banner-urls`, che firma per 1 h ciò che `get_spot_banner_paths` restituisce al chiamante (stesso pubblico dello spot: `spot_is_visible` + `spot_open_to`; uno spot nascosto dalla moderazione perde anche il banner). Quando la riga dello spot viene cancellata (`purge_expired_spots`) un trigger mette il file in coda (`storage-gc`). In app il banner diventa la copertina della scheda dello spot, senza didascalia Google e con cache solo in memoria. Il filtro automatico sulle foto resta quello del prompt 16 (non ancora attivo per nessun bucket).

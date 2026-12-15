@@ -19,7 +19,8 @@
     "accept": "Accetta",
     "decline": "Rifiuta",
     "a11yAccept": "Accetta la richiesta di {{handle}}",
-    "a11yDecline": "Rifiuta la richiesta di {{handle}}"
+    "a11yDecline": "Rifiuta la richiesta di {{handle}}",
+    "accepted": "Ora ti segue"
   },
   "following": {
     "title": "Seguiti",
@@ -55,5 +56,11 @@
     "empty": "Nessun post al momento.",
     "loadError": "Non riusciamo a caricare i post. Riprova tra poco.",
     "more": "Segnala o blocca"
+  },
+  "connections": {
+    "followersTitle": "Follower di {{handle}}",
+    "followingTitle": "Seguiti da {{handle}}",
+    "closed": "Questa lista si vede solo se segui questa persona e ha accettato la tua richiesta.",
+    "empty": "Nessuno, per ora."
   }
 }
