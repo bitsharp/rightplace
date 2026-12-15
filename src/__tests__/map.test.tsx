@@ -366,14 +366,15 @@ describe('mappa', () => {
       expect(screen.queryByTestId('news-dot')).toBeNull();
     });
 
-    it('con storie: pallino sulla campanella, ma la barra storie sta solo nel Feed (Miro, dic 2026)', async () => {
+    it('le storie stanno solo nel Feed e non accendono il cuore (Miro, dic 2026)', async () => {
       seedBackend({
         get_stories: [
           { user_id: 'u2', handle: 'volpe.viola', latest_post_at: '2026-11-04T09:00:00Z' },
         ],
       });
       await renderApp('ready', '/map');
-      expect(await screen.findByTestId('news-dot')).toBeOnTheScreen();
+      expect(await screen.findByRole('button', { name: 'ui:topBar.news' })).toBeOnTheScreen();
+      expect(screen.queryByTestId('news-dot')).toBeNull();
       expect(screen.queryByTestId('story-strip')).toBeNull();
       expect(screen.queryByText('volpe.viola')).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: 'ui:topBar.news' }));

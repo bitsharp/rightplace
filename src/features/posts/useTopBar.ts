@@ -9,7 +9,6 @@ import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { useOpenFeedback } from '@/features/feedback/useOpenFeedback';
 
 import { canPost } from './domain/canPost';
-import { isUnseen } from './domain/stories';
 import { buildTopBarStories } from './domain/topBarStories';
 import { usePostTarget, useStoryPosts } from './hooks';
 import { useSeenStories } from './store/seenStories';
@@ -47,8 +46,9 @@ export function useTopBar(extraAvatarIds: readonly string[] = []) {
     // The whole batch, for the screen that asked for extra ids.
     avatarUrls: avatars,
     canPost: canPost(target.data),
-    // the bell: new stories, or likes, comments and follow requests I have not opened yet
-    hasNews: unseenActivity > 0 || entries.some((entry) => isUnseen(entry, seenKeys)),
+    // the heart: likes, comments and follow requests I have not opened yet. Not stories: they live in the Feed
+    // only (Miro, Dec 2026), so an unseen story lit a dot that "Novità" could never clear.
+    hasNews: unseenActivity > 0,
     stories: buildTopBarStories({
       me: { userId: userId ?? '', handle },
       myLatestPostAt: latestVisibleFrom(mine.data),

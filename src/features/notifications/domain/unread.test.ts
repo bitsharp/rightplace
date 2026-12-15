@@ -1,4 +1,4 @@
-import { unreadRooms, unseenActivity } from './unread';
+import { latestInstant, unreadRooms, unseenActivity } from './unread';
 
 const room = (roomId: string, lastAt: string | null, lastHandle: string | null) => ({
   roomId,
@@ -29,6 +29,12 @@ describe('unreadRooms', () => {
     ).toBe(0);
   });
 
+  it('confronta istanti, non testi: un orario del server con fuso +01:00 già letto non resta da leggere', () => {
+    // 18:00+01:00 = 17:00Z, read at 17:00:05Z
+    const rooms = [room('r1', '2026-12-15T18:00:00.123456+01:00', 'volpe.viola')];
+    expect(unreadRooms(rooms, { r1: '2026-12-15T17:00:05.000Z' }, 'lince.rosso')).toBe(0);
+  });
+
   it('una stanza senza messaggi visibili non è da leggere', () => {
     expect(unreadRooms([room('r1', null, null)], {}, 'lince.rosso')).toBe(0);
   });
@@ -47,5 +53,22 @@ describe('unseenActivity', () => {
 
   it('dopo aver visto tutto non resta nulla', () => {
     expect(unseenActivity(activity, '2026-11-13T12:00:00Z')).toBe(0);
+  });
+});
+
+describe('unseenActivity con formati diversi', () => {
+  it('una novità con fuso +01:00 vista dopo non accende il pallino', () => {
+    expect(
+      unseenActivity([{ createdAt: '2026-12-15T18:00:00+01:00' }], '2026-12-15T17:00:01.000Z'),
+    ).toBe(0);
+  });
+});
+
+describe('latestInstant', () => {
+  it('restituisce il più recente come istante, qualunque sia il formato', () => {
+    expect(latestInstant(['2026-12-15T18:00:00+01:00', '2026-12-15T17:30:00.000Z'])).toBe(
+      '2026-12-15T17:30:00.000Z',
+    );
+    expect(latestInstant([])).toBeNull();
   });
 });

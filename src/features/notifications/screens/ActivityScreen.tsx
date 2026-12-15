@@ -17,11 +17,9 @@ import { colors, heights, radius, spacing } from '@/theme/tokens';
 
 import type { ActivityItem } from '../api';
 import { activityRoute } from '../domain/activityTarget';
+import { latestInstant } from '../domain/unread';
 import { useActivity } from '../hooks';
 import { useNotificationStore } from '../store/notificationStore';
-
-const newest = (items: readonly ActivityItem[]) =>
-  items.reduce((latest, item) => (item.createdAt > latest ? item.createdAt : latest), '');
 
 // Opening "Novità" marks everything seen. Never earlier than the newest row, so a server clock ahead of
 // the phone's does not leave the bell dot on.
@@ -30,8 +28,7 @@ function useMarkActivitySeen(items: readonly ActivityItem[] | undefined) {
   useEffect(() => {
     if (items === undefined) return;
     const now = new Date().toISOString();
-    const latest = newest(items);
-    markSeen(latest > now ? latest : now);
+    markSeen(latestInstant([now, ...items.map((item) => item.createdAt)]) ?? now);
   }, [items, markSeen]);
 }
 

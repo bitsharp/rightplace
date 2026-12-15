@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { isLater } from '../domain/unread';
+
 export const NOTIFICATION_STORE_KEY = 'rightplace.notifications';
 export const MAX_TRACKED_ROOMS = 50;
 const MAX_TRACKED_NIGHTS = 14;
@@ -33,7 +35,7 @@ const initialState = () => ({
 
 function keepNewestRooms(rooms: Record<string, string>): Record<string, string> {
   const newest = Object.entries(rooms)
-    .sort(([, a], [, b]) => (a < b ? 1 : a > b ? -1 : 0))
+    .sort(([, a], [, b]) => Date.parse(b) - Date.parse(a))
     .slice(0, MAX_TRACKED_ROOMS);
   return Object.fromEntries(newest);
 }
@@ -46,7 +48,7 @@ export const useNotificationStore = create<State>()(
       markRoomRead: (roomId, at) =>
         set((state) => {
           const previous = state.chatLastReadAt[roomId];
-          if (previous !== undefined && previous >= at) return state;
+          if (previous !== undefined && !isLater(at, previous)) return state;
           return { chatLastReadAt: keepNewestRooms({ ...state.chatLastReadAt, [roomId]: at }) };
         }),
       markNightPosted: (nightDate) =>
