@@ -60,7 +60,7 @@ describe('SpotPressSurface', () => {
       </SpotPressSurface>,
     );
     await act(async () => fireEvent(surface(), 'touchStart', touch(100, 200)));
-    await act(async () => void jest.advanceTimersByTime(1000));
+    await act(async () => void jest.advanceTimersByTime(SPOT_LONG_PRESS_MS / 2));
     await act(async () => fireEvent(surface(), 'touchEnd'));
     await act(async () => fireEvent(surface(), 'touchStart', touch(100, 200)));
     await act(async () => fireEvent(surface(), 'touchMove', touch(200, 200)));

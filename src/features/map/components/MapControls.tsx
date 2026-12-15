@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
-import { colors, heights, radius, spacing } from '@/theme/tokens';
+import { colors, radius, spacing } from '@/theme/tokens';
 
 type Props = {
   // The map has no filters of its own: this opens the search, where the city and type filters live.
@@ -23,7 +23,7 @@ function RoundButton({ icon, label, onPress, going }: ButtonProps) {
       onPress={onPress}
       style={styles.button}
     >
-      <Icon name={icon} color={going ? 'going' : 'text'} />
+      <Icon name={icon} size={CONTROL_ICON_SIZE} color={going ? 'going' : 'text'} />
     </Pressable>
   );
 }
@@ -49,7 +49,9 @@ export function MapControls({
   );
 }
 
-export const CONTROLS_WIDTH = heights.minTapTarget;
+// Bigger than the 44 minimum: testers found the map icons too small (Miro, Dec 2026).
+export const CONTROLS_WIDTH = 52;
+const CONTROL_ICON_SIZE = 26;
 
 const styles = StyleSheet.create({
   column: { position: 'absolute', top: spacing.lg, right: spacing.lg, gap: spacing.sm },

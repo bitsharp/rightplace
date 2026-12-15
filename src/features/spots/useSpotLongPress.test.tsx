@@ -34,7 +34,7 @@ describe('useSpotLongPress', () => {
     expect(hook.result.current.ring?.progress).toBeLessThan(0.6);
   });
 
-  it('rilasciare dopo 3 secondi sceglie il punto, e solo al rilascio', async () => {
+  it('rilasciare a pressione completata sceglie il punto, e solo al rilascio', async () => {
     const { onFire, hook, handlers } = await setup();
     await act(async () => handlers().onTouchStart(touch(100, 200)));
     await act(async () => void jest.advanceTimersByTime(SPOT_LONG_PRESS_MS + 100));
@@ -45,7 +45,7 @@ describe('useSpotLongPress', () => {
     expect(hook.result.current.ring).toBeNull();
   });
 
-  it('rilasciare prima dei 3 secondi non sceglie nulla', async () => {
+  it('rilasciare prima della pressione completa non sceglie nulla', async () => {
     const { onFire, handlers } = await setup();
     await act(async () => handlers().onTouchStart(touch(10, 10)));
     await act(async () => void jest.advanceTimersByTime(SPOT_LONG_PRESS_MS - 500));

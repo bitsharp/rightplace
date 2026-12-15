@@ -10,7 +10,7 @@ const handlers = () => ({
 });
 
 describe('MapControls', () => {
-  it('ha tre bottoni rotondi di 44 in colonna: filtri, legenda, posizione', async () => {
+  it('ha tre bottoni rotondi di 52 in colonna: filtri, legenda, posizione', async () => {
     await render(<MapControls {...handlers()} />);
     const buttons = screen.getAllByRole('button');
     expect(buttons.map((button) => button.props.accessibilityLabel)).toEqual([
@@ -20,10 +20,18 @@ describe('MapControls', () => {
     ]);
     for (const button of buttons) {
       expect(StyleSheet.flatten(button.props.style)).toMatchObject({
-        width: 44,
-        height: 44,
+        width: 52,
+        height: 52,
         borderRadius: 999,
       });
+    }
+  });
+
+  it('le icone sono grandi (26), più leggibili sulla mappa', async () => {
+    await render(<MapControls {...handlers()} />);
+    const hidden = { includeHiddenElements: true };
+    for (const name of ['filters', 'info', 'locate']) {
+      expect(screen.getByTestId(`icon-${name}`, hidden).props.width).toBe(26);
     }
   });
 

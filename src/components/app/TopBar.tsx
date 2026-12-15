@@ -31,7 +31,8 @@ type Props = {
   myPhoto?: AvatarPhoto;
   canPost: boolean;
   hasNews: boolean;
-  stories: Story[];
+  // Only the Feed shows the stories strip (Miro, Dec 2026): the other tabs leave it out.
+  stories?: Story[];
   onPost: () => void;
   onOpenProfile: () => void;
   onOpenNews: () => void;
@@ -80,7 +81,7 @@ export function TopBar({
           <NewsButton hasNews={hasNews} onPress={onOpenNews} />
         </View>
       </View>
-      <StoryStrip stories={stories} onOpenStory={onOpenStory} />
+      {stories ? <StoryStrip stories={stories} onOpenStory={onOpenStory} /> : null}
     </View>
   );
 }
@@ -102,6 +103,9 @@ function PostButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+// Testers asked for bigger icons (Miro, Dec 2026).
+const SIDE_ICON_SIZE = 30;
+
 // Always visible, same size and tap target as the heart: feedback is about the page being looked at.
 function FeedbackButton({ onPress }: { onPress: () => void }) {
   const { t } = useTranslation('ui');
@@ -112,7 +116,7 @@ function FeedbackButton({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       style={[styles.side, styles.feedback]}
     >
-      <Icon name="feedback" size={26} />
+      <Icon name="feedback" size={SIDE_ICON_SIZE} />
     </Pressable>
   );
 }
@@ -126,16 +130,23 @@ function NewsButton({ hasNews, onPress }: { hasNews: boolean; onPress: () => voi
       onPress={onPress}
       style={[styles.side, styles.news]}
     >
-      <Icon name="heart" size={26} />
+      <Icon name="heart" size={SIDE_ICON_SIZE} />
       {hasNews ? <View testID="news-dot" style={styles.dot} /> : null}
     </Pressable>
   );
 }
 
-function StoryStrip({ stories, onOpenStory }: Pick<Props, 'stories' | 'onOpenStory'>) {
+function StoryStrip({
+  stories,
+  onOpenStory,
+}: {
+  stories: Story[];
+  onOpenStory: Props['onOpenStory'];
+}) {
   const { t } = useTranslation('ui');
   return (
     <ScrollView
+      testID="story-strip"
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.stories}

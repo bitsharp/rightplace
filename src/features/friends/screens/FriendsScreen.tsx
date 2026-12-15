@@ -47,7 +47,8 @@ export function FriendsScreen() {
   const { t } = useTranslation('friends');
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <TopBar {...topBar} />
+      {/* Stories live in the Feed only (Miro, Dec 2026). */}
+      <TopBar {...topBar} stories={undefined} />
       <SearchHeader text={text} onChangeText={setText} />
       <ScrollView
         contentContainerStyle={[styles.content, { paddingBottom: inset }]}

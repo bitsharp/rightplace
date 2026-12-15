@@ -14,7 +14,7 @@ type Props = {
   offset: PressPoint;
 };
 
-// Visible progress of the 3 s press: a cyan ring around the finger and a disc that fills it. Decorative only.
+// Visible progress of the long press: a cyan ring around the finger and a disc that fills it. Decorative only.
 export function SpotPressRing({ ring, offset }: Props) {
   if (ring === null) return null;
   const fill = MIN_FILL + (RING_SIZE - MIN_FILL - 2 * RING_BORDER) * ring.progress;

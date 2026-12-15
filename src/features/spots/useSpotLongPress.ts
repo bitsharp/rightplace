@@ -26,7 +26,7 @@ const readTouch = (event: GestureResponderEvent): Touch => ({
 });
 
 // Wires the pure press state machine to raw touch events (they bubble from the native map, so pan and pinch keep
-// working untouched). `onFire` gets the page position of the finger when it is lifted after the full 3 s.
+// working untouched). `onFire` gets the page position of the finger when it is lifted after the full press.
 export function useSpotLongPress(onFire: (point: PressPoint) => void) {
   const [state, setState] = useState<PressState>(IDLE);
   const current = useRef<PressState>(IDLE);

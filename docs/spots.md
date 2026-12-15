@@ -6,7 +6,7 @@ Uno **spot** è una riga di `venues` con `kind = 'spot'`. Così dichiarazioni, n
 
 | `source` | Come nasce                                                                                               | Dati                                                | Scadenza                                     |
 | -------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | -------------------------------------------- |
-| `user`   | Pressione lunga di 3 s sulla mappa + nome (`declare_at_spot`)                                            | Nome scelto, punto arrotondato a 4 decimali (~10 m) | `spot_expires_at` = fine della night (06:00) |
+| `user`   | Pressione lunga di 1 s sulla mappa + nome (`declare_at_spot`)                                            | Nome scelto, punto arrotondato a 4 decimali (~10 m) | `spot_expires_at` = fine della night (06:00) |
 | `places` | Indirizzo scelto con la ricerca Google (`places-detail` → `upsert_search_place`), poi `declare_at_place` | Indirizzo formattato come nome, coordinate Google   | 30 giorni dalla sync (regole Places)         |
 
 I luoghi con `establishment`/`point_of_interest` scelti dalla ricerca sono invece venue normali (`kind` mappato come nel prompt 06).

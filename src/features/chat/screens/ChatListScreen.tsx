@@ -30,7 +30,8 @@ export function ChatListScreen() {
   const [section, setSection] = useState<Section>('nights');
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      <TopBar {...topBar} />
+      {/* Stories live in the Feed only (Miro, Dec 2026). */}
+      <TopBar {...topBar} stories={undefined} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: inset }]}>
         <Text accessibilityRole="header" variant="display22">
           {t('title')}
