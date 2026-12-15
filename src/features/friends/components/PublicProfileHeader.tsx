@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -12,7 +13,7 @@ import { formatHandle } from '@/features/profile/domain/handle';
 import type { ProfileSummary } from '@/features/profile/summary/api';
 import { colors, heights, spacing } from '@/theme/tokens';
 
-import type { SearchResult } from '../api';
+import type { ConnectionList, SearchResult } from '../api';
 import { avatarIntent } from '../domain/avatarColor';
 import { usePersonMeta } from '../usePersonMeta';
 
@@ -27,7 +28,7 @@ type Props = {
 };
 
 // Public identity (handle, age band, gender) for everyone; counters only if the server released them (accepted
-// follow) and never as links: the lists of other people are not mine to open.
+// follow), and only then they open the lists: the server checks the same follow again (principle 6).
 export function PublicProfileHeader({
   person,
   summary,
@@ -39,6 +40,7 @@ export function PublicProfileHeader({
   const { t } = useTranslation('friends');
   const { t: tDm } = useTranslation('dm');
   const meta = usePersonMeta();
+  const openList = useOpenConnections(person.handle, summary);
   return (
     <ProfileHeader
       handle={person.handle}
@@ -59,6 +61,8 @@ export function PublicProfileHeader({
         followers: summary?.followersCount ?? null,
         following: summary?.followingCount ?? null,
       }}
+      onOpenFollowers={openList('followers')}
+      onOpenFollowing={openList('following')}
     >
       <View style={styles.actions}>
         <FollowStateButton
@@ -92,6 +96,15 @@ export function PublicProfileHeader({
       </View>
     </ProfileHeader>
   );
+}
+
+function useOpenConnections(handle: string, summary: ProfileSummary | null | undefined) {
+  const router = useRouter();
+  return (list: ConnectionList) => {
+    const count = list === 'followers' ? summary?.followersCount : summary?.followingCount;
+    if (count === null || count === undefined) return undefined;
+    return () => router.push(`/connections/${handle}?list=${list}`);
+  };
 }
 
 const styles = StyleSheet.create({

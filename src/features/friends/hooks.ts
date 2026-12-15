@@ -8,7 +8,9 @@ import {
   fetchFollowing,
   fetchFollowRequests,
   fetchFollowRequestsCount,
+  fetchUserConnections,
   searchUsers,
+  type ConnectionList,
   type Following,
 } from './api';
 import { newlyAccepted } from './domain/followDiff';
@@ -20,6 +22,7 @@ import {
   FOLLOWERS_KEY,
   FOLLOWING_KEY,
   invalidateFollowDependents,
+  userConnectionsKey,
   userSearchKey,
 } from './keys';
 
@@ -89,6 +92,17 @@ export function usePublicProfile(handle: string) {
     queryFn: () => searchUsers(query),
     select: (rows) => rows.find((row) => row.handle === query) ?? null,
     enabled: isSearchable(query),
+    meta: PRIVATE,
+  });
+}
+
+// Never persisted: who follows whom is someone else's data, shown only while the server allows it.
+export function useUserConnections(userId: string | undefined, list: ConnectionList) {
+  return useQuery({
+    queryKey: userConnectionsKey(userId ?? '', list),
+    queryFn: () => fetchUserConnections(userId ?? '', list),
+    enabled: userId !== undefined,
+    refetchOnWindowFocus: RELOAD_ON_RETURN,
     meta: PRIVATE,
   });
 }

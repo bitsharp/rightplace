@@ -1618,6 +1618,19 @@ export type Database = {
       delete_post_comment: { Args: { p_comment_id: string }; Returns: undefined };
       end_usage_session: { Args: { p_id: number }; Returns: undefined };
       generate_handle: { Args: Record<PropertyKey, never>; Returns: string };
+      get_user_connections: {
+        Args: { p_list: string; p_user_id: string };
+        Returns: {
+          age_band: string;
+          follow_state: string;
+          follows_me: boolean;
+          gender: string;
+          handle: string;
+          is_creator: boolean;
+          is_me: boolean;
+          user_id: string;
+        }[];
+      };
       get_active_cities: {
         Args: Record<PropertyKey, never>;
         Returns: {

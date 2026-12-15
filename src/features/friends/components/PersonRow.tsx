@@ -10,7 +10,8 @@ import { usePersonMeta } from '../usePersonMeta';
 type Props = {
   person: Person;
   followState: FollowStatus;
-  onAction: (userId: string, action: FollowAction) => void;
+  // Absent = no follow button.
+  onAction?: (userId: string, action: FollowAction) => void;
   onLongPress?: (person: Person) => void;
   onPress?: (person: Person) => void;
   avatarPhoto?: AvatarPhoto;
@@ -40,7 +41,7 @@ export function PersonRow({
       followState={followState}
       followsMe={followsMe}
       venueLine={venueName ? t('tonight', { venue: venueName }) : undefined}
-      onAction={(action) => onAction(person.userId, action)}
+      onAction={onAction ? (action) => onAction(person.userId, action) : undefined}
       onLongPress={onLongPress ? () => onLongPress(person) : undefined}
       onPress={onPress ? () => onPress(person) : undefined}
       avatarPhoto={avatarPhoto}

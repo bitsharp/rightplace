@@ -32,6 +32,8 @@ export type Following = Person & {
 
 export type Follower = Person & { iFollow: boolean; followedAt: string };
 export type FollowRequest = Person & { requestedAt: string };
+export type ConnectionList = 'followers' | 'following';
+export type Connection = Person & { followState: FollowStatus; followsMe: boolean; isMe: boolean };
 export type BlockedUser = { userId: string; handle: string; blockedAt: string };
 
 const personSchema = z.object({
@@ -68,6 +70,11 @@ const followingSchema = personSchema.extend({
   ...venueColumns,
 });
 const followerSchema = personSchema.extend({ i_follow: z.boolean(), followed_at: z.string() });
+const connectionSchema = personSchema.extend({
+  follow_state: z.enum(['none', 'pending', 'accepted']),
+  follows_me: z.boolean(),
+  is_me: z.boolean(),
+});
 const requestSchema = personSchema.extend({ requested_at: z.string() });
 const blockedSchema = z.object({ user_id: z.string(), handle: z.string(), blocked_at: z.string() });
 
@@ -102,6 +109,22 @@ export async function fetchFollowers(): Promise<Follower[]> {
     ...toPerson(row),
     iFollow: row.i_follow,
     followedAt: row.followed_at,
+  }));
+}
+
+// A friend's followers or following: the server opens them only to that person and their accepted followers.
+export async function fetchUserConnections(
+  userId: string,
+  list: ConnectionList,
+): Promise<Connection[]> {
+  const rows = z
+    .array(connectionSchema)
+    .parse(await callRpc<unknown>('get_user_connections', { p_user_id: userId, p_list: list }));
+  return rows.map((row) => ({
+    ...toPerson(row),
+    followState: row.follow_state,
+    followsMe: row.follows_me,
+    isMe: row.is_me,
   }));
 }
 

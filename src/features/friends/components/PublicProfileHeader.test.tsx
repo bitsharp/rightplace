@@ -8,6 +8,9 @@ import type { ProfileSummary } from '@/features/profile/summary/api';
 import type { SearchResult } from '../api';
 import { PublicProfileHeader } from './PublicProfileHeader';
 
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
+
 const person: SearchResult = {
   userId: 'u1',
   handle: 'volpe.viola',
@@ -102,5 +105,22 @@ describe('PublicProfileHeader', () => {
       flex: 1,
     });
     expect(screen.getByText('ui:follow.following').props.numberOfLines).toBe(1);
+  });
+
+  it('con i contatori concessi dal server apre follower e seguiti dell’amico', async () => {
+    await renderWithBio(null);
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'profile:header.a11yFollowers({"count":1})' }),
+    );
+    expect(mockPush).toHaveBeenCalledWith('/connections/volpe.viola?list=followers');
+    await fireEvent.press(
+      screen.getByRole('button', { name: 'profile:header.a11yFollowing({"count":1})' }),
+    );
+    expect(mockPush).toHaveBeenCalledWith('/connections/volpe.viola?list=following');
+  });
+
+  it('senza contatori concessi i numeri non sono link', async () => {
+    await renderHeader();
+    expect(screen.queryByRole('button', { name: /a11yFollowers/ })).toBeNull();
   });
 });

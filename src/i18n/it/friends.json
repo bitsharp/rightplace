@@ -56,5 +56,11 @@
     "empty": "Nessun post al momento.",
     "loadError": "Non riusciamo a caricare i post. Riprova tra poco.",
     "more": "Segnala o blocca"
+  },
+  "connections": {
+    "followersTitle": "Follower di {{handle}}",
+    "followingTitle": "Seguiti da {{handle}}",
+    "closed": "Questa lista si vede solo se segui questa persona e ha accettato la tua richiesta.",
+    "empty": "Nessuno, per ora."
   }
 }
