@@ -33,8 +33,9 @@ type Props = {
   onLongPress?: () => void;
   // Tap on a delivered photo opens it full screen.
   onOpenPhoto?: () => void;
-  // Double tap on a delivered photo: the like (a heart pops over it). With it, the single tap waits a moment.
-  onDoubleTapPhoto?: () => void;
+  // Double tap on a delivered message: the like toggles (on a photo a heart pops over it). On a photo the
+  // single tap then waits a moment before opening it.
+  onDoubleTap?: () => void;
   // Under the bubble: the likers line.
   footer?: ReactNode;
   // The message this one answers, drawn above the bubble; a tap on it asks the list to scroll to the original.
@@ -55,7 +56,7 @@ export function MessageBubble({
   onRetry,
   onLongPress,
   onOpenPhoto,
-  onDoubleTapPhoto,
+  onDoubleTap,
   footer,
   quote,
   onOpenQuote,
@@ -67,21 +68,21 @@ export function MessageBubble({
   const failed = status === 'failed';
   const opensPhoto = !failed && content.kind === 'photo' && onOpenPhoto !== undefined;
   const [burst, setBurst] = useState(0);
-  const photoPress = useDoubleTap(
+  const doubleTapPress = useDoubleTap(
     () => {
-      setBurst((count) => count + 1);
-      onDoubleTapPhoto?.();
+      if (content.kind === 'photo') setBurst((count) => count + 1);
+      onDoubleTap?.();
     },
-    onOpenPhoto,
-    onDoubleTapPhoto !== undefined,
+    opensPhoto ? onOpenPhoto : undefined,
+    opensPhoto && onDoubleTap !== undefined,
   );
   const onPress = failed
     ? onRetry
-    : opensPhoto
-      ? onDoubleTapPhoto
-        ? photoPress
-        : onOpenPhoto
-      : undefined;
+    : onDoubleTap
+      ? doubleTapPress
+      : opensPhoto
+        ? onOpenPhoto
+        : undefined;
   const bubble = (
     <View testID="bubble-wrap" style={[styles.wrap, mine ? styles.mine : styles.theirs]}>
       {!mine && senderName ? (

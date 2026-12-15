@@ -290,7 +290,7 @@ describe('MessageBubble: like', () => {
   });
 
   it('il doppio tocco sulla foto mette il like, mostra il cuore e non la apre', async () => {
-    const onDoubleTapPhoto = jest.fn();
+    const onDoubleTap = jest.fn();
     const onOpenPhoto = jest.fn();
     await render(
       <MessageBubble
@@ -298,17 +298,33 @@ describe('MessageBubble: like', () => {
         senderName="@volpe.viola"
         content={photo}
         onOpenPhoto={onOpenPhoto}
-        onDoubleTapPhoto={onDoubleTapPhoto}
+        onDoubleTap={onDoubleTap}
       />,
     );
     expect(screen.queryByTestId('heart-burst')).toBeNull();
     const target = screen.getByLabelText('ui:photoViewer.open');
     await fireEvent.press(target);
     await fireEvent.press(target);
-    expect(onDoubleTapPhoto).toHaveBeenCalledTimes(1);
+    expect(onDoubleTap).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('heart-burst')).toBeOnTheScreen();
     await act(async () => jest.advanceTimersByTime(1000));
     expect(onOpenPhoto).not.toHaveBeenCalled();
+  });
+
+  it('il doppio tocco su un messaggio di testo chiama il like', async () => {
+    const onDoubleTap = jest.fn();
+    await render(
+      <MessageBubble
+        author="other"
+        senderName="@volpe.viola"
+        content={{ kind: 'text', text: 'ciao' }}
+        onDoubleTap={onDoubleTap}
+      />,
+    );
+    await fireEvent.press(screen.getByText('ciao'));
+    expect(onDoubleTap).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByText('ciao'));
+    expect(onDoubleTap).toHaveBeenCalledTimes(1);
   });
 
   it('un tocco solo sulla foto la apre, un attimo dopo (il tempo di un secondo tocco)', async () => {
@@ -319,7 +335,7 @@ describe('MessageBubble: like', () => {
         senderName="@volpe.viola"
         content={photo}
         onOpenPhoto={onOpenPhoto}
-        onDoubleTapPhoto={jest.fn()}
+        onDoubleTap={jest.fn()}
       />,
     );
     await fireEvent.press(screen.getByLabelText('ui:photoViewer.open'));
