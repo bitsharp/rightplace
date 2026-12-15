@@ -366,7 +366,7 @@ describe('mappa', () => {
       expect(screen.queryByTestId('news-dot')).toBeNull();
     });
 
-    it('con storie: pallino sulla campanella e i seguiti nella barra, senza "La tua storia"', async () => {
+    it('con storie: pallino sulla campanella, ma la barra storie sta solo nel Feed (Miro, dic 2026)', async () => {
       seedBackend({
         get_stories: [
           { user_id: 'u2', handle: 'volpe.viola', latest_post_at: '2026-11-04T09:00:00Z' },
@@ -374,15 +374,15 @@ describe('mappa', () => {
       });
       await renderApp('ready', '/map');
       expect(await screen.findByTestId('news-dot')).toBeOnTheScreen();
-      expect(screen.queryByText('ui:topBar.myStory')).toBeNull();
-      expect(screen.getByText('volpe.viola')).toBeOnTheScreen();
+      expect(screen.queryByTestId('story-strip')).toBeNull();
+      expect(screen.queryByText('volpe.viola')).toBeNull();
       await fireEvent.press(screen.getByRole('button', { name: 'ui:topBar.news' }));
       expect(
         await screen.findByRole('header', { name: 'notifications:activity.title' }),
       ).toBeOnTheScreen();
     });
 
-    it('"La tua storia" compare quando ho un post delle ultime 24 ore', async () => {
+    it('"La tua storia" non compare sulla mappa neanche con un mio post delle ultime 24 ore', async () => {
       seedBackend({
         get_story_posts: [
           {
@@ -403,7 +403,8 @@ describe('mappa', () => {
         ],
       });
       await renderApp('ready', '/map');
-      expect(await screen.findByText('ui:topBar.myStory')).toBeOnTheScreen();
+      expect(await screen.findByRole('button', { name: 'ui:topBar.news' })).toBeOnTheScreen();
+      expect(screen.queryByText('ui:topBar.myStory')).toBeNull();
     });
   });
 

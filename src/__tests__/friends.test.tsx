@@ -96,7 +96,7 @@ describe('amici: cerca e richiedi di seguire', () => {
 });
 
 describe('amici: richieste ricevute', () => {
-  it('mostra le richieste con il badge sulla tab; Accetta toglie la riga e scala il badge', async () => {
+  it('mostra le richieste con il badge sulla tab; Accetta lascia la riga con "Segui anche tu" e scala il badge', async () => {
     const backend = seedFriendsBackend({ users: USERS, requests: ['u-gatto', 'u-lupo'] });
     await renderApp('ready', '/friends');
     expect(await screen.findByText('friends:requests.title')).toBeOnTheScreen();
@@ -107,7 +107,9 @@ describe('amici: richieste ricevute', () => {
     await fireEvent.press(
       screen.getByRole('button', { name: 'friends:requests.a11yAccept({"handle":"@gatto.blu"})' }),
     );
-    await waitFor(() => expect(screen.queryByText('@gatto.blu')).toBeNull());
+    // B3 (Miro): after Accetta the row stays so I can follow back at once, like Instagram
+    expect(await screen.findByText(/friends:requests\.accepted/)).toBeOnTheScreen();
+    expect(screen.getByText('ui:follow.followBack')).toBeOnTheScreen();
     expect(rpcCalls('accept_follow')[0]?.[1]).toEqual({ p_follower_id: 'u-gatto' });
     expect(backend.followers.has('u-gatto')).toBe(true);
     await waitFor(() =>
