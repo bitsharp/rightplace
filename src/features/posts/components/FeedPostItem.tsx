@@ -40,6 +40,7 @@ export function FeedPostItem({
       tone={post.isMine ? 'neutral' : 'going'}
       daysLeft={expiresInDays(post.expiresAt, now)}
       caption={post.caption ?? undefined}
+      kind={post.hasPhoto ? 'photo' : 'text'}
       photoUri={photoUri}
       photoCacheKey={post.id}
       scene={post.id.charCodeAt(0)}

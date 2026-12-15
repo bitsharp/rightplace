@@ -56,6 +56,12 @@ describe('StoryViewerScreen', () => {
     mockCommentsFor = null;
   });
 
+  it('un post senza foto mostra il testo al posto della foto, non un’immagine sfocata', async () => {
+    await render(<StoryViewerScreen userId="u1" />);
+    expect(screen.getByTestId('text-post-panel')).toBeOnTheScreen();
+    expect(screen.queryByTestId('photo-placeholder', { includeHiddenElements: true })).toBeNull();
+  });
+
   describe('like e commenti come nel feed', () => {
     it('mostra i contatori di like e commenti del post', async () => {
       await render(<StoryViewerScreen userId="u1" />);

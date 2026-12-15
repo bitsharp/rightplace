@@ -14,6 +14,9 @@ import { confirmFeedback } from '@/lib/haptics';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { PhotoFrame } from './PhotoFrame';
+import { TextPostPanel } from './TextPostPanel';
+
+const TEXT_POST_MIN_HEIGHT = 140;
 
 type Props = {
   handle: string;
@@ -34,6 +37,8 @@ type Props = {
   // Long press: report / block / delete (principle 7).
   onLongPress?: () => void;
   caption?: string;
+  // 'text': a post without a photo shows its words in the photo's place (no blurred stand-in).
+  kind?: 'photo' | 'text';
   photoUri?: string;
   photoCacheKey?: string;
   scene?: number;
@@ -46,6 +51,7 @@ export function PostCard({
   avatarPhoto,
   daysLeft,
   caption,
+  kind = 'photo',
   photoUri,
   photoCacheKey,
   scene,
@@ -80,15 +86,21 @@ export function PostCard({
         {/* Posts are deleted server-side after 7 days (CLAUDE.md principle 5). */}
         <MonoLabel>{t('post.expires', { count: daysLeft })}</MonoLabel>
       </View>
-      <PostPhoto
-        uri={photoUri}
-        scene={scene}
-        caption={caption}
-        cacheKey={photoCacheKey}
-        onOpen={onOpenPhoto}
-      />
+      {kind === 'text' ? (
+        <TextPostPanel text={caption ?? ''} minHeight={TEXT_POST_MIN_HEIGHT} />
+      ) : (
+        <PostPhoto
+          uri={photoUri}
+          scene={scene}
+          caption={caption}
+          cacheKey={photoCacheKey}
+          onOpen={onOpenPhoto}
+        />
+      )}
       <View style={styles.footer}>
-        {caption ? <LinkedText testID="post-caption" text={caption} variant="body14" /> : null}
+        {caption && kind === 'photo' ? (
+          <LinkedText testID="post-caption" text={caption} variant="body14" />
+        ) : null}
         <PostSocialActions {...social} />
       </View>
     </Pressable>

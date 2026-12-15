@@ -47,6 +47,23 @@ describe('PostCard', () => {
     expect(screen.getByText('Si inizia!')).toBeOnTheScreen();
   });
 
+  it('un post di solo testo mostra il testo al posto della foto, senza segnaposto sfumato', async () => {
+    await render(<PostCard {...baseProps} kind="text" caption="Che serata!" />);
+    expect(screen.getByTestId('text-post-panel')).toBeOnTheScreen();
+    expect(screen.getByText('Che serata!')).toBeOnTheScreen();
+    expect(screen.queryByTestId('photo-placeholder', { includeHiddenElements: true })).toBeNull();
+    expect(screen.queryByTestId('post-caption')).toBeNull();
+  });
+
+  it('un post con foto tiene la foto e la didascalia sotto', async () => {
+    await render(<PostCard {...baseProps} caption="Si inizia!" />);
+    expect(screen.queryByTestId('text-post-panel')).toBeNull();
+    expect(
+      screen.getByTestId('photo-placeholder', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
+    expect(screen.getByTestId('post-caption')).toBeOnTheScreen();
+  });
+
   it('mostra like e commenti', async () => {
     await render(<PostCard {...baseProps} />);
     expect(screen.getByText('12')).toBeOnTheScreen();
