@@ -44,7 +44,7 @@
       },
       "chat": {
         "title": "Chats and nights",
-        "description": "Messages in chats and cancelled nights."
+        "description": "Messages in chats, friends picking the same night as you and cancelled nights."
       },
       "feed": {
         "title": "Feed",

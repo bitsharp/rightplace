@@ -34,6 +34,8 @@ export function routeForNotification(url: string | null | undefined): string {
   if (first === 'night' && last === 'chat' && id && ID.test(id)) return `/night/${id}/chat`;
   if (first === 'post' && id && last === undefined && ID.test(id)) return postRoute(id, query);
   if (first === 'dm' && id && last === undefined && ID.test(id)) return `/dm/${id}`;
+  // a friend picked the same night as me (friend_joined)
+  if (first === 'venue' && id && last === undefined && ID.test(id)) return `/venue/${id}`;
   if (first === 'u' && id && last === undefined && isHandleShaped(id)) return `/u/${id}`;
   return FALLBACK;
 }

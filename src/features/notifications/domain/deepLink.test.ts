@@ -14,6 +14,7 @@ describe('routeForNotification', () => {
     ['rightplace://map', '/map'],
     ['rightplace://support/feedback', '/support/feedback'],
     ['rightplace://dm/9f1c-22ab', '/dm/9f1c-22ab'],
+    ['rightplace://venue/2b7e-11aa', '/venue/2b7e-11aa'],
   ])('%s apre %s', (url, route) => {
     expect(routeForNotification(url)).toBe(route);
   });
