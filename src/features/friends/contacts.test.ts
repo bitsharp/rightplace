@@ -3,10 +3,11 @@ import * as Crypto from 'expo-crypto';
 
 import { fakeSupabase, setFakeRpc } from '@/test/fakeSupabase';
 
-import { findFriendsFromContacts } from './contacts';
+import { findFriendsFromContacts, refreshFriendsFromContacts } from './contacts';
 
 jest.mock('expo-contacts/legacy', () => ({
   requestPermissionsAsync: jest.fn(),
+  getPermissionsAsync: jest.fn(),
   getContactsAsync: jest.fn(),
   Fields: { PhoneNumbers: 'phoneNumbers' },
   PermissionStatus: { GRANTED: 'granted', DENIED: 'denied' },
@@ -150,5 +151,40 @@ describe('findFriendsFromContacts', () => {
       'SHA-256',
       'rightplace.contacts.v1:+393451234567',
     );
+  });
+});
+
+describe('refreshFriendsFromContacts', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    setFakeRpc({ match_contacts: [] });
+  });
+
+  it('con il permesso già dato rifà il confronto senza chiedere nulla', async () => {
+    grantContacts([contact('Marco', ['345 123 4567'])]);
+    jest.mocked(Contacts.getPermissionsAsync).mockResolvedValue({
+      status: Contacts.PermissionStatus.GRANTED,
+      granted: true,
+      canAskAgain: true,
+      expires: 'never',
+    });
+    const result = await refreshFriendsFromContacts({ defaultCountry: 'IT' });
+    expect(result).toEqual({ status: 'ok', matches: [] });
+    expect(Contacts.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(sentPayloads()).toHaveLength(1);
+  });
+
+  it('senza permesso non chiede, non legge la rubrica e non chiama il server', async () => {
+    jest.mocked(Contacts.getPermissionsAsync).mockResolvedValue({
+      status: Contacts.PermissionStatus.DENIED,
+      granted: false,
+      canAskAgain: true,
+      expires: 'never',
+    });
+    const result = await refreshFriendsFromContacts({ defaultCountry: 'IT' });
+    expect(result).toBeNull();
+    expect(Contacts.requestPermissionsAsync).not.toHaveBeenCalled();
+    expect(Contacts.getContactsAsync).not.toHaveBeenCalled();
+    expect(sentPayloads()).toHaveLength(0);
   });
 });
