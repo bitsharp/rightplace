@@ -1,6 +1,14 @@
 import { followButtonState } from './followButton';
 
 describe('followButtonState', () => {
+  it('se lui mi segue già e io no, propone "Segui anche tu"', () => {
+    expect(followButtonState('none', true)).toMatchObject({
+      action: 'request',
+      labelKey: 'follow.followBack',
+      a11yKey: 'follow.a11yRequest',
+    });
+  });
+
   it('senza follow propone di richiedere', () => {
     expect(followButtonState('none', false)).toEqual({
       action: 'request',

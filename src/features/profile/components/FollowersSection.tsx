@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,7 +9,7 @@ import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { MonoLabel } from '@/components/ui/MonoLabel';
 import { Text } from '@/components/ui/Text';
-import { useFollowers, useRemoveFollower } from '@/features/friends/hooks';
+import { useFollowers, useRemoveFollower, useRequestFollow } from '@/features/friends/hooks';
 import { avatarIntent } from '@/features/friends/domain/avatarColor';
 import { usePersonMeta } from '@/features/friends/usePersonMeta';
 import { spacing } from '@/theme/tokens';
@@ -23,6 +24,7 @@ export function FollowersSection() {
   const meta = usePersonMeta();
   const followers = useFollowers();
   const remove = useRemoveFollower();
+  const followBack = useFollowBack();
   const router = useRouter();
   const openPerson = (personHandle: string) =>
     router.push({ pathname: '/u/[handle]', params: { handle: personHandle } });
@@ -59,6 +61,13 @@ export function FollowersSection() {
                 </Text>
               </View>
             </Pressable>
+            {person.iFollow ? null : (
+              <FollowBackButton
+                handle={handle}
+                requested={followBack.requested.has(person.userId)}
+                onPress={() => followBack.request(person.userId)}
+              />
+            )}
             <Button
               label={t('followers.remove')}
               accessibilityLabel={t('followers.a11yRemove', { handle })}
@@ -70,6 +79,38 @@ export function FollowersSection() {
         );
       })}
     </View>
+  );
+}
+
+// The request goes out at once; the row shows "Request sent" until the list is read again.
+function useFollowBack() {
+  const requestFollow = useRequestFollow();
+  const [requested, setRequested] = useState<ReadonlySet<string>>(new Set());
+  const request = (userId: string) => {
+    setRequested((current) => new Set(current).add(userId));
+    requestFollow.mutate(userId);
+  };
+  return { requested, request };
+}
+
+type FollowBackProps = { handle: string; requested: boolean; onPress: () => void };
+
+function FollowBackButton({ handle, requested, onPress }: FollowBackProps) {
+  const { t } = useTranslation('ui');
+  if (requested) {
+    return (
+      <Text variant="body12" color="textSecondary">
+        {t('follow.requested')}
+      </Text>
+    );
+  }
+  return (
+    <Button
+      label={t('follow.followBack')}
+      accessibilityLabel={t('follow.a11yRequest', { handle })}
+      size="md"
+      onPress={onPress}
+    />
   );
 }
 

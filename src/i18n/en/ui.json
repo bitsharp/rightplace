@@ -57,7 +57,8 @@
     "unfollowTitle": "Unfollow {{handle}}?",
     "unfollowBody": "You will no longer see where they go or what they post. To follow again you will need to send a new request.",
     "unfollowConfirm": "Unfollow",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "followBack": "Follow back"
   },
   "chat": {
     "followersOnly": "Only your followers see this",

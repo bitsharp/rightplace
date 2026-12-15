@@ -19,7 +19,8 @@
     "accept": "Accetta",
     "decline": "Rifiuta",
     "a11yAccept": "Accetta la richiesta di {{handle}}",
-    "a11yDecline": "Rifiuta la richiesta di {{handle}}"
+    "a11yDecline": "Rifiuta la richiesta di {{handle}}",
+    "accepted": "Ora ti segue"
   },
   "following": {
     "title": "Seguiti",

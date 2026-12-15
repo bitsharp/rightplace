@@ -57,7 +57,8 @@
     "unfollowTitle": "Smettere di seguire {{handle}}?",
     "unfollowBody": "Non vedrai più dove va e cosa posta. Per seguirlo di nuovo dovrai rifare la richiesta.",
     "unfollowConfirm": "Smetti di seguire",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "followBack": "Segui anche tu"
   },
   "chat": {
     "followersOnly": "Vista solo dai tuoi follower",

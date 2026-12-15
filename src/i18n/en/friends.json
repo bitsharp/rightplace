@@ -19,7 +19,8 @@
     "accept": "Accept",
     "decline": "Decline",
     "a11yAccept": "Accept the request from {{handle}}",
-    "a11yDecline": "Decline the request from {{handle}}"
+    "a11yDecline": "Decline the request from {{handle}}",
+    "accepted": "Now follows you"
   },
   "following": {
     "title": "Following",
