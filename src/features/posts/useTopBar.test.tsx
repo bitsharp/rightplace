@@ -5,8 +5,6 @@ import { createQueryWrapper } from '@/test/queryWrapper';
 
 import { useNotificationStore } from '@/features/notifications/store/notificationStore';
 
-import { storyKey } from './domain/stories';
-import { useSeenStories } from './store/seenStories';
 import { useTopBar } from './useTopBar';
 
 const mockPush = jest.fn();
@@ -140,15 +138,12 @@ describe('useTopBar', () => {
     expect(result.current.stories[0]?.photo).toBeUndefined();
   });
 
-  it('il pallino delle novità c’è finché una storia degli altri non è stata vista', async () => {
+  it('le storie non vedute non accendono il cuore: hanno il loro anello nella barra del Feed', async () => {
     seed({ get_stories: [STORY] });
     const { Wrapper } = createQueryWrapper();
     const { result } = await renderHook(() => useTopBar(), { wrapper: Wrapper });
-    await waitFor(() => expect(result.current.hasNews).toBe(true));
-    expect(result.current.stories[0]).toMatchObject({ id: 'u2', seen: false });
-    useSeenStories.getState().markSeen(storyKey('u2', STORY.latest_post_at));
-    await waitFor(() => expect(result.current.hasNews).toBe(false));
-    expect(result.current.stories[0]).toMatchObject({ id: 'u2', seen: true });
+    await waitFor(() => expect(result.current.stories[0]).toMatchObject({ id: 'u2', seen: false }));
+    expect(result.current.hasNews).toBe(false);
   });
 
   it('il pallino si accende anche per like, commenti e richieste non ancora visti', async () => {

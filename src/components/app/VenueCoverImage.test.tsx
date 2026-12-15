@@ -25,4 +25,13 @@ describe('VenueCoverImage', () => {
     expect(screen.getByTestId('venue-cover-art')).toBeOnTheScreen();
     expect(screen.queryByLabelText('venue:cover.caption')).toBeNull();
   });
+
+  it('la foto di uno spot creato da un utente: etichetta propria e niente cache su disco', async () => {
+    await render(
+      <VenueCoverImage url="https://signed.test/s1" kind="spot" origin="user" photoTestID="p" />,
+    );
+    expect(screen.getByLabelText('venue:cover.banner')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('venue:cover.caption')).toBeNull();
+    expect(screen.getByTestId('p').props.cachePolicy).toBe('memory');
+  });
 });

@@ -1,5 +1,20 @@
 type RoomSummary = { roomId: string; lastAt: string | null; lastHandle: string | null };
 
+// Timestamps come from two clocks and in two spellings (server "+00:00" or another offset, phone "Z"): comparing
+// the text gave wrong answers and left badges on (Miro, Dec 2026). Always compare the instants.
+const instant = (iso: string): number => Date.parse(iso);
+
+export function isLater(a: string, b: string): boolean {
+  return instant(a) > instant(b);
+}
+
+export function latestInstant(values: readonly string[]): string | null {
+  return values.reduce<string | null>(
+    (latest, value) => (latest === null || isLater(value, latest) ? value : latest),
+    null,
+  );
+}
+
 // Rooms whose last VISIBLE message is someone else's and newer than my local "last read".
 // Visibility is already decided by the server (get_my_chat_rooms), so strangers never count.
 export function unreadRooms(
@@ -12,7 +27,7 @@ export function unreadRooms(
       return false;
     }
     const readAt = lastReadAt[room.roomId];
-    return readAt === undefined || room.lastAt > readAt;
+    return readAt === undefined || isLater(room.lastAt, readAt);
   }).length;
 }
 
@@ -20,5 +35,5 @@ export function unseenActivity(
   activity: readonly { createdAt: string }[],
   seenAt: string | null,
 ): number {
-  return activity.filter((item) => seenAt === null || item.createdAt > seenAt).length;
+  return activity.filter((item) => seenAt === null || isLater(item.createdAt, seenAt)).length;
 }

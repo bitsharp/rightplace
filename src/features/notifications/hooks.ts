@@ -16,7 +16,7 @@ import {
   saveNotificationPrefs,
 } from './api';
 import type { NotificationPrefs } from './domain/prefs';
-import { unreadRooms, unseenActivity } from './domain/unread';
+import { latestInstant, unreadRooms, unseenActivity } from './domain/unread';
 import { usePrePermissionStore } from './prePermission';
 import { syncLocalReminders } from './scheduler';
 import { useNotificationStore } from './store/notificationStore';
@@ -101,7 +101,10 @@ export function useMarkRoomRead(roomId: string, latestMessageAt: string | null):
   const markRoomRead = useNotificationStore((state) => state.markRoomRead);
   useEffect(() => {
     const now = new Date().toISOString();
-    markRoomRead(roomId, latestMessageAt !== null && latestMessageAt > now ? latestMessageAt : now);
+    markRoomRead(
+      roomId,
+      latestInstant(latestMessageAt === null ? [now] : [now, latestMessageAt]) ?? now,
+    );
   }, [roomId, latestMessageAt, markRoomRead]);
 }
 

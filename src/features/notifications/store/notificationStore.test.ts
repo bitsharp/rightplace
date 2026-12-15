@@ -19,6 +19,15 @@ describe('notificationStore', () => {
     expect(useNotificationStore.getState().chatLastReadAt).toEqual({ r1: '2026-11-13T22:00:00Z' });
   });
 
+  it('confronta istanti: una lettura più recente in un altro formato vince', () => {
+    const { markRoomRead } = useNotificationStore.getState();
+    markRoomRead('r1', '2026-12-15T18:00:00+01:00'); // 17:00Z
+    markRoomRead('r1', '2026-12-15T17:30:00.000Z');
+    expect(useNotificationStore.getState().chatLastReadAt).toEqual({
+      r1: '2026-12-15T17:30:00.000Z',
+    });
+  });
+
   it('tiene traccia solo delle stanze più recenti', () => {
     const { markRoomRead } = useNotificationStore.getState();
     for (let i = 0; i < MAX_TRACKED_ROOMS + 5; i += 1) {

@@ -120,7 +120,8 @@
   },
   "cover": {
     "caption": "Photo from Google Maps",
-    "open": "Open the venue photo full screen"
+    "open": "Open the venue photo full screen",
+    "banner": "Photo of the night"
   },
   "website": {
     "label": "Website",

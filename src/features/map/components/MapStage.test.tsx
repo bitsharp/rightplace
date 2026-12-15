@@ -161,3 +161,41 @@ describe('MapStage: richiesta di inquadratura da una card del carosello', () => 
     ).toBeOnTheScreen();
   });
 });
+
+describe('MapStage: all’apertura si vedono tutti gli amici', () => {
+  const animateToRegion = jest.requireMock<{ __animateToRegion: jest.Mock }>(
+    'react-native-maps',
+  ).__animateToRegion;
+  const friendVenue = {
+    venueId: 'far',
+    name: 'Lontano',
+    kind: 'club' as const,
+    lat: 45.6,
+    lng: 9.4,
+    typicalLevel: 0 as const,
+    goingBand: null,
+    maybeBand: null,
+    isHotSpot: false,
+    isSponsored: false,
+    friendsGoing: ['volpe.viola'],
+    friendIds: ['u2'],
+    friendsCount: 1,
+    isSpot: false,
+  };
+  const withFriend = { hotSpots: [], spots: [], friendOnly: [friendVenue] };
+  beforeEach(() => animateToRegion.mockClear());
+
+  it('con un amico fuori vista allarga la mappa una volta sola', async () => {
+    const { rerender } = await render(<MapStage {...baseProps} />);
+    expect(animateToRegion).not.toHaveBeenCalled();
+    await rerender(<MapStage {...baseProps} layers={withFriend} />);
+    expect(animateToRegion).toHaveBeenCalledTimes(1);
+    await rerender(<MapStage {...baseProps} layers={{ ...withFriend }} />);
+    expect(animateToRegion).toHaveBeenCalledTimes(1);
+  });
+
+  it('senza amici la mappa resta sulla vista della città', async () => {
+    await render(<MapStage {...baseProps} />);
+    expect(animateToRegion).not.toHaveBeenCalled();
+  });
+});

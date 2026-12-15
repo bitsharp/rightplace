@@ -8,7 +8,8 @@ import { colors, spacing } from '@/theme/tokens';
 import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
-import type { MapRegion } from '../domain/region';
+import { framingWithFriends, friendPoints } from '../domain/friendsFraming';
+import { cityRegion, type MapRegion } from '../domain/region';
 import type { HighlightTarget } from '../useVenueFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
@@ -57,6 +58,22 @@ function useLocate(
   };
 }
 
+// Once per city, as soon as the friends' venues are known: zoom out so all of them are on screen (Luca, Dec 2026).
+// Adjusted while rendering (no effect); later updates of the layers never move the camera again.
+function useFriendsFraming(
+  city: MapCity | null,
+  layers: MapLayers,
+  setFocus: (focus: MapFocus) => void,
+) {
+  const [framedCity, setFramedCity] = useState<string | null>(null);
+  if (!city || framedCity === city.slug) return;
+  const points = friendPoints(layers);
+  if (points.length === 0) return;
+  setFramedCity(city.slug);
+  const framing = framingWithFriends(cityRegion(city), points);
+  if (framing) setFocus(framing);
+}
+
 // The map fills the screen: title on top, round buttons on the right, the carousel and the optional legend below.
 export function MapStage({
   city,
@@ -84,6 +101,7 @@ export function MapStage({
     setSeenFocus(venueFocus);
     if (venueFocus) setFocus(venueFocus);
   }
+  useFriendsFraming(city, layers, setFocus);
   const locate = useLocate(you, setFocus, onEnableLocation);
   // The map stays full screen behind the floating tab bar; carousel and attribution sit above it.
   const tabInset = useTabBarInset();
