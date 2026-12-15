@@ -1604,7 +1604,13 @@ export type Database = {
       };
       declare_at_place: { Args: { p_google_place_id: string; p_intent: string }; Returns: string };
       declare_at_spot: {
-        Args: { p_intent: string; p_lat: number; p_lng: number; p_name: string };
+        Args: {
+          p_audience?: string;
+          p_intent: string;
+          p_lat: number;
+          p_lng: number;
+          p_name: string;
+        };
         Returns: {
           declaration_id: string;
           venue_id: string;

@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { MonoLabel } from '@/components/ui/MonoLabel';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
@@ -13,6 +14,7 @@ import type { LatLng } from '@/features/profile/domain/coarsen';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { spacing } from '@/theme/tokens';
 
+import type { SpotAudience } from '../api';
 import { SPOT_NAME_MAX, validateSpotName } from '../domain/spotName';
 import { useDeclareAtSpot } from '../hooks';
 
@@ -38,6 +40,8 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const declare = useDeclareAtSpot();
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  // Friends first: the Miro feedback asked for nights among friends; the city is an explicit choice.
+  const [audience, setAudience] = useState<SpotAudience>('friends');
   const check = validateSpotName(name);
   const nameError = submitted && check !== 'ok' ? t(`nameError.${check}`) : undefined;
   const serverCode = rpcErrorCodeOf(declare.error);
@@ -45,7 +49,7 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const choose = (intent: Intent) => {
     setSubmitted(true);
     if (check !== 'ok') return;
-    declare.mutate({ ...point, name, intent }, { onSuccess: onClose });
+    declare.mutate({ ...point, name, intent, audience }, { onSuccess: onClose });
   };
 
   return (
@@ -62,8 +66,16 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
         autoCapitalize="sentences"
         returnKeyType="done"
       />
+      <SegmentedControl
+        options={[
+          { value: 'friends', label: t('sheet.audienceFriends'), tone: 'going' },
+          { value: 'city', label: t('sheet.audienceCity'), tone: 'maybe' },
+        ]}
+        value={audience}
+        onChange={setAudience}
+      />
       <Text variant="body12" color="textSecondary">
-        {t('sheet.visibility')}
+        {audience === 'friends' ? t('sheet.visibilityFriends') : t('sheet.visibilityCity')}
       </Text>
       {serverCode ? (
         <Text variant="body13" color="error">

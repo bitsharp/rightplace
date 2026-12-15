@@ -30,7 +30,7 @@ describe('SpotSheet', () => {
     await renderSheet();
     expect(screen.getByText('spots:sheet.title')).toBeOnTheScreen();
     expect(screen.getByLabelText('spots:sheet.nameLabel')).toBeOnTheScreen();
-    expect(screen.getByText('spots:sheet.visibility')).toBeOnTheScreen();
+    expect(screen.getByText('spots:sheet.visibilityFriends')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'spots:sheet.going' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'spots:sheet.maybe' })).toBeOnTheScreen();
   });
@@ -65,7 +65,18 @@ describe('SpotSheet', () => {
       p_lng: POINT.lng,
       p_name: 'Casa di Anna',
       p_intent: 'going',
+      p_audience: 'friends',
     });
+  });
+
+  it('di default la serata è solo per gli amici; si può aprire a tutta la città', async () => {
+    await renderSheet();
+    await fireEvent.press(screen.getByText('spots:sheet.audienceCity'));
+    expect(screen.getByText('spots:sheet.visibilityCity')).toBeOnTheScreen();
+    await typeName('Casa di Anna');
+    await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
+    await waitFor(() => expect(declareCalls()).toHaveLength(1));
+    expect(declareCalls()[0]?.[1]).toMatchObject({ p_audience: 'city' });
   });
 
   it('FORSE dichiara con intento maybe', async () => {

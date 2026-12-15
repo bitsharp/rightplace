@@ -8,7 +8,16 @@ const declaredSchema = z.object({ venue_id: z.string(), declaration_id: z.string
 
 export type SpotDeclaration = { venueId: string; declarationId: string };
 
-type DeclareAtSpotInput = { lat: number; lng: number; name: string; intent: Intent };
+// Who sees the night (Miro, Dec 2026): the whole city, or only the author's accepted followers (principle 6).
+export type SpotAudience = 'friends' | 'city';
+
+type DeclareAtSpotInput = {
+  lat: number;
+  lng: number;
+  name: string;
+  intent: Intent;
+  audience: SpotAudience;
+};
 
 // The server rounds the point to ~10 m, validates the name, enforces one spot per night and the city radius.
 // The author is stored there and never comes back.
@@ -18,6 +27,7 @@ export async function declareAtSpot(input: DeclareAtSpotInput): Promise<SpotDecl
     p_lng: input.lng,
     p_name: input.name.trim(),
     p_intent: input.intent,
+    p_audience: input.audience,
   });
   const row = z.array(declaredSchema).parse(data)[0];
   if (!row) throw new RpcError('UNKNOWN');

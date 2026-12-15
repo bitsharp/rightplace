@@ -37,3 +37,7 @@ Alle 06:00 lo spot sparisce dalla mappa (filtro). La riga viene cancellata da `p
 ## Client
 
 `src/features/spots`: dominio puro (`spotName`, `longPress`), `useSpotLongPress` (macchina a stati su `onTouchStart/Move/End` del contenitore della mappa: pan e pinch non interferiscono), `SpotPressSurface` + anello di avanzamento, `SpotSheet`. Il gesto non è verificabile in Jest su device: va provato a mano su iOS e Android.
+
+## Serata solo amici (Miro, dic 2026)
+
+Nello sheet si sceglie **Solo amici** (default) o **Tutta la città**: `declare_at_spot(..., p_audience)` salva `venues.spot_audience` (`friends` | `city`, solo per spot `source = 'user'`). Uno spot solo amici è aperto (`private.spot_open_to`) solo all'autore, ai suoi follower **accettati** senza blocco (principio 6) e a chi lo ha già dichiarato: per tutti gli altri non esiste su mappa (entrambe le viste), scheda, statistiche, consigliato e `declare` (`NOT_FOUND` / `VENUE_NOT_ACTIVE`). Ridichiarando lo stesso spot l'autore può cambiare pubblico. Limite noto: il nome dello spot può comparire come "dove va stasera" a chi segue un partecipante ma non l'autore (`user_tonight_venue`), senza però poter aprire la scheda.
