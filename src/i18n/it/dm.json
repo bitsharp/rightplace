@@ -39,5 +39,11 @@
   "profile": {
     "message": "Messaggio",
     "openError": "Non riusciamo ad aprire la conversazione."
+  },
+  "search": {
+    "label": "Cerca un amico",
+    "placeholder": "Scrivi un @tag",
+    "empty": "Nessun amico con questo nome. Puoi scrivere solo a chi segui o ti segue.",
+    "a11yWrite": "Scrivi a {{handle}}"
   }
 }
