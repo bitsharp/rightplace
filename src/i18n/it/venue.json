@@ -120,7 +120,8 @@
   },
   "cover": {
     "caption": "Foto da Google Maps",
-    "open": "Apri la foto del locale a schermo intero"
+    "open": "Apri la foto del locale a schermo intero",
+    "banner": "Foto della serata"
   },
   "website": {
     "label": "Sito web",

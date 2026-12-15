@@ -92,6 +92,20 @@ describe('VenueCarouselCard', () => {
     expect(screen.getByTestId('carousel-photo')).toBeOnTheScreen();
   });
 
+  it('uno spot con la foto banner la mostra nella card (Miro, dic 2026)', async () => {
+    await render(
+      <VenueCarouselCard
+        {...props}
+        bannerUrl="https://signed.test/s1"
+        item={item({ kind: 'spot' })}
+      />,
+    );
+    expect(screen.getByTestId('carousel-photo').props.source).toEqual([
+      { uri: 'https://signed.test/s1' },
+    ]);
+    expect(screen.getByLabelText('venue:cover.banner')).toBeOnTheScreen();
+  });
+
   it('il tap passa la card a onPress', async () => {
     const onPress = jest.fn();
     const shown = item();

@@ -19,6 +19,8 @@ type Props = {
   item: CarouselItem;
   // Cover photo from the venue catalog (third party, switchable server-side); null shows the illustration.
   photoUrl: string | null;
+  // Banner of a night created by a user (signed URL); used only when there is no catalog photo.
+  bannerUrl?: string | null;
   // The ~500 m cell, only when the location toggle is on (principle 3).
   you: LatLng | null;
   // Signed photos of the friends going (one batch per screen); a missing one draws the initial.
@@ -92,12 +94,13 @@ function Friends({ item, urls }: Pick<Props, 'item' | 'urls'>) {
   );
 }
 
-export function VenueCarouselCard({ item, photoUrl, you, urls, onPress }: Props) {
+export function VenueCarouselCard({ item, photoUrl, bannerUrl = null, you, urls, onPress }: Props) {
   const { t, i18n } = useTranslation('map');
   const { width } = useWindowDimensions();
   const detail = useDetailText()(item);
   const label = t(LABEL_KEY[item.category]);
   const km = shownDistanceKm(you, item.point);
+  const catalogUrl = photoUrl ?? item.photoUrl;
   const a11y =
     item.category === 'own' && item.intent
       ? t('cards.own.a11y', { venue: item.name, intent: t(`own.${item.intent}`) })
@@ -110,7 +113,8 @@ export function VenueCarouselCard({ item, photoUrl, you, urls, onPress }: Props)
       style={[styles.card, { width: cardWidth(width), borderColor: borderOf(item) }]}
     >
       <VenueCoverImage
-        url={photoUrl ?? item.photoUrl}
+        url={catalogUrl ?? bannerUrl}
+        origin={catalogUrl ? 'catalog' : 'user'}
         kind={item.kind ?? 'club'}
         photoTestID="carousel-photo"
         style={styles.cover}
