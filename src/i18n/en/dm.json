@@ -3,7 +3,8 @@
   "tabs": {
     "nights": "Nights",
     "messages": "Messages",
-    "a11y": "Night chat or direct messages"
+    "a11y": "Night chat or direct messages",
+    "withUnread": "{{label}} · {{count}}"
   },
   "inbox": {
     "empty": "No conversations yet. To write to a friend, open their profile and tap Message.",

@@ -16,6 +16,9 @@ import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { TourOverlay } from '@/features/tour/components/TourOverlay';
 import { colors, spacing } from '@/theme/tokens';
 
+import { useDmUnreadCount } from '@/features/dm/hooks';
+import { useUnreadRoomIds } from '@/features/notifications/hooks';
+
 import { RoomRow } from '../components/RoomRow';
 import { useMyChatRooms } from '../hooks';
 
@@ -53,13 +56,25 @@ function ChatSections({ section, onSectionChange }: SectionsProps) {
   const { t: tDm } = useTranslation('dm');
   const router = useRouter();
   const rooms = useMyChatRooms();
+  const unreadRooms = useUnreadRoomIds();
+  const unreadDms = useDmUnreadCount();
+  const withCount = (label: string, count: number) =>
+    count > 0 ? tDm('tabs.withUnread', { label, count }) : label;
   return (
     <>
       <TourAnchor id="chat.night">
         <SegmentedControl
           options={[
-            { value: 'nights', label: tDm('tabs.nights'), tone: 'going' },
-            { value: 'messages', label: tDm('tabs.messages'), tone: 'going' },
+            {
+              value: 'nights',
+              label: withCount(tDm('tabs.nights'), unreadRooms.size),
+              tone: 'going',
+            },
+            {
+              value: 'messages',
+              label: withCount(tDm('tabs.messages'), unreadDms),
+              tone: 'going',
+            },
           ]}
           value={section}
           onChange={onSectionChange}
@@ -75,6 +90,7 @@ function ChatSections({ section, onSectionChange }: SectionsProps) {
             <RoomRow
               key={room.roomId}
               room={room}
+              unread={unreadRooms.has(room.roomId)}
               onPress={(roomId) =>
                 router.push({ pathname: '/night/[id]/chat', params: { id: roomId } })
               }

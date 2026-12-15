@@ -20,7 +20,8 @@
     "friendsInside_other": "{{count}} friends inside",
     "noMessages": "No messages from your friends yet",
     "photoMessage": "sent a photo",
-    "lastMessage": "{{handle}}: {{text}}"
+    "lastMessage": "{{handle}}: {{text}}",
+    "unread": "Unread"
   },
   "composer": {
     "placeholder": "Write to the friends who are going",
