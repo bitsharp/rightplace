@@ -26,6 +26,7 @@ async function open(
   onToggleLike = jest.fn(),
   onClose = jest.fn(),
   onReply = jest.fn(),
+  onDelete = jest.fn(),
 ) {
   const { Wrapper } = createQueryWrapper();
   await render(
@@ -35,10 +36,11 @@ async function open(
       onDone={jest.fn()}
       onToggleLike={onToggleLike}
       onReply={onReply}
+      onDelete={onDelete}
     />,
     { wrapper: Wrapper },
   );
-  return { onToggleLike, onClose, onReply };
+  return { onToggleLike, onClose, onReply, onDelete };
 }
 
 describe('MessageActionsSheet: Rispondi', () => {
@@ -73,5 +75,23 @@ describe('MessageActionsSheet: Mi piace', () => {
     await open(message({ kind: 'photo', text: null, isMine: true }));
     expect(screen.getByText('chat:actions.like')).toBeOnTheScreen();
     expect(screen.queryByText('chat:actions.copyText')).toBeNull();
+  });
+});
+
+describe('MessageActionsSheet: Elimina', () => {
+  it('sul mio messaggio "Elimina" chiede conferma e poi lo cancella', async () => {
+    const onDelete = jest.fn();
+    const onClose = jest.fn();
+    await open(message({ isMine: true, userId: 'me' }), jest.fn(), onClose, jest.fn(), onDelete);
+    await fireEvent.press(screen.getByText('chat:actions.delete'));
+    expect(onDelete).not.toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('button', { name: 'ui:messageDelete.confirm' }));
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('sul messaggio di un altro non c’è "Elimina"', async () => {
+    await open(message());
+    expect(screen.queryByText('chat:actions.delete')).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { DeleteMessageConfirm } from '@/components/app/DeleteMessageConfirm';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -12,7 +13,7 @@ import { spacing } from '@/theme/tokens';
 import type { DmMessage } from '../domain/messages';
 import { useBlockDmUser, useReportDm } from '../hooks';
 
-export type DmNotice = 'reported' | 'blocked';
+export type DmNotice = 'reported' | 'blocked' | 'deleteFailed';
 
 type Props = {
   message: DmMessage | null;
@@ -20,11 +21,20 @@ type Props = {
   onClose: () => void;
   onDone: (notice: DmNotice) => void;
   onReply: (message: DmMessage) => void;
+  // Mine only: delete it for both people (after a confirmation).
+  onDelete: (message: DmMessage) => void;
 };
 
 // Long press on a message: copy (mine too) and, on the other person's, the moderation entry points
 // (principle 7): block asks for confirmation, report does not.
-export function DmMessageActionsSheet({ message, handle, onClose, onDone, onReply }: Props) {
+export function DmMessageActionsSheet({
+  message,
+  handle,
+  onClose,
+  onDone,
+  onReply,
+  onDelete,
+}: Props) {
   return (
     <Sheet visible={message !== null} onClose={onClose}>
       {message ? (
@@ -35,6 +45,7 @@ export function DmMessageActionsSheet({ message, handle, onClose, onDone, onRepl
           onClose={onClose}
           onDone={onDone}
           onReply={onReply}
+          onDelete={onDelete}
         />
       ) : null}
     </Sheet>
@@ -43,13 +54,24 @@ export function DmMessageActionsSheet({ message, handle, onClose, onDone, onRepl
 
 type ActionsProps = Omit<Props, 'message'> & { message: DmMessage };
 
-function Actions({ message, handle, onClose, onDone, onReply }: ActionsProps) {
-  const [confirming, setConfirming] = useState(false);
+function Actions({ message, handle, onClose, onDone, onReply, onDelete }: ActionsProps) {
+  const [confirming, setConfirming] = useState<'block' | 'delete' | null>(null);
   const finish = (notice: DmNotice) => {
     onClose();
     onDone(notice);
   };
-  if (confirming) {
+  if (confirming === 'delete') {
+    return (
+      <DeleteMessageConfirm
+        onConfirm={() => {
+          onDelete(message);
+          onClose();
+        }}
+        onCancel={onClose}
+      />
+    );
+  }
+  if (confirming === 'block') {
     return (
       <BlockConfirm
         message={message}
@@ -65,7 +87,8 @@ function Actions({ message, handle, onClose, onDone, onReply }: ActionsProps) {
       handle={handle}
       onClose={onClose}
       onReported={() => finish('reported')}
-      onBlock={() => setConfirming(true)}
+      onBlock={() => setConfirming('block')}
+      onDelete={() => setConfirming('delete')}
       onReply={onReply}
     />
   );
@@ -74,9 +97,18 @@ function Actions({ message, handle, onClose, onDone, onReply }: ActionsProps) {
 type ChoicesProps = Pick<ActionsProps, 'message' | 'handle' | 'onClose' | 'onReply'> & {
   onReported: () => void;
   onBlock: () => void;
+  onDelete: () => void;
 };
 
-function Choices({ message, handle, onClose, onReported, onBlock, onReply }: ChoicesProps) {
+function Choices({
+  message,
+  handle,
+  onClose,
+  onReported,
+  onBlock,
+  onDelete,
+  onReply,
+}: ChoicesProps) {
   const { t } = useTranslation('dm');
   const report = useReportDm();
   return (
@@ -102,7 +134,9 @@ function Choices({ message, handle, onClose, onReported, onBlock, onReply }: Cho
           onClose();
         }}
       />
-      {message.isMine ? null : (
+      {message.isMine ? (
+        <Button label={t('actions.delete')} variant="ghost" onPress={onDelete} />
+      ) : (
         <>
           <Button
             label={t('actions.report')}

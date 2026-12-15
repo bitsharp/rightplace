@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { startRoomConnection } from '@/features/chat/roomConnection';
+import { withoutMessage } from '@/lib/messages/useOptimisticDelete';
 
 import { appendDm, type DmMessage } from './domain/messages';
 import { DM_THREADS_KEY, DM_UNREAD_KEY, dmMessagesKey } from './keys';
@@ -28,6 +29,12 @@ export function useDmRealtime(threadId: string, meId: string) {
           );
         void queryClient.invalidateQueries({ queryKey: DM_THREADS_KEY });
         void queryClient.invalidateQueries({ queryKey: DM_UNREAD_KEY });
+      },
+      onDelete: (messageId) => {
+        const list = queryClient.getQueryData<DmMessage[]>(key);
+        if (!list?.some((message) => message.id === messageId)) return;
+        queryClient.setQueryData<DmMessage[]>(key, withoutMessage(list, messageId));
+        void queryClient.invalidateQueries({ queryKey: DM_THREADS_KEY });
       },
       onRecovered: () => void queryClient.invalidateQueries({ queryKey: key }),
     });

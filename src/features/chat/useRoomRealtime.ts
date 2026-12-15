@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { withoutMessage } from '@/lib/messages/useOptimisticDelete';
+
 import { appendMessage, type ChatMessage } from './domain/messages';
 import { roomMessagesKey } from './keys';
 import { parseInsertedMessage, type RealtimePerson } from './realtime';
@@ -44,6 +46,8 @@ export function useRoomRealtime(roomId: string, me: RealtimePerson) {
           LIKE_RELOAD_MS,
         );
       },
+      onDelete: (messageId) =>
+        queryClient.setQueryData<ChatMessage[]>(key, (list) => withoutMessage(list, messageId)),
       onRecovered: () => void queryClient.invalidateQueries({ queryKey: key }),
     });
     const appState = AppState.addEventListener('change', (state) => {

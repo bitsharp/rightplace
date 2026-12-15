@@ -41,7 +41,22 @@ describe('useDmRealtime', () => {
     expect(fakeSupabase.channel).toHaveBeenCalledWith('dm:t1');
     expect(fakeChannels[0]?.filters).toEqual([
       { event: 'INSERT', schema: 'public', table: 'dm_messages', filter: 'thread_id=eq.t1' },
+      { event: 'DELETE', schema: 'public', table: 'dm_messages' },
     ]);
+  });
+
+  it('un messaggio cancellato dal mittente sparisce e la casella si aggiorna', async () => {
+    const { client } = await setup();
+    const invalidate = jest.spyOn(client, 'invalidateQueries');
+    fakeChannels[0]?.emitDelete({ id: known.id });
+    expect(client.getQueryData<DmMessage[]>(dmMessagesKey('t1'))).toEqual([]);
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: DM_THREADS_KEY });
+  });
+
+  it('la cancellazione di un messaggio di un’altra conversazione non cambia nulla', async () => {
+    const { client } = await setup();
+    fakeChannels[0]?.emitDelete({ id: 'altrove' });
+    expect(client.getQueryData<DmMessage[]>(dmMessagesKey('t1'))).toEqual([known]);
   });
 
   it('un nuovo messaggio entra in cache e invalida casella e badge', async () => {

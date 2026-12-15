@@ -107,6 +107,11 @@ const likerSchema = z.object({ user_id: z.string(), handle: z.string(), created_
 
 export type MessageLikeResult = { likeCount: number; likedByMe: boolean };
 
+// Only the author: the message, its likes and its photo go for everyone (MESSAGE_NOT_FOUND otherwise).
+export async function deleteChatMessage(messageId: string): Promise<void> {
+  await callRpc<unknown>('delete_chat_message', { p_message_id: messageId });
+}
+
 // Members of a live room who may see the author; the server answers MESSAGE_NOT_FOUND to anyone else.
 export async function setChatMessageLike(
   messageId: string,

@@ -64,11 +64,17 @@ export function DmThreadScreen({ threadId, handle, userId }: Props) {
           )}
         </ComposerDock>
       </KeyboardAvoidingView>
-      {notice ? <Toast tone="success" message={t(`actions.${notice}`)} /> : null}
+      {notice ? (
+        <Toast
+          tone={notice === 'deleteFailed' ? 'info' : 'success'}
+          message={t(`actions.${notice}`)}
+        />
+      ) : null}
       <DmMessageActionsSheet
         message={screen.selected}
         handle={screen.handle}
         onReply={screen.startReply}
+        onDelete={(message) => screen.deleteMessage(message, () => setNotice('deleteFailed'))}
         onClose={() => screen.select(null)}
         onDone={(done) => {
           setNotice(done);

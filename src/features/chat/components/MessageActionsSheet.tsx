@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { DeleteMessageConfirm } from '@/components/app/DeleteMessageConfirm';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
@@ -12,7 +13,7 @@ import { spacing } from '@/theme/tokens';
 import type { ChatMessage } from '../domain/messages';
 import { useBlockChatUser, useReportChatMessage } from '../hooks';
 
-export type MessageNotice = 'reported' | 'blocked' | 'likeFailed';
+export type MessageNotice = 'reported' | 'blocked' | 'likeFailed' | 'deleteFailed';
 
 type Props = {
   message: ChatMessage | null;
@@ -20,11 +21,20 @@ type Props = {
   onDone: (notice: MessageNotice) => void;
   onToggleLike: (message: ChatMessage) => void;
   onReply: (message: ChatMessage) => void;
+  // Mine only: delete it for everyone (after a confirmation).
+  onDelete: (message: ChatMessage) => void;
 };
 
 // Long press on a message: like, copy its text (mine too) and, on other people's, the moderation entry point
 // (principle 7): block asks for confirmation, report does not.
-export function MessageActionsSheet({ message, onClose, onDone, onToggleLike, onReply }: Props) {
+export function MessageActionsSheet({
+  message,
+  onClose,
+  onDone,
+  onToggleLike,
+  onReply,
+  onDelete,
+}: Props) {
   return (
     <Sheet visible={message !== null} onClose={onClose}>
       {message ? (
@@ -35,6 +45,7 @@ export function MessageActionsSheet({ message, onClose, onDone, onToggleLike, on
           onDone={onDone}
           onToggleLike={onToggleLike}
           onReply={onReply}
+          onDelete={onDelete}
         />
       ) : null}
     </Sheet>
@@ -47,21 +58,34 @@ function Actions({
   onDone,
   onToggleLike,
   onReply,
+  onDelete,
 }: Props & { message: ChatMessage }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useState<'block' | 'delete' | null>(null);
   const finish = (notice: MessageNotice) => {
     onClose();
     onDone(notice);
   };
-  if (confirming) {
+  if (confirming === 'block') {
     return <BlockConfirm message={message} onClose={onClose} onBlocked={() => finish('blocked')} />;
+  }
+  if (confirming === 'delete') {
+    return (
+      <DeleteMessageConfirm
+        onConfirm={() => {
+          onDelete(message);
+          onClose();
+        }}
+        onCancel={onClose}
+      />
+    );
   }
   return (
     <Choices
       message={message}
       onClose={onClose}
       onReported={() => finish('reported')}
-      onBlock={() => setConfirming(true)}
+      onBlock={() => setConfirming('block')}
+      onDelete={() => setConfirming('delete')}
       onToggleLike={onToggleLike}
       onReply={onReply}
     />
@@ -73,11 +97,20 @@ type ChoicesProps = {
   onClose: () => void;
   onReported: () => void;
   onBlock: () => void;
+  onDelete: () => void;
   onToggleLike: (message: ChatMessage) => void;
   onReply: (message: ChatMessage) => void;
 };
 
-function Choices({ message, onClose, onReported, onBlock, onToggleLike, onReply }: ChoicesProps) {
+function Choices({
+  message,
+  onClose,
+  onReported,
+  onBlock,
+  onDelete,
+  onToggleLike,
+  onReply,
+}: ChoicesProps) {
   const { t } = useTranslation('chat');
   const report = useReportChatMessage();
   const copyable = message.kind === 'text' && Boolean(message.text);
@@ -114,7 +147,9 @@ function Choices({ message, onClose, onReported, onBlock, onToggleLike, onReply 
           }}
         />
       ) : null}
-      {message.isMine ? null : (
+      {message.isMine ? (
+        <Button label={t('actions.delete')} variant="ghost" onPress={onDelete} />
+      ) : (
         <>
           <Button
             label={t('actions.report')}

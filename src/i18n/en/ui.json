@@ -157,5 +157,11 @@
   "avatar": {
     "enlarge": "Enlarge photo",
     "enlargeHint": "Press and hold to enlarge the profile photo"
+  },
+  "messageDelete": {
+    "title": "Delete this message?",
+    "body": "It disappears for everyone, leaving no trace in the chat.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
   }
 }

@@ -7,15 +7,18 @@ import { useAuthStore } from '@/features/auth/store/authStore';
 import { useFollowing } from '@/features/friends/hooks';
 import { useMarkRoomRead } from '@/features/notifications/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
+import { useOptimisticDelete } from '@/lib/messages/useOptimisticDelete';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
 
 import { chatExpiryHours } from './domain/ttl';
 import { mentionableHandles } from './domain/mentions';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 
+import { deleteChatMessage } from './api';
 import type { ChatMessage } from './domain/messages';
 import { replyTargetOf, type ReplyTarget } from './domain/replyQuote';
 import { usePhotoUrls, useMyChatRooms, useRoomMessages, useSendMessage } from './hooks';
+import { roomMessagesKey } from './keys';
 import { useToggleMessageLike } from './likeHooks';
 import { useFollowByHandle } from './useFollowByHandle';
 import { useRoomRealtime } from './useRoomRealtime';
@@ -58,6 +61,7 @@ export function useNightChatScreen(roomId: string) {
   // The message the next text will answer; sending (or the ✕) drops it.
   const [replyingTo, setReplyingTo] = useState<ReplyTarget | null>(null);
   const likes = useToggleMessageLike(roomId);
+  const remove = useOptimisticDelete<ChatMessage>(roomMessagesKey(roomId), deleteChatMessage);
   const follow = useFollowByHandle();
   // Same photos, same order as the "FOTO DELLA SERATA" strip.
   const viewer = usePhotoViewerState(
@@ -101,6 +105,9 @@ export function useNightChatScreen(roomId: string) {
         { messageId: message.id, liked: !(message.likedByMe ?? false) },
         { onError: onFailed },
       ),
+    // Mine only (the server checks): gone from the list at once, back with `onFailed` if refused.
+    deleteMessage: (message: ChatMessage, onFailed: () => void) =>
+      remove.mutate(message.id, { onError: onFailed }),
     requestedHandles: follow.requested,
     follow: follow.follow,
     goBack: () => (router.canGoBack() ? router.back() : router.replace('/chat')),

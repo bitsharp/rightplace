@@ -124,6 +124,11 @@ export async function fetchDmUnreadCount(): Promise<number> {
   }
 }
 
+// Only the sender: the message goes for both people (MESSAGE_NOT_FOUND otherwise).
+export async function deleteDm(messageId: string): Promise<void> {
+  await callRpc<unknown>('delete_dm', { p_message_id: messageId });
+}
+
 // Moderation (principle 7): the report goes to moderators only; the server accepts it from thread members.
 export async function reportDm(messageId: string, reason?: string): Promise<void> {
   await callRpc<unknown>('report', {

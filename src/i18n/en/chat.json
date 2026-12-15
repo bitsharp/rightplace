@@ -46,7 +46,9 @@
     "like": "Like",
     "unlike": "Unlike",
     "likeFailed": "We couldn't send your like. Try again.",
-    "reply": "Reply"
+    "reply": "Reply",
+    "delete": "Delete",
+    "deleteFailed": "Could not delete the message. Try again."
   },
   "back": "Back",
   "likes_one": "{{count}} like",

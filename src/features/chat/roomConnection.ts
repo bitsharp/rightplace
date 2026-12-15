@@ -1,3 +1,5 @@
+import { z } from 'zod';
+
 import { supabase } from '@/lib/supabase';
 
 import { backoffMs } from './realtime';
@@ -9,6 +11,8 @@ type Options = {
   roomId: string;
   source?: Source;
   onInsert: (row: unknown) => void;
+  // The author deleted a message (any room: a DELETE carries only the id, so the caller checks its own list).
+  onDelete?: (messageId: string) => void;
   // Night chat only: a like was added or removed in this room. Realtime applies the table policy per subscriber, so it
   // only reaches people who may see the message and the person who liked; the data itself is re-read through the RPC.
   onLikeChange?: () => void;
@@ -55,7 +59,7 @@ class RoomChannel implements RoomConnection {
 
   private open() {
     const mine = ++this.generation;
-    const { roomId, onInsert, onLikeChange } = this.options;
+    const { roomId, onInsert, onLikeChange, onDelete } = this.options;
     const { table, column, channel } = this.options.source ?? {
       table: 'chat_messages',
       column: 'room_id',
@@ -84,7 +88,17 @@ class RoomChannel implements RoomConnection {
           () => onLikeChange(),
         )
       : inserts;
-    this.channel = withLikes.subscribe((status) => this.onStatus(mine, status));
+    const withDeletes = onDelete
+      ? withLikes.on(
+          'postgres_changes',
+          { event: 'DELETE', schema: 'public', table },
+          (payload) => {
+            const id = deletedId(payload.old);
+            if (id) onDelete(id);
+          },
+        )
+      : withLikes;
+    this.channel = withDeletes.subscribe((status) => this.onStatus(mine, status));
   }
 
   private onStatus(generation: number, status: Status) {
@@ -103,6 +117,11 @@ class RoomChannel implements RoomConnection {
       this.open();
     }, backoffMs(this.attempt++));
   }
+}
+
+function deletedId(old: unknown): string | null {
+  const parsed = z.object({ id: z.string() }).safeParse(old);
+  return parsed.success ? parsed.data.id : null;
 }
 
 export function startRoomConnection(options: Options): RoomConnection {

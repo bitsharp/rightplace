@@ -34,7 +34,9 @@
     "blocked": "User blocked.",
     "copyText": "Copy text",
     "copyTitle": "Message actions",
-    "reply": "Reply"
+    "reply": "Reply",
+    "delete": "Delete",
+    "deleteFailed": "Could not delete the message. Try again."
   },
   "profile": {
     "message": "Message",

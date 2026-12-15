@@ -1611,6 +1611,8 @@ export type Database = {
         }[];
       };
       decline_follow: { Args: { p_follower_id: string }; Returns: undefined };
+      delete_chat_message: { Args: { p_message_id: string }; Returns: undefined };
+      delete_dm: { Args: { p_message_id: string }; Returns: undefined };
       delete_my_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       delete_post: { Args: { p_post_id: string }; Returns: undefined };
       delete_post_comment: { Args: { p_comment_id: string }; Returns: undefined };

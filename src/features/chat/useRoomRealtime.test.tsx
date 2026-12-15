@@ -65,7 +65,21 @@ describe('useRoomRealtime', () => {
     expect(fakeChannels[0]?.filters).toEqual([
       { event: 'INSERT', schema: 'public', table: 'chat_messages', filter: 'room_id=eq.r1' },
       { event: '*', schema: 'public', table: 'chat_message_likes', filter: 'room_id=eq.r1' },
+      // a DELETE cannot be filtered by room: it carries only the id
+      { event: 'DELETE', schema: 'public', table: 'chat_messages' },
     ]);
+  });
+
+  it('un messaggio cancellato dall’autore sparisce dalla lista', async () => {
+    const { client } = await setup();
+    fakeChannels[0]?.emitDelete({ id: 'old-amico' });
+    expect(cached(client)).toEqual([]);
+  });
+
+  it('una cancellazione di un messaggio di un’altra stanza non cambia nulla', async () => {
+    const { client } = await setup();
+    fakeChannels[0]?.emitDelete({ id: 'altrove' });
+    expect(cached(client)).toHaveLength(1);
   });
 
   it('un like (o un like tolto) in arrivo ricarica i messaggi una volta sola, anche a raffica', async () => {

@@ -7,9 +7,12 @@ import { useMyProfile } from '@/features/profile/hooks';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 
-import { dmErrorOf } from './api';
+import { useOptimisticDelete } from '@/lib/messages/useOptimisticDelete';
+
+import { deleteDm, dmErrorOf } from './api';
 import type { DmMessage } from './domain/messages';
 import { useDmMessages, useDmThreads, useMarkDmRead, useSendDm } from './hooks';
+import { dmMessagesKey } from './keys';
 import { useDmRealtime } from './useDmRealtime';
 
 type Hint = { handle?: string; userId?: string };
@@ -28,6 +31,7 @@ export function useDmThreadScreen(threadId: string, hint: Hint) {
   useDmRealtime(threadId, meId);
   const sender = useSendDm(threadId, meId);
   const markRead = useMarkDmRead();
+  const remove = useOptimisticDelete<DmMessage>(dmMessagesKey(threadId), deleteDm);
   const avatars = useAvatarUrls([userId ?? undefined]);
   const [selected, setSelected] = useState<DmMessage | null>(null);
   // The message the next text answers; a successful send (or the ✕) drops it, a failed one keeps it.
@@ -47,6 +51,9 @@ export function useDmThreadScreen(threadId: string, hint: Hint) {
     (markRead.isError && dmErrorOf(markRead.error) === 'NOT_LINKED');
 
   return {
+    // Mine only (the server checks): gone at once, back with `onFailed` if refused.
+    deleteMessage: (message: DmMessage, onFailed: () => void) =>
+      remove.mutate(message.id, { onError: onFailed }),
     handle,
     avatarPhoto: avatarPhotoFor(avatars, userId),
     messages: loaded.messages,
