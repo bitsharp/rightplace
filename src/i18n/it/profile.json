@@ -150,7 +150,10 @@
   },
   "posts": {
     "emptyMine": "I tuoi post del giorno dopo compaiono qui per 7 giorni.",
-    "loadError": "Non riusciamo a caricare i post. Tira giù per riprovare."
+    "loadError": "Non riusciamo a caricare i post. Tira giù per riprovare.",
+    "inviteTitle": "Ancora nessun post",
+    "inviteCta": "Pubblica una foto",
+    "inviteNeedsNight": "Dichiara dove vai stasera: il giorno dopo potrai pubblicare foto e racconti della serata."
   },
   "edit": {
     "title": "Modifica profilo"
