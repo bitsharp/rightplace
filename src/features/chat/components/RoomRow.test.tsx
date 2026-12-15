@@ -65,4 +65,17 @@ describe('RoomRow', () => {
     await fireEvent.press(screen.getByText('Arena Club'));
     expect(onPress).toHaveBeenCalledWith('r1');
   });
+
+  it('una chat con messaggi non letti ha il pallino "da leggere"', async () => {
+    await render(<RoomRow room={room()} unread onPress={jest.fn()} />);
+    expect(screen.getByTestId('room-unread-dot')).toHaveProp(
+      'accessibilityLabel',
+      'chat:list.unread',
+    );
+  });
+
+  it('una chat già letta non ha il pallino', async () => {
+    await render(<RoomRow room={room()} onPress={jest.fn()} />);
+    expect(screen.queryByTestId('room-unread-dot')).toBeNull();
+  });
 });

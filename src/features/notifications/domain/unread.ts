@@ -15,20 +15,24 @@ export function latestInstant(values: readonly string[]): string | null {
   );
 }
 
-// Rooms whose last VISIBLE message is someone else's and newer than my local "last read".
+// A room whose last VISIBLE message is someone else's and newer than my local "last read".
 // Visibility is already decided by the server (get_my_chat_rooms), so strangers never count.
+export function isRoomUnread(
+  room: RoomSummary,
+  readAt: string | undefined,
+  myHandle: string,
+): boolean {
+  if (room.lastAt === null || room.lastHandle === null || room.lastHandle === myHandle)
+    return false;
+  return readAt === undefined || isLater(room.lastAt, readAt);
+}
+
 export function unreadRooms(
   rooms: readonly RoomSummary[],
   lastReadAt: Readonly<Record<string, string>>,
   myHandle: string,
 ): number {
-  return rooms.filter((room) => {
-    if (room.lastAt === null || room.lastHandle === null || room.lastHandle === myHandle) {
-      return false;
-    }
-    const readAt = lastReadAt[room.roomId];
-    return readAt === undefined || isLater(room.lastAt, readAt);
-  }).length;
+  return rooms.filter((room) => isRoomUnread(room, lastReadAt[room.roomId], myHandle)).length;
 }
 
 export function unseenActivity(

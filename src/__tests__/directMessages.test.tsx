@@ -47,7 +47,12 @@ describe('Messaggi diretti nel tab Chat', () => {
       mark_dm_read: null,
     });
     await renderApp('ready', '/chat');
-    await fireEvent.press(await screen.findByRole('button', { name: 'dm:tabs.messages' }));
+    // one unread conversation: the segment says how many
+    await fireEvent.press(
+      await screen.findByRole('button', {
+        name: 'dm:tabs.withUnread({"label":"dm:tabs.messages","count":1})',
+      }),
+    );
     await fireEvent.press(await screen.findByText('@volpe.viola'));
     expect(await screen.findByRole('header', { name: '@volpe.viola' })).toBeOnTheScreen();
     expect(screen.getByText('dm:thread.banner')).toBeOnTheScreen();

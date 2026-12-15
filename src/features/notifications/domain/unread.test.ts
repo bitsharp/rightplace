@@ -1,4 +1,4 @@
-import { latestInstant, unreadRooms, unseenActivity } from './unread';
+import { isRoomUnread, latestInstant, unreadRooms, unseenActivity } from './unread';
 
 const room = (roomId: string, lastAt: string | null, lastHandle: string | null) => ({
   roomId,
@@ -70,5 +70,14 @@ describe('latestInstant', () => {
       '2026-12-15T17:30:00.000Z',
     );
     expect(latestInstant([])).toBeNull();
+  });
+});
+
+describe('isRoomUnread', () => {
+  it('dice per ogni stanza se c’è un messaggio altrui dopo la mia ultima lettura', () => {
+    const r = room('r1', '2026-11-13T21:00:00Z', 'volpe.viola');
+    expect(isRoomUnread(r, undefined, 'lince.rosso')).toBe(true);
+    expect(isRoomUnread(r, '2026-11-13T22:00:00Z', 'lince.rosso')).toBe(false);
+    expect(isRoomUnread(r, '2026-11-13T20:00:00Z', 'volpe.viola')).toBe(false);
   });
 });

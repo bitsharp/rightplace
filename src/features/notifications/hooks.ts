@@ -16,7 +16,7 @@ import {
   saveNotificationPrefs,
 } from './api';
 import type { NotificationPrefs } from './domain/prefs';
-import { latestInstant, unreadRooms, unseenActivity } from './domain/unread';
+import { isRoomUnread, latestInstant, unreadRooms, unseenActivity } from './domain/unread';
 import { usePrePermissionStore } from './prePermission';
 import { syncLocalReminders } from './scheduler';
 import { useNotificationStore } from './store/notificationStore';
@@ -93,6 +93,18 @@ export function useUnreadChatCount(): number {
   const lastReadAt = useNotificationStore((state) => state.chatLastReadAt);
   const myHandle = useSession().profile?.handle ?? '';
   return unreadRooms(rooms, lastReadAt, myHandle);
+}
+
+// The rooms of the chat list that have something I have not read (same rule as the tab badge).
+export function useUnreadRoomIds(): ReadonlySet<string> {
+  const rooms = useMyChatRooms().data ?? [];
+  const lastReadAt = useNotificationStore((state) => state.chatLastReadAt);
+  const myHandle = useSession().profile?.handle ?? '';
+  return new Set(
+    rooms
+      .filter((room) => isRoomUnread(room, lastReadAt[room.roomId], myHandle))
+      .map((room) => room.roomId),
+  );
 }
 
 // Called by the room screen: reading happens while it is open, also for messages arriving live.

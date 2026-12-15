@@ -3,7 +3,8 @@
   "tabs": {
     "nights": "Serate",
     "messages": "Messaggi",
-    "a11y": "Chat della serata o messaggi diretti"
+    "a11y": "Chat della serata o messaggi diretti",
+    "withUnread": "{{label}} · {{count}}"
   },
   "inbox": {
     "empty": "Nessuna conversazione. Per scrivere a un amico apri il suo profilo e tocca Messaggio.",

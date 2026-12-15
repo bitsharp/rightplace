@@ -9,7 +9,12 @@ import { colors, radius, spacing } from '@/theme/tokens';
 
 import type { ChatRoom } from '../api';
 
-type Props = { room: ChatRoom; onPress: (roomId: string) => void };
+type Props = {
+  room: ChatRoom;
+  // Something from someone else arrived after my last read of this room.
+  unread?: boolean;
+  onPress: (roomId: string) => void;
+};
 
 function useLastLine(room: ChatRoom): string {
   const { t } = useTranslation('chat');
@@ -18,7 +23,7 @@ function useLastLine(room: ChatRoom): string {
   return t('list.lastMessage', { handle: formatHandle(room.lastHandle), text });
 }
 
-export function RoomRow({ room, onPress }: Props) {
+export function RoomRow({ room, unread = false, onPress }: Props) {
   const { t } = useTranslation('chat');
   const lastLine = useLastLine(room);
   return (
@@ -32,6 +37,9 @@ export function RoomRow({ room, onPress }: Props) {
           {lastLine}
         </Text>
       </View>
+      {unread ? (
+        <View testID="room-unread-dot" accessibilityLabel={t('list.unread')} style={styles.dot} />
+      ) : null}
       <Icon name="chevronRight" color="textSecondary" />
     </Pressable>
   );
@@ -49,4 +57,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   body: { flex: 1, gap: spacing.xs },
+  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.going },
 });

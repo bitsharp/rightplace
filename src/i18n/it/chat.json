@@ -20,7 +20,8 @@
     "friendsInside_other": "{{count}} amici dentro",
     "noMessages": "Ancora nessun messaggio dei tuoi amici",
     "photoMessage": "ha inviato una foto",
-    "lastMessage": "{{handle}}: {{text}}"
+    "lastMessage": "{{handle}}: {{text}}",
+    "unread": "Da leggere"
   },
   "composer": {
     "placeholder": "Scrivi agli amici che vengono",
