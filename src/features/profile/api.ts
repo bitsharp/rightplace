@@ -202,7 +202,7 @@ export async function setHandle(handle: string): Promise<string> {
   return z.string().parse(await callRpc('set_handle', { p_handle: handle }));
 }
 
-// Ends the free choice of the onboarding and starts the 30-day limit (idempotent on the server).
+// Ends the free choice of the onboarding and starts the weekly limit (idempotent on the server).
 export function confirmHandle(): Promise<void> {
   return callRpc('confirm_handle');
 }
