@@ -65,13 +65,34 @@ describe('buildTransportLinks', () => {
     expect(link(links, 'taxi')).toBeUndefined();
   });
 
-  it('un paese senza servizi locali ha solo Uber e mezzi pubblici', () => {
+  it('propone Lime per i monopattini e le bici elettriche, con il sito come ripiego', () => {
+    const links = buildTransportLinks({ direction: 'there', venue, city: milan });
+    expect(link(links, 'lime')).toEqual({
+      provider: 'lime',
+      primaryUrl: 'lime://',
+      fallbackUrl: 'https://www.li.me/',
+    });
+  });
+
+  it('percorso in bici: andata con destination, ritorno con origin', () => {
+    const there = buildTransportLinks({ direction: 'there', venue, city: milan });
+    const back = buildTransportLinks({ direction: 'back', venue, city: milan });
+    const base = 'https://www.google.com/maps/dir/?api=1&';
+    expect(link(there, 'bike')?.primaryUrl).toBe(
+      `${base}destination=45.4642,9.19&destination_place_id=ChIJabc&travelmode=bicycling`,
+    );
+    expect(link(back, 'bike')?.primaryUrl).toBe(
+      `${base}origin=45.4642,9.19&origin_place_id=ChIJabc&travelmode=bicycling`,
+    );
+  });
+
+  it('un paese senza servizi locali ha Uber, Lime, mezzi pubblici e bici', () => {
     const links = buildTransportLinks({
       direction: 'there',
       venue,
       city: { country: 'FR', taxiNumber: null },
     });
-    expect(links.map((item) => item.provider)).toEqual(['uber', 'transit']);
+    expect(links.map((item) => item.provider)).toEqual(['uber', 'lime', 'transit', 'bike']);
   });
 
   it('mezzi pubblici: andata con destination, ritorno con origin', () => {
@@ -86,9 +107,16 @@ describe('buildTransportLinks', () => {
     );
   });
 
-  it('l’ordine è taxi, Uber, servizio locale, mezzi pubblici', () => {
+  it('l’ordine è taxi, Uber, servizio locale, Lime, mezzi pubblici, bici', () => {
     const links = buildTransportLinks({ direction: 'there', venue, city: milan });
-    expect(links.map((item) => item.provider)).toEqual(['taxi', 'uber', 'freenow', 'transit']);
+    expect(links.map((item) => item.provider)).toEqual([
+      'taxi',
+      'uber',
+      'freenow',
+      'lime',
+      'transit',
+      'bike',
+    ]);
   });
 
   it('uno spot degli utenti non ha un place_id Google: il link di Maps usa solo le coordinate', () => {

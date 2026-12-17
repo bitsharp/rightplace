@@ -40,14 +40,18 @@
       "uber": "UBER",
       "freenow": "FREE NOW",
       "cabify": "CABIFY",
-      "transit": "MAPS"
+      "transit": "MAPS",
+      "lime": "LIME",
+      "bike": "BIKE"
     },
     "name": {
       "taxi": "{{city}} taxi",
       "uber": "Uber",
       "freenow": "Free Now",
       "cabify": "Cabify",
-      "transit": "Public transport"
+      "transit": "Public transport",
+      "lime": "Lime",
+      "bike": "By bike"
     },
     "detail": {
       "uber": {
@@ -65,6 +69,14 @@
       "transit": {
         "there": "Public transport route to {{venue}}",
         "back": "Public transport route from {{venue}}"
+      },
+      "lime": {
+        "there": "E-scooter or e-bike, to {{venue}}",
+        "back": "E-scooter or e-bike, from {{venue}}"
+      },
+      "bike": {
+        "there": "Bike route to {{venue}}",
+        "back": "Bike route from {{venue}}"
       }
     },
     "action": {
@@ -146,7 +158,9 @@
       "uber": "Uber",
       "freenow": "Free Now",
       "cabify": "Cabify",
-      "transit": "Transit"
+      "transit": "Transit",
+      "lime": "Lime",
+      "bike": "Bike"
     }
   }
 }
