@@ -1,5 +1,5 @@
 import * as Crypto from 'expo-crypto';
-import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { FlipType, ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
@@ -65,6 +65,14 @@ export async function preparePhoto(
   const context = ImageManipulator.manipulate(photo.uri);
   if (target.width !== original.width || target.height !== original.height) context.resize(target);
   const image = await context.renderAsync();
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
+  return saved.uri;
+}
+
+// The system camera saves a selfie the way each phone decides (mirrored or not, Miro Dec 2026): the user fixes it
+// in the preview. `cleanUri` is already an EXIF-free JPEG (preparePhoto), and so is the result.
+export async function flipPhoto(cleanUri: string): Promise<string> {
+  const image = await ImageManipulator.manipulate(cleanUri).flip(FlipType.Horizontal).renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: JPEG_QUALITY });
   return saved.uri;
 }

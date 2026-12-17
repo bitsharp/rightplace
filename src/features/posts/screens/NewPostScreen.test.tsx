@@ -28,7 +28,32 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
 }));
 
+jest.mock('@/lib/photos/photos', () => ({
+  ...jest.requireActual('@/lib/photos/photos'),
+  preparePhoto: jest.fn(async () => 'file:///clean.jpg'),
+  flipPhoto: jest.fn(async () => 'file:///flipped.jpg'),
+}));
+
 describe('NewPostScreen', () => {
+  it('nell’anteprima "Ribalta" raddrizza una selfie specchiata', async () => {
+    jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
+      canceled: false,
+      assets: [{ uri: 'file:///original.jpg', width: 100, height: 100 }],
+    } as never);
+    seedFeedBackend({ target: {} });
+    await render(<NewPostScreen />, { wrapper: createQueryWrapper().Wrapper });
+    await fireEvent.press(await screen.findByRole('button', { name: 'post:photo.add' }));
+    await act(async () => sheetProps?.onPick('library'));
+    await act(async () => sheetProps?.onDismiss());
+    const flip = await screen.findByRole('button', { name: 'post:photo.flip' });
+    await fireEvent.press(flip);
+    await waitFor(() =>
+      expect(screen.getByLabelText('post:photo.preview')).toHaveProp('source', [
+        { uri: 'file:///flipped.jpg' },
+      ]),
+    );
+  });
+
   it('su iOS il foglio rilascia il selettore solo con onDismiss', async () => {
     jest.replaceProperty(Platform, 'OS', 'ios');
     seedFeedBackend({ target: {} });

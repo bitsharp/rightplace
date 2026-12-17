@@ -85,6 +85,12 @@ const GLYPHS = {
     <Circle key="c" cx="12" cy="13" r="3.5" />,
     <Path key="p" d="M8 6l1.5-2h5L16 6" />,
   ],
+  // Mirror: a vertical axis with a triangle on each side (flip a selfie in the photo preview).
+  flip: [
+    <Path key="a" d="M12 3v18" strokeDasharray="2 2" />,
+    <Path key="l" d="M9 7L3 17h6z" />,
+    <Path key="r" d="M15 7l6 10h-6z" />,
+  ],
   eye: [
     <Path key="p" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />,
     <Circle key="c" cx="12" cy="12" r="3" />,

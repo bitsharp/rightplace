@@ -10,6 +10,7 @@ import { stopDayAfterReminder } from '@/features/notifications/dayAfter';
 import { cityTimezoneKey } from '@/features/notifications/hooks';
 import { useSession } from '@/features/auth/useSession';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
+import { flipPhoto } from '@/lib/photos/photos';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
 
 import { MAX_CAPTION_LENGTH } from './domain/caption';
@@ -26,7 +27,21 @@ export function useNewPost() {
   const [caption, setCaption] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const photoFlow = usePhotoFlow(setPhotoUri);
+  const [isFlipping, setIsFlipping] = useState(false);
   const hasContent = caption.trim() !== '' || photoUri !== null;
+
+  // A failed flip keeps the photo as it was: nothing is lost, the button can be tried again.
+  const flip = async () => {
+    if (!photoUri || isFlipping) return;
+    setIsFlipping(true);
+    try {
+      setPhotoUri(await flipPhoto(photoUri));
+    } catch (error) {
+      console.warn('Ribalta foto non riuscito', error);
+    } finally {
+      setIsFlipping(false);
+    }
+  };
 
   const leave = () => (router.canGoBack() ? router.back() : router.replace('/feed'));
   const publish = () => {
@@ -57,8 +72,10 @@ export function useNewPost() {
     setCaption: (text: string) => setCaption(text.slice(0, MAX_CAPTION_LENGTH)),
     photoUri,
     removePhoto: () => setPhotoUri(null),
+    flipPhoto: () => void flip(),
+    isFlipping,
     photoFlow,
-    canPublish: hasContent && !create.isPending,
+    canPublish: hasContent && !create.isPending && !isFlipping,
     isPublishing: create.isPending,
     errorCode: rpcErrorCodeOf(create.error),
     publish,

@@ -140,6 +140,17 @@ function PhotoArea({ post }: { post: State }) {
         >
           <Icon name="close" size={18} />
         </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('photo.flip')}
+          accessibilityState={{ busy: post.isFlipping }}
+          disabled={post.isFlipping}
+          onPress={post.flipPhoto}
+          style={styles.flipPhoto}
+        >
+          <Icon name="flip" size={18} />
+          <MonoLabel>{t('photo.flipLabel')}</MonoLabel>
+        </Pressable>
       </View>
     );
   }
@@ -192,6 +203,18 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   photoBox: { borderRadius: radius.cardLarge, overflow: 'hidden' },
+  flipPhoto: {
+    position: 'absolute',
+    bottom: spacing.sm,
+    left: spacing.sm,
+    minHeight: heights.minTapTarget,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.backdrop,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   removePhoto: {
     position: 'absolute',
     top: spacing.sm,

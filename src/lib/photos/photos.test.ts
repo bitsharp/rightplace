@@ -5,7 +5,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { RpcError } from '@/lib/rpcError';
 import { fakeStorageUpload, fakeSupabase } from '@/test/fakeSupabase';
 
-import { pickPhoto, preparePhoto, uploadPhoto } from './photos';
+import { flipPhoto, pickPhoto, preparePhoto, uploadPhoto } from './photos';
 
 jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
@@ -16,6 +16,7 @@ jest.mock('expo-crypto', () => ({ randomUUID: jest.fn() }));
 jest.mock('expo-image-manipulator', () => ({
   ImageManipulator: { manipulate: jest.fn() },
   SaveFormat: { JPEG: 'jpeg' },
+  FlipType: { Horizontal: 'horizontal', Vertical: 'vertical' },
 }));
 
 const picker = jest.mocked(ImagePicker);
@@ -32,11 +33,13 @@ const asset = (overrides: Record<string, unknown> = {}) => ({
 function stubManipulator(rendered = { width: 1280, height: 960 }) {
   const saveAsync = jest.fn(async () => ({ uri: 'file:///clean.jpg', ...rendered }));
   const resize = jest.fn();
+  const flip = jest.fn();
   const renderAsync = jest.fn(async () => ({ ...rendered, saveAsync }));
-  const context = { resize, renderAsync };
+  const context = { resize, flip, renderAsync };
   resize.mockReturnValue(context);
+  flip.mockReturnValue(context);
   manipulate.mockReturnValue(context as unknown as ReturnType<typeof manipulate>);
-  return { saveAsync, resize, renderAsync };
+  return { saveAsync, resize, flip, renderAsync };
 }
 
 describe('pickPhoto', () => {
@@ -152,5 +155,15 @@ describe('uploadPhoto', () => {
     await expect(uploadPhoto('posts', 'user-1', 'file:///clean.jpg')).rejects.toEqual(
       new RpcError('UNKNOWN'),
     );
+  });
+});
+
+describe('flipPhoto', () => {
+  it('ribalta la foto in orizzontale e la salva come nuovo JPEG (selfie specchiata)', async () => {
+    const { flip, saveAsync } = stubManipulator();
+    await expect(flipPhoto('file:///clean.jpg')).resolves.toBe('file:///clean.jpg');
+    expect(manipulate).toHaveBeenCalledWith('file:///clean.jpg');
+    expect(flip).toHaveBeenCalledWith('horizontal');
+    expect(saveAsync).toHaveBeenCalledWith(expect.objectContaining({ format: SaveFormat.JPEG }));
   });
 });

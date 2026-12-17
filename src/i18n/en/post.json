@@ -10,7 +10,9 @@
   "photo": {
     "add": "ADD A PHOTO",
     "remove": "Remove the photo",
-    "preview": "Preview of the chosen photo"
+    "preview": "Preview of the chosen photo",
+    "flip": "Flip the photo (mirror)",
+    "flipLabel": "FLIP"
   },
   "caption": {
     "label": "Description",

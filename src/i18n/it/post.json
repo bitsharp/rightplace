@@ -10,7 +10,9 @@
   "photo": {
     "add": "AGGIUNGI UNA FOTO",
     "remove": "Rimuovi la foto",
-    "preview": "Anteprima della foto scelta"
+    "preview": "Anteprima della foto scelta",
+    "flip": "Ribalta la foto (specchio)",
+    "flipLabel": "RIBALTA"
   },
   "caption": {
     "label": "Descrizione",
