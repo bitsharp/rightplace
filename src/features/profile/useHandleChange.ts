@@ -40,19 +40,19 @@ function useHandleChange() {
   };
 }
 
-// Draws another @animale.colore (at most once every 30 days, enforced by the server).
+// Draws another @animale.colore (at most 5 changes every 7 days, enforced by the server).
 export function useRegenerateHandle() {
   const run = useHandleChange();
   return () => run(regenerateHandle);
 }
 
-// Claims the @tag the user typed; the server validates, checks the blocklist and the 30-day limit.
+// Claims the @tag the user typed; the server validates, checks the blocklist and the weekly limit.
 export function useSetHandle() {
   const run = useHandleChange();
   return (handle: string) => run(() => setHandle(handle));
 }
 
-// "Continua" in the onboarding: the free choice ends and the 30-day limit starts. Refreshing the profile is what
+// "Continua" in the onboarding: the free choice ends and the weekly limit starts. Refreshing the profile is what
 // moves the session from needsHandle to ready, so the app opens only once the server has confirmed.
 export function useConfirmHandle() {
   const run = useHandleChange();

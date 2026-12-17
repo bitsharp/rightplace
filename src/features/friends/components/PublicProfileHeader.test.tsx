@@ -123,4 +123,20 @@ describe('PublicProfileHeader', () => {
     await renderHeader();
     expect(screen.queryByRole('button', { name: /a11yFollowers/ })).toBeNull();
   });
+
+  it('con una storia da vedere la foto ha l’anello e il tocco apre la storia', async () => {
+    const onOpen = jest.fn();
+    await render(
+      <PublicProfileHeader
+        person={person}
+        summary={baseSummary}
+        onAction={jest.fn()}
+        onMore={jest.fn()}
+        story={{ seen: false, onOpen }}
+      />,
+    );
+    expect(screen.getByTestId('story-ring-new', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'profile:avatar.openStory' }));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+  });
 });

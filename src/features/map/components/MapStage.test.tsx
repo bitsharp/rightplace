@@ -199,3 +199,48 @@ describe('MapStage: all’apertura si vedono tutti gli amici', () => {
     expect(animateToRegion).not.toHaveBeenCalled();
   });
 });
+
+describe('MapStage: scelta del punto dal tasto + (Miro, dic 2026)', () => {
+  const picking = (extra = {}) => ({
+    ...baseProps,
+    picking: true,
+    onPickSpot: jest.fn(),
+    onPickCancel: jest.fn(),
+    ...extra,
+  });
+
+  it('senza scelta in corso non mostra il segnaposto', async () => {
+    await render(<MapStage {...baseProps} />);
+    expect(screen.queryByTestId('spot-pick-pin')).toBeNull();
+  });
+
+  it('durante la scelta mostra il segnaposto e nasconde il carosello', async () => {
+    await render(<MapStage {...picking()} bottom={<Text>carosello</Text>} />);
+    expect(screen.getByTestId('spot-pick-pin')).toBeOnTheScreen();
+    expect(screen.queryByText('carosello')).toBeNull();
+  });
+
+  it('"Crea qui" senza spostare la mappa sceglie il centro della città', async () => {
+    const props = picking();
+    await render(<MapStage {...props} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'spots:pick.confirm' }));
+    expect(props.onPickSpot).toHaveBeenCalledWith({ lat: 45.4642, lng: 9.19 });
+  });
+
+  it('"Crea qui" sceglie il centro della mappa dove l’hai spostata', async () => {
+    const props = picking();
+    const region = { latitude: 45.5, longitude: 9.2, latitudeDelta: 0.01, longitudeDelta: 0.02 };
+    await render(<MapStage {...props} />);
+    await fireEvent(screen.getByTestId('map-view'), 'regionChangeComplete', region);
+    await fireEvent.press(screen.getByRole('button', { name: 'spots:pick.confirm' }));
+    expect(props.onPickSpot).toHaveBeenCalledWith({ lat: 45.5, lng: 9.2 });
+  });
+
+  it('"Annulla" chiude la scelta', async () => {
+    const props = picking();
+    await render(<MapStage {...props} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'spots:pick.cancel' }));
+    expect(props.onPickCancel).toHaveBeenCalledTimes(1);
+    expect(props.onPickSpot).not.toHaveBeenCalled();
+  });
+});

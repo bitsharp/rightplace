@@ -129,7 +129,8 @@
     "counter": "{{current}} / {{total}}",
     "close": "Close",
     "photoOf": "Photo {{current}} of {{total}}",
-    "open": "Open photo"
+    "open": "Open photo",
+    "videoOf": "Video {{current}} of {{total}}"
   },
   "quickEmoji": {
     "insert": "Insert {{name}}",
@@ -163,5 +164,11 @@
     "body": "It disappears for everyone, leaving no trace in the chat.",
     "confirm": "Delete",
     "cancel": "Cancel"
+  },
+  "video": {
+    "updateApp": "Update the app to watch videos.",
+    "label": "Video",
+    "tooLong": "Video too long: 60 seconds max.",
+    "tooBig": "Video too big: 50 MB max."
   }
 }

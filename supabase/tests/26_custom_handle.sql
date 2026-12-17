@@ -76,25 +76,25 @@ select is((select handle from profiles where id = auth.uid()), 'luca_97', 'il pr
 -- the limit starts at confirm_handle(): before it the handle is free (test 27)
 select lives_ok($$ select confirm_handle() $$, 'confirm_handle fa partire il limite');
 select ok((select handle_changed_at is not null from profiles where id = auth.uid()), 'il cambio è registrato');
--- the free change after onboarding (test 28) is already used here, so the 30-day limit is what this test checks
+-- the weekly allowance (test 56) is already used up here, so the limit is what this test checks
 reset role;
-update profiles set handle_free_change_used = true where id = :'a';
+update profiles set handle_window_started_at = now(), handle_window_changes = 5 where id = :'a';
 select tests.authenticate_as(:'a');
 select is(set_handle('luca_97'), 'luca_97', 'stesso handle: no-op');
-select throws_ok($$ select set_handle('luca_98') $$, 'HANDLE_CHANGE_TOO_SOON', 'un secondo cambio entro 30 giorni è rifiutato');
-select throws_ok($$ select regenerate_handle() $$, 'HANDLE_CHANGE_TOO_SOON', 'anche regenerate_handle rispetta i 30 giorni');
+select throws_ok($$ select set_handle('luca_98') $$, 'HANDLE_CHANGE_TOO_SOON', 'oltre 5 cambi in 7 giorni è rifiutato');
+select throws_ok($$ select regenerate_handle() $$, 'HANDLE_CHANGE_TOO_SOON', 'anche regenerate_handle rispetta il limite settimanale');
 
 reset role;
-update profiles set handle_changed_at = now() - interval '29 days' where id = :'a';
+update profiles set handle_window_started_at = now() - interval '6 days' where id = :'a';
 select tests.authenticate_as(:'a');
-select throws_ok($$ select set_handle('luca_98') $$, 'HANDLE_CHANGE_TOO_SOON', 'dopo 29 giorni è ancora presto');
+select throws_ok($$ select set_handle('luca_98') $$, 'HANDLE_CHANGE_TOO_SOON', 'dopo 6 giorni è ancora presto');
 
 reset role;
-update profiles set handle_changed_at = now() - interval '31 days' where id = :'a';
+update profiles set handle_window_started_at = now() - interval '8 days' where id = :'a';
 select tests.authenticate_as(:'a');
-select is(set_handle('luca_98'), 'luca_98', 'dopo 31 giorni si può cambiare');
+select is(set_handle('luca_98'), 'luca_98', 'dopo 7 giorni si può cambiare');
 reset role;
-update profiles set handle_changed_at = now() - interval '31 days' where id = :'a';
+update profiles set handle_window_started_at = now() - interval '8 days' where id = :'a';
 select tests.authenticate_as(:'a');
 select matches(regenerate_handle(), '^[a-z]+\.[a-z]+[0-9]*$', 'regenerate_handle genera ancora animale.colore');
 

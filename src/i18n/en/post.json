@@ -26,5 +26,10 @@
     "body": "You can post after declaring a night out, up to 24 hours after it ends.",
     "cta": "Back to the map"
   },
-  "loadError": "We couldn't check your night out. Try again shortly."
+  "loadError": "We couldn't check your night out. Try again shortly.",
+  "video": {
+    "add": "Add video",
+    "remove": "Remove video",
+    "preview": "Video preview"
+  }
 }

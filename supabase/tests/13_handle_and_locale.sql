@@ -15,14 +15,14 @@ select tests.create_user('lince.rosso') as a \gset
 select tests.authenticate_as(:'a');
 select isnt(regenerate_handle(), 'lince.rosso', 'regenerate_handle assegna un nuovo handle');
 select isnt((select handle from profiles where id = auth.uid()), 'lince.rosso', 'il profilo ha il nuovo handle');
--- during onboarding the handle is free (test 27); the 30-day limit starts at confirm_handle()
+-- during onboarding the handle is free (test 27); the weekly limit starts at confirm_handle()
 select lives_ok($$ select confirm_handle() $$, 'confermare l''handle fa partire il limite');
 select ok((select handle_changed_at is not null from profiles where id = auth.uid()), 'il cambio è registrato');
--- the free change after onboarding (test 28) is already used here, so the 30-day limit is what this test checks
+-- the weekly allowance (test 56) is already used up here, so the limit is what this test checks
 reset role;
-update profiles set handle_free_change_used = true where id = :'a';
+update profiles set handle_window_started_at = now(), handle_window_changes = 5 where id = :'a';
 select tests.authenticate_as(:'a');
-select throws_ok($$ select regenerate_handle() $$, 'HANDLE_CHANGE_TOO_SOON', 'l''handle si cambia al massimo una volta ogni 30 giorni');
+select throws_ok($$ select regenerate_handle() $$, 'HANDLE_CHANGE_TOO_SOON', 'l''handle si cambia al massimo 5 volte ogni 7 giorni');
 select matches((select handle from profiles where id = auth.uid()), '^[a-z]+\.[a-z]+[0-9]*$', 'resta nel formato animale.colore');
 
 select * from finish();

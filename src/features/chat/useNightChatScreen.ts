@@ -9,6 +9,7 @@ import { useMarkRoomRead } from '@/features/notifications/hooks';
 import { useMyProfile } from '@/features/profile/hooks';
 import { useOptimisticDelete } from '@/lib/messages/useOptimisticDelete';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
+import { useVideoPick } from '@/lib/videos/useVideoPick';
 
 import { chatExpiryHours } from './domain/ttl';
 import { mentionableHandles } from './domain/mentions';
@@ -47,6 +48,7 @@ export function useNightChatScreen(roomId: string) {
   useMarkRoomRead(roomId, messages[0]?.createdAt ?? null);
   const sender = useSendMessage(roomId, me);
   const photoFlow = usePhotoFlow((cleanUri) => sender.send({ cleanUri }));
+  const videoPick = useVideoPick((video) => sender.send({ video }));
   // One request for the authors in the room (not me): only the photos the server lets me see come back.
   const avatarUrls = useAvatarUrls(
     messages.filter((message) => !message.isMine).map((message) => message.userId),
@@ -94,6 +96,8 @@ export function useNightChatScreen(roomId: string) {
     cancelReply: () => setReplyingTo(null),
     retry: sender.retry,
     photoFlow,
+    pickVideo: videoPick.pick,
+    videoNotice: videoPick.notice,
     viewer,
     selected,
     select: setSelected,

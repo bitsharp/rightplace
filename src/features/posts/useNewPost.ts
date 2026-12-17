@@ -12,6 +12,8 @@ import { useSession } from '@/features/auth/useSession';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { flipPhoto } from '@/lib/photos/photos';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
+import { useVideoPick } from '@/lib/videos/useVideoPick';
+import type { PickedVideo } from '@/lib/videos/videos';
 
 import { MAX_CAPTION_LENGTH } from './domain/caption';
 import { useCreatePost, usePostTarget } from './hooks';
@@ -26,9 +28,18 @@ export function useNewPost() {
   const citySlug = useCurrentCity();
   const [caption, setCaption] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const photoFlow = usePhotoFlow(setPhotoUri);
+  const [video, setVideo] = useState<PickedVideo | null>(null);
+  // A post has one picture: a photo replaces the video and the other way round.
+  const photoFlow = usePhotoFlow((uri) => {
+    setPhotoUri(uri);
+    setVideo(null);
+  });
+  const videoPick = useVideoPick((picked) => {
+    setVideo(picked);
+    setPhotoUri(null);
+  });
   const [isFlipping, setIsFlipping] = useState(false);
-  const hasContent = caption.trim() !== '' || photoUri !== null;
+  const hasContent = caption.trim() !== '' || photoUri !== null || video !== null;
 
   // A failed flip keeps the photo as it was: nothing is lost, the button can be tried again.
   const flip = async () => {
@@ -47,7 +58,13 @@ export function useNewPost() {
   const publish = () => {
     if (!userId || !hasContent) return;
     create.mutate(
-      { userId, caption, cleanUri: photoUri, roomId: target.data?.roomId ?? null },
+      {
+        userId,
+        caption,
+        cleanUri: photoUri,
+        video,
+        roomId: target.data?.roomId ?? null,
+      },
       {
         onSuccess: () => {
           // cache reads only: no extra query is started (or awaited) by publishing
@@ -75,6 +92,10 @@ export function useNewPost() {
     flipPhoto: () => void flip(),
     isFlipping,
     photoFlow,
+    video,
+    videoNotice: videoPick.notice,
+    pickVideo: videoPick.pick,
+    removeVideo: () => setVideo(null),
     canPublish: hasContent && !create.isPending && !isFlipping,
     isPublishing: create.isPending,
     errorCode: rpcErrorCodeOf(create.error),

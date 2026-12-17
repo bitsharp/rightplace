@@ -40,14 +40,18 @@
       "uber": "UBER",
       "freenow": "FREE NOW",
       "cabify": "CABIFY",
-      "transit": "MAPPE"
+      "transit": "MAPPE",
+      "lime": "LIME",
+      "bike": "BICI"
     },
     "name": {
       "taxi": "Radiotaxi {{city}}",
       "uber": "Uber",
       "freenow": "Free Now",
       "cabify": "Cabify",
-      "transit": "Mezzi pubblici"
+      "transit": "Mezzi pubblici",
+      "lime": "Lime",
+      "bike": "In bici"
     },
     "detail": {
       "uber": {
@@ -65,6 +69,14 @@
       "transit": {
         "there": "Percorso con i mezzi fino a {{venue}}",
         "back": "Percorso con i mezzi da {{venue}}"
+      },
+      "lime": {
+        "there": "Monopattino o bici elettrica, verso {{venue}}",
+        "back": "Monopattino o bici elettrica, da {{venue}}"
+      },
+      "bike": {
+        "there": "Percorso in bici fino a {{venue}}",
+        "back": "Percorso in bici da {{venue}}"
       }
     },
     "action": {
@@ -146,7 +158,9 @@
       "uber": "Uber",
       "freenow": "Free Now",
       "cabify": "Cabify",
-      "transit": "Mezzi"
+      "transit": "Mezzi",
+      "lime": "Lime",
+      "bike": "Bici"
     }
   }
 }

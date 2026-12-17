@@ -11,11 +11,7 @@ export function TagScreen() {
   if (!profile) return null;
   return (
     <SettingsPage title={t('settings.rows.tag')}>
-      <HandleSection
-        handle={profile.handle}
-        handleChangedAt={profile.handleChangedAt}
-        handleFreeChangeUsed={profile.handleFreeChangeUsed}
-      />
+      <HandleSection handle={profile.handle} handleWindow={profile.handleWindow} />
     </SettingsPage>
   );
 }

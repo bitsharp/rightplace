@@ -6,7 +6,10 @@ import { FollowStateButton, type FollowAction } from '@/components/app/FriendRow
 import { Avatar, type AvatarPhoto } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Text } from '@/components/ui/Text';
-import { EnlargeablePhoto } from '@/features/profile/components/EnlargeablePhoto';
+import {
+  EnlargeablePhoto,
+  type ProfileStory,
+} from '@/features/profile/components/EnlargeablePhoto';
 import { ProfileHeader } from '@/features/profile/components/ProfileHeader';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { formatHandle } from '@/features/profile/domain/handle';
@@ -25,6 +28,8 @@ type Props = {
   onMore: () => void;
   // Only for people linked to me by an accepted follow; absent = no button.
   onMessage?: () => void;
+  // Their story of the last 24 h, when I may see it: a ring on the photo that opens it.
+  story?: ProfileStory | null;
 };
 
 // Public identity (handle, age band, gender) for everyone; counters only if the server released them (accepted
@@ -36,6 +41,7 @@ export function PublicProfileHeader({
   onAction,
   onMore,
   onMessage,
+  story,
 }: Props) {
   const { t } = useTranslation('friends');
   const { t: tDm } = useTranslation('dm');
@@ -47,7 +53,7 @@ export function PublicProfileHeader({
       meta={meta(person)}
       bio={summary?.bio}
       avatar={
-        <EnlargeablePhoto photo={avatarPhoto} size={86}>
+        <EnlargeablePhoto photo={avatarPhoto} size={86} story={story}>
           <Avatar
             intent={avatarIntent(person.handle)}
             initial={formatHandle(person.handle).charAt(1)}

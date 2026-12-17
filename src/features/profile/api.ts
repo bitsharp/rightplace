@@ -4,6 +4,8 @@ import { hasCurrentConsent, type TermsConsent } from '@/features/legal/domain/te
 import type { Language } from '@/i18n/domain/pickLanguage';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
+
+import type { HandleWindow } from './domain/handle';
 import { supabase } from '@/lib/supabase';
 
 export type Gender = 'female' | 'male' | 'other';
@@ -13,7 +15,6 @@ const profileRowSchema = z.object({
   handle: z.string(),
   handle_changed_at: z.string().nullable(),
   handle_confirmed_at: z.string().nullable(),
-  handle_free_change_used: z.boolean(),
   birth_date: z.string().nullable(),
   gender: z.enum(['female', 'male', 'other']).nullable(),
   locale: z.enum(['it', 'en']),
@@ -37,6 +38,13 @@ const termsRowSchema = z.object({
   terms_version: z.string().nullable().optional().default(null),
 });
 
+// Read apart like is_admin: before `db push` the columns do not exist; the weekly allowance then shows as untouched
+// and the server still enforces the real limit.
+const handleWindowRowSchema = z.object({
+  handle_window_started_at: z.string().nullable().optional().default(null),
+  handle_window_changes: z.number().optional().default(0),
+});
+
 const PROFILE_COLUMNS = Object.keys(profileRowSchema.shape)
   .map((column) => (column === 'cities' ? 'cities(slug)' : column))
   .join(', ');
@@ -45,10 +53,10 @@ export type MyProfile = {
   id: string;
   handle: string;
   handleChangedAt: string | null;
-  // null = still in the onboarding @tag step: free changes, no 30-day limit yet
+  // null = still in the onboarding @tag step: free changes, no limit yet
   handleConfirmedAt: string | null;
-  // false = the one free change after onboarding (no 30-day wait) is still available
-  handleFreeChangeUsed: boolean;
+  // the current 7-day window of @tag changes (at most 5 in it)
+  handleWindow: HandleWindow;
   birthDate: string | null;
   gender: Gender | null;
   locale: Language;
@@ -66,17 +74,18 @@ export type MyProfile = {
   deleted: boolean;
 };
 
+type ProfileExtras = { isAdmin: boolean; terms: TermsConsent; handleWindow: HandleWindow };
+
 function toMyProfile(
   row: z.infer<typeof profileRowSchema>,
-  isAdmin: boolean,
-  terms: TermsConsent,
+  { isAdmin, terms, handleWindow }: ProfileExtras,
 ): MyProfile {
   return {
     id: row.id,
     handle: row.handle,
     handleChangedAt: row.handle_changed_at,
     handleConfirmedAt: row.handle_confirmed_at,
-    handleFreeChangeUsed: row.handle_free_change_used,
+    handleWindow,
     birthDate: row.birth_date,
     gender: row.gender,
     locale: row.locale,
@@ -93,13 +102,28 @@ function toMyProfile(
 
 // Own row only: RLS on profiles never returns other people (they go through public_profiles).
 export async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
-  const [{ data, error }, isAdmin, terms] = await Promise.all([
+  const [{ data, error }, isAdmin, terms, handleWindow] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle(),
     fetchIsAdmin(userId),
     fetchTermsConsent(userId),
+    fetchHandleWindow(userId),
   ]);
   if (error) throw new RpcError(toRpcErrorCode(error));
-  return data ? toMyProfile(profileRowSchema.parse(data), isAdmin, terms) : null;
+  return data ? toMyProfile(profileRowSchema.parse(data), { isAdmin, terms, handleWindow }) : null;
+}
+
+async function fetchHandleWindow(userId: string): Promise<HandleWindow> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('handle_window_started_at, handle_window_changes')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) console.warn('handle window unavailable', error);
+  const row = handleWindowRowSchema.parse((error ? null : data) ?? {});
+  return {
+    windowStartedAt: row.handle_window_started_at,
+    windowChanges: row.handle_window_changes,
+  };
 }
 
 async function fetchTermsConsent(userId: string): Promise<TermsConsent> {
@@ -178,7 +202,7 @@ export async function setHandle(handle: string): Promise<string> {
   return z.string().parse(await callRpc('set_handle', { p_handle: handle }));
 }
 
-// Ends the free choice of the onboarding and starts the 30-day limit (idempotent on the server).
+// Ends the free choice of the onboarding and starts the weekly limit (idempotent on the server).
 export function confirmHandle(): Promise<void> {
   return callRpc('confirm_handle');
 }

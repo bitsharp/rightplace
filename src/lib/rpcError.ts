@@ -56,7 +56,15 @@ const SERVER_ERROR_CODES = [
   'INVALID_TERMS_VERSION',
 ] as const;
 
-export const RPC_ERROR_CODES = [...SERVER_ERROR_CODES, 'NETWORK', 'UNKNOWN'] as const;
+// Raised on the phone before anything reaches the server (e.g. a video that cannot be cleaned or is too big).
+const CLIENT_ERROR_CODES = ['INVALID_VIDEO', 'VIDEO_TOO_BIG'] as const;
+
+export const RPC_ERROR_CODES = [
+  ...SERVER_ERROR_CODES,
+  ...CLIENT_ERROR_CODES,
+  'NETWORK',
+  'UNKNOWN',
+] as const;
 export type RpcErrorCode = (typeof RPC_ERROR_CODES)[number];
 
 export function toRpcErrorCode(error: unknown): RpcErrorCode {

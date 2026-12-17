@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { PostGrid } from '@/features/posts/components/PostGrid';
 import { ProfileGridOverlays } from '@/features/posts/components/ProfileGridOverlays';
 import { useProfileGrid } from '@/features/posts/useProfileGrid';
+import { useProfileStory } from '@/features/posts/useProfileStory';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { BackHeader } from '@/features/profile/components/BackHeader';
@@ -40,6 +41,7 @@ export function PublicProfileScreen({ handle }: { handle: string }) {
   const avatars = useAvatarUrls([person?.userId]);
   const [moderating, setModerating] = useState(false);
   const dm = useStartDm();
+  const story = useProfileStory(person?.userId);
 
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -58,6 +60,7 @@ export function PublicProfileScreen({ handle }: { handle: string }) {
               avatarPhoto={avatarPhotoFor(avatars, person.userId)}
               onAction={actions.run}
               onMore={() => setModerating(true)}
+              story={story}
               onMessage={
                 canMessage(person)
                   ? () => dm.start({ handle: person.handle, userId: person.userId })

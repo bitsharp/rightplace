@@ -155,3 +155,46 @@ describe('isTabName', () => {
     expect(isTabName('venue')).toBe(false);
   });
 });
+
+describe('TabBar: tasto + crea serata al centro (Miro, dic 2026)', () => {
+  it('sta in mezzo alle voci, tra Amici e Chat', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} onCreate={jest.fn()} />);
+    const bar = screen.getByTestId('tab-bar');
+    const order = bar.children.map((child) =>
+      typeof child === 'string' ? child : (child.props.testID ?? child.props.accessibilityLabel),
+    );
+    expect(order).toEqual([
+      'common:tabs.map',
+      'common:tabs.friends',
+      'tab-create',
+      'common:tabs.chat',
+      'common:tabs.feed',
+      'common:tabs.profile',
+    ]);
+  });
+
+  it('è un bottone con l’etichetta accessibile e un’area di tocco di almeno 44', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} onCreate={jest.fn()} />);
+    const button = screen.getByRole('button', { name: 'common:tabs.create' });
+    expect(StyleSheet.flatten(button.props.style).minHeight).toBeGreaterThanOrEqual(
+      heights.minTapTarget,
+    );
+    expect(screen.getByTestId('tab-create-circle')).toHaveStyle({
+      backgroundColor: colors.primary,
+    });
+  });
+
+  it('il tocco chiama onCreate e non cambia voce', async () => {
+    const onCreate = jest.fn();
+    const onSelect = jest.fn();
+    await render(<TabBar active="feed" onSelect={onSelect} me={me} onCreate={onCreate} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'common:tabs.create' }));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it('senza onCreate il tasto non c’è', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
+    expect(screen.queryByTestId('tab-create')).toBeNull();
+  });
+});

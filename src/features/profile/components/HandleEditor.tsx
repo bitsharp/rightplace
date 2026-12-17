@@ -8,15 +8,19 @@ import { TextField } from '@/components/ui/TextField';
 import type { RpcErrorCode } from '@/lib/rpcError';
 import { spacing } from '@/theme/tokens';
 
-import { nextHandleChangeAt, normalizeHandle } from '../domain/handle';
+import {
+  nextHandleChangeAt,
+  normalizeHandle,
+  remainingHandleChanges,
+  type HandleWindow,
+} from '../domain/handle';
 import { useRegenerateHandle, useSetHandle } from '../useHandleChange';
 import { useHandleAvailability, type HandleCheck } from '../useHandleAvailability';
 
-// onboarding: the @tag is free until "Continua" (no limit, no date shown); profile: one change every 30 days.
+// onboarding: the @tag is free until "Continua" (no limit, no date shown); profile: up to 5 changes every 7 days.
 type Props = {
   handle: string;
-  handleChangedAt: string | null;
-  handleFreeChangeUsed: boolean;
+  handleWindow: HandleWindow;
   phase: 'onboarding' | 'profile';
 };
 
@@ -45,7 +49,7 @@ const canSave = (check: HandleCheck) =>
   check.kind === 'error' || (check.kind === 'result' && check.value === 'available');
 
 // Mount it with key={handle}: the field starts from the current @tag and restarts when it changes.
-export function HandleEditor({ handle, handleChangedAt, handleFreeChangeUsed, phase }: Props) {
+export function HandleEditor({ handle, handleWindow, phase }: Props) {
   const { t, i18n } = useTranslation('profile');
   const setHandle = useSetHandle();
   const regenerate = useRegenerateHandle();
@@ -53,13 +57,8 @@ export function HandleEditor({ handle, handleChangedAt, handleFreeChangeUsed, ph
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<RpcErrorCode | null>(null);
   const check = useHandleAvailability(typed, handle);
-  const next =
-    phase === 'onboarding'
-      ? null
-      : nextHandleChangeAt(
-          { changedAt: handleChangedAt, freeChangeUsed: handleFreeChangeUsed },
-          new Date(),
-        );
+  const now = new Date();
+  const next = phase === 'onboarding' ? null : nextHandleChangeAt(handleWindow, now);
   const status = statusOf(check);
 
   const run = async (action: () => Promise<RpcErrorCode | null>) => {
@@ -97,7 +96,7 @@ export function HandleEditor({ handle, handleChangedAt, handleFreeChangeUsed, ph
             ? t('handleEditor.nextChange', {
                 date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'long' }).format(next),
               })
-            : t(handleFreeChangeUsed ? 'handleEditor.limit' : 'handleEditor.freeChange')}
+            : t('handleEditor.limit', { count: remainingHandleChanges(handleWindow, now) })}
         </Text>
       ) : null}
       {error ? <Text color="error">{t(`errors:rpc.${error}`)}</Text> : null}

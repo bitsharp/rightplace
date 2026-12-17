@@ -1,4 +1,6 @@
-export const HANDLE_CHANGE_DAYS = 30;
+// Up to 5 changes every 7 days after onboarding (Luca, Dec 2026), mirroring private.count_handle_change.
+export const HANDLE_CHANGES_PER_WINDOW = 5;
+export const HANDLE_WINDOW_DAYS = 7;
 const MIN_LENGTH = 3;
 const MAX_LENGTH = 20;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -35,13 +37,22 @@ export function isHandleShaped(handle: string): boolean {
   return HANDLE_SHAPE.test(handle) && !handle.includes('..');
 }
 
-// null when the handle can be changed now: the one free change is still available (it ignores the 30 days,
-// mirroring set_handle), or never changed, or the last change is older than 30 days.
-export function nextHandleChangeAt(
-  state: { changedAt: string | null; freeChangeUsed: boolean },
-  now: Date,
-): Date | null {
-  if (!state.freeChangeUsed || state.changedAt === null) return null;
-  const next = new Date(new Date(state.changedAt).getTime() + HANDLE_CHANGE_DAYS * DAY_MS);
-  return next > now ? next : null;
+export type HandleWindow = { windowStartedAt: string | null; windowChanges: number };
+
+function windowEnd(state: HandleWindow): Date | null {
+  if (state.windowStartedAt === null) return null;
+  return new Date(new Date(state.windowStartedAt).getTime() + HANDLE_WINDOW_DAYS * DAY_MS);
+}
+
+// Changes still allowed now: a window that has ended counts as a fresh one.
+export function remainingHandleChanges(state: HandleWindow, now: Date): number {
+  const end = windowEnd(state);
+  if (end === null || end <= now) return HANDLE_CHANGES_PER_WINDOW;
+  return Math.max(0, HANDLE_CHANGES_PER_WINDOW - state.windowChanges);
+}
+
+// null when the handle can be changed now; otherwise when the 7-day window with its 5 changes ends.
+export function nextHandleChangeAt(state: HandleWindow, now: Date): Date | null {
+  if (remainingHandleChanges(state, now) > 0) return null;
+  return windowEnd(state);
 }

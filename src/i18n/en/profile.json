@@ -48,7 +48,7 @@
     "title": "Choose your @tag",
     "body": "Others will only see this, your age range and gender. We drew one for you: keep it or pick another.",
     "enter": "Continue",
-    "freeUntilContinue": "Until you tap Continue you can change your @tag as often as you like. After that, you can change it once every 30 days."
+    "freeUntilContinue": "Until you tap Continue you can change your @tag as often as you like. After that, you can change it up to 5 times every 7 days."
   },
   "app": {
     "save": "Save",
@@ -109,8 +109,8 @@
     "label": "Your @tag",
     "warning": "Don't use your first and last name: your @tag is visible to everyone.",
     "rules": "3 to 20 characters: lowercase letters, numbers, dot and underscore.",
-    "limit": "You can change it once every 30 days.",
-    "freeChange": "You can change it right now, once; after that, once every 30 days.",
+    "limit_one": "You can change it {{count}} more time this week (up to 5 changes every 7 days).",
+    "limit_other": "You can change it {{count}} more times this week (up to 5 changes every 7 days).",
     "nextChange": "You will be able to change it again on {{date}}.",
     "save": "Save my @tag",
     "random": "Draw a random one",
@@ -136,7 +136,8 @@
     "title": "Profile photo",
     "hint": "Only you and people you have an accepted follow with (who follow you and whom you follow) can see it. Everyone else sees your initial.",
     "remove": "Remove photo",
-    "enlarge": "Enlarge profile photo"
+    "enlarge": "Enlarge profile photo",
+    "openStory": "View story"
   },
   "header": {
     "posts": "posts",

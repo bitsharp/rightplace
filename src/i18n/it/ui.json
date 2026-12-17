@@ -129,7 +129,8 @@
     "counter": "{{current}} / {{total}}",
     "close": "Chiudi",
     "photoOf": "Foto {{current}} di {{total}}",
-    "open": "Apri foto"
+    "open": "Apri foto",
+    "videoOf": "Video {{current}} di {{total}}"
   },
   "quickEmoji": {
     "insert": "Inserisci {{name}}",
@@ -163,5 +164,11 @@
     "body": "Sparisce per tutti, senza lasciare traccia nella chat.",
     "confirm": "Elimina",
     "cancel": "Annulla"
+  },
+  "video": {
+    "updateApp": "Aggiorna l'app per vedere i video.",
+    "label": "Video",
+    "tooLong": "Video troppo lungo: massimo 60 secondi.",
+    "tooBig": "Video troppo grande: massimo 50 MB."
   }
 }

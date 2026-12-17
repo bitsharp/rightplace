@@ -1,6 +1,7 @@
 import { isGooglePlaceId } from '@/features/venues/domain/googleMaps';
 
-export type TransportProvider = 'taxi' | 'uber' | 'freenow' | 'cabify' | 'transit';
+export type TransportProvider =
+  'taxi' | 'uber' | 'freenow' | 'cabify' | 'lime' | 'transit' | 'bike';
 export type TransportLink = {
   provider: TransportProvider;
   primaryUrl: string;
@@ -29,15 +30,23 @@ function uberLink(direction: TransportDirection, venue: Venue): TransportLink {
   return { provider: 'uber', primaryUrl: `${UBER}${start}&${place}` };
 }
 
-function transitLink(direction: TransportDirection, venue: Venue): TransportLink {
+type MapsMode = 'transit' | 'bicycling';
+
+function mapsLink(direction: TransportDirection, venue: Venue, mode: MapsMode): string {
   const end = direction === 'there' ? 'destination' : 'origin';
   const coordinates = `${end}=${venue.lat},${venue.lng}`;
   const placeId = isGooglePlaceId(venue.googlePlaceId)
     ? `&${end}_place_id=${encodeURIComponent(venue.googlePlaceId)}`
     : '';
-  const place = `${coordinates}${placeId}`;
-  return { provider: 'transit', primaryUrl: `${MAPS_DIRECTIONS}&${place}&travelmode=transit` };
+  return `${MAPS_DIRECTIONS}&${coordinates}${placeId}&travelmode=${mode}`;
 }
+
+// Lime (scooters and e-bikes) operates in every launch city; the app has no deep link to a destination.
+const LIME: TransportLink = {
+  provider: 'lime',
+  primaryUrl: 'lime://',
+  fallbackUrl: 'https://www.li.me/',
+};
 
 const LOCAL_RIDE_APPS: Record<string, TransportLink> = {
   IT: {
@@ -57,6 +66,8 @@ export function buildTransportLinks({ direction, venue, city }: Input): Transpor
     ...taxi,
     uberLink(direction, venue),
     ...(local ? [local] : []),
-    transitLink(direction, venue),
+    LIME,
+    { provider: 'transit', primaryUrl: mapsLink(direction, venue, 'transit') },
+    { provider: 'bike', primaryUrl: mapsLink(direction, venue, 'bicycling') },
   ];
 }

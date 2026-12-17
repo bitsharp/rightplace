@@ -8,6 +8,7 @@ import { useSession } from '@/features/auth/useSession';
 import type { LatLng } from '@/features/profile/domain/coarsen';
 import { useCoarsePositionStore } from '@/features/profile/location';
 import { useTopBar } from '@/features/posts/useTopBar';
+import { useSpotPick } from '@/features/spots/store/spotPickStore';
 import { useVenueDetail } from '@/features/venue/hooks';
 import { useActiveCities } from '@/features/venues/hooks';
 
@@ -122,6 +123,8 @@ export function useMapScreen() {
   );
   // The point chosen with a 3 s press: while set, the "serata in questo punto" sheet is open.
   const [spotPoint, setSpotPoint] = useState<LatLng | null>(null);
+  const picking = useSpotPick((state) => state.picking);
+  const stopPicking = useSpotPick((state) => state.stop);
 
   return {
     city: cities.data?.find((city) => city.slug === citySlug) ?? null,
@@ -141,7 +144,12 @@ export function useMapScreen() {
     avatarUrls: topBar.avatarUrls,
     openVenue,
     spotPoint,
-    pickSpot: setSpotPoint,
+    pickSpot: (point: LatLng) => {
+      stopPicking();
+      setSpotPoint(point);
+    },
+    picking,
+    cancelPicking: stopPicking,
     closeSpot: () => setSpotPoint(null),
     openEvent: (eventId: string) =>
       router.push({ pathname: '/event/[id]', params: { id: eventId } }),

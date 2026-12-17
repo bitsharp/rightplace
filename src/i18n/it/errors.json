@@ -28,7 +28,7 @@
     "INVALID_HANDLE": "Questo @tag non è valido.",
     "HANDLE_NOT_ALLOWED": "Questo @tag non è consentito: scegline un altro.",
     "HANDLE_TAKEN": "Questo @tag è già usato da qualcun altro.",
-    "HANDLE_CHANGE_TOO_SOON": "Puoi cambiare il tuo @tag una volta ogni 30 giorni.",
+    "HANDLE_CHANGE_TOO_SOON": "Hai già cambiato il tuo @tag 5 volte negli ultimi 7 giorni.",
     "NOT_ROOM_MEMBER": "Non fai (più) parte di questa chat.",
     "INVALID_MESSAGE": "Il messaggio non è valido: scrivi da 1 a 1000 caratteri.",
     "INVALID_PHOTO_PATH": "Non è stato possibile allegare la foto. Riprova.",
@@ -64,6 +64,8 @@
     "SELF": "Non puoi scrivere a te stesso.",
     "INVALID_BIO": "La descrizione deve avere al massimo 150 caratteri e 4 righe.",
     "INVALID_TERMS_VERSION": "La versione dei termini non è valida.",
-    "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile."
+    "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile.",
+    "INVALID_VIDEO": "Questo video non si può caricare. Prova con un altro.",
+    "VIDEO_TOO_BIG": "Il video è troppo grande (massimo 50 MB)."
   }
 }

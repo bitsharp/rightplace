@@ -5,6 +5,7 @@ import { Avatar } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Toast } from '@/components/ui/Toast';
 import { avatarIntent } from '@/features/friends/domain/avatarColor';
+import { useProfileStory } from '@/features/posts/useProfileStory';
 import { colors, heights } from '@/theme/tokens';
 
 import type { AvatarEditorState } from '../avatar/useAvatarEditor';
@@ -24,11 +25,13 @@ export function AvatarEditor({ handle, editor, size = 86 }: Props) {
     editor.photoUri && editor.userId
       ? { uri: editor.photoUri, cacheKey: editor.userId }
       : undefined;
+  const story = useProfileStory(editor.userId ?? undefined);
   return (
     <View>
       <EnlargeablePhoto
         photo={photo}
         size={size}
+        story={story}
         disabled={editor.busy}
         onLongPress={photoFlow.openSheet}
       >

@@ -3,7 +3,10 @@ import { useId } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { isVideoUri } from '@/lib/videos/mediaKind';
 import { photoScenes } from '@/theme/tokens';
+
+import { VideoClip } from './VideoClip';
 
 type Props = {
   height: number;
@@ -14,6 +17,8 @@ type Props = {
   // with a cache key the picture is kept in memory only, under a stable key.
   cacheKey?: string;
   contentFit?: 'cover' | 'contain';
+  // A video plays (muted) only when its screen says so; elsewhere it shows its first frame with a play symbol.
+  playing?: boolean;
 };
 
 export function PhotoFrame({
@@ -23,7 +28,20 @@ export function PhotoFrame({
   accessibilityLabel,
   cacheKey,
   contentFit = 'cover',
+  playing = false,
 }: Props) {
+  if (uri && isVideoUri(uri)) {
+    return (
+      <VideoClip
+        uri={uri}
+        height={height}
+        playing={playing}
+        muted
+        contentFit={contentFit}
+        label={accessibilityLabel ?? ''}
+      />
+    );
+  }
   if (uri) {
     return (
       <Image

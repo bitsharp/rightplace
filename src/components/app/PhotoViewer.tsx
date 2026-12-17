@@ -18,11 +18,13 @@ type Props = {
   // Index of the photo to open on; null keeps the viewer closed.
   index: number | null;
   onClose: () => void;
+  // Near the last page (e.g. the feed loads its next page, so scrolling goes on).
+  onEndReached?: () => void;
 };
 
 // Full-screen viewer: horizontal pages, pinch / double tap zoom, swipe up or down (or back) to close.
 // Deliberately no save / share: photos are ephemeral (CLAUDE.md principle 5).
-export function PhotoViewer({ photos, index, onClose }: Props) {
+export function PhotoViewer({ photos, index, onClose, onEndReached }: Props) {
   const open = index !== null && photos.length > 0;
   return (
     <Modal
@@ -36,15 +38,27 @@ export function PhotoViewer({ photos, index, onClose }: Props) {
     >
       {/* A Modal is its own native window: gestures need their own root view in it. */}
       <GestureHandlerRootView style={styles.root}>
-        {open ? <Pages photos={photos} initialIndex={index} onClose={onClose} /> : null}
+        {open ? (
+          <Pages
+            photos={photos}
+            initialIndex={index}
+            onClose={onClose}
+            onEndReached={onEndReached}
+          />
+        ) : null}
       </GestureHandlerRootView>
     </Modal>
   );
 }
 
-type PagesProps = { photos: ViewerPhoto[]; initialIndex: number; onClose: () => void };
+type PagesProps = {
+  photos: ViewerPhoto[];
+  initialIndex: number;
+  onClose: () => void;
+  onEndReached?: () => void;
+};
 
-function Pages({ photos, initialIndex, onClose }: PagesProps) {
+function Pages({ photos, initialIndex, onClose, onEndReached }: PagesProps) {
   const { t } = useTranslation('ui');
   const { width, height } = useWindowDimensions();
   const startAt = Math.min(Math.max(initialIndex, 0), photos.length - 1);
@@ -65,6 +79,8 @@ function Pages({ photos, initialIndex, onClose }: PagesProps) {
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
         showsHorizontalScrollIndicator={false}
         windowSize={3}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={1}
         onMomentumScrollEnd={(event) =>
           setCurrent(pageIndexFromOffset(event.nativeEvent.contentOffset.x, width, photos.length))
         }
@@ -77,6 +93,7 @@ function Pages({ photos, initialIndex, onClose }: PagesProps) {
             label={t('photoViewer.photoOf', { current: i + 1, total: photos.length })}
             onZoomChange={setZoomed}
             onDismiss={onClose}
+            active={i === current}
           />
         )}
       />

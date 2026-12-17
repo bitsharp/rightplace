@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { useTabBarInset } from '@/components/app/tabBarInset';
+import { SpotPickOverlay } from '@/features/spots/components/SpotPickOverlay';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { EventSpotPlacement } from '../domain/eventSpots';
@@ -39,6 +40,9 @@ type Props = {
   // A card of the carousel: move the camera there and ring the venue (when tapped, before its detail opens).
   venueFocus?: MapFocus;
   highlight?: HighlightTarget | null;
+  // The "+" of the tab bar: a fixed pin over the map, "Crea qui" picks the centre through onPickSpot.
+  picking?: boolean;
+  onPickCancel?: () => void;
 };
 
 // Principle 3: the map never asks for a permission by itself. With the toggle on it recentres on the coarse cell;
@@ -86,6 +90,8 @@ export function MapStage({
   onEnableLocation,
   venueFocus,
   highlight,
+  picking = false,
+  onPickCancel,
   ...eventProps
 }: Props) {
   const [legendShown, setLegendShown] = useState(false);
@@ -141,8 +147,19 @@ export function MapStage({
                 <MapLegend />
               </View>
             ) : null}
-            {bottom}
+            {picking ? null : bottom}
           </View>
+          {picking ? (
+            <SpotPickOverlay
+              bottomInset={CAROUSEL_INSET + tabInset}
+              cardBottom={tabInset}
+              onConfirm={() => {
+                const centre = region ?? cityRegion(city);
+                eventProps.onPickSpot?.({ lat: centre.latitude, lng: centre.longitude });
+              }}
+              onCancel={() => onPickCancel?.()}
+            />
+          ) : null}
         </>
       ) : null}
     </View>

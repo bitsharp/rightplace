@@ -30,7 +30,8 @@
     "mentionHint": "YOU CAN TAG PEOPLE YOU SEE IN THIS CHAT",
     "follow": "Follow",
     "followA11y": "Follow {{handle}} to be able to tag them",
-    "requested": "Request sent"
+    "requested": "Request sent",
+    "video": "Send a video"
   },
   "actions": {
     "title": "Actions for {{handle}}",
