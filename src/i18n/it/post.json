@@ -26,5 +26,10 @@
     "body": "Puoi postare dopo aver dichiarato una serata, fino a 24 ore dopo la sua fine.",
     "cta": "Torna alla mappa"
   },
-  "loadError": "Non riusciamo a controllare la tua serata. Riprova tra poco."
+  "loadError": "Non riusciamo a controllare la tua serata. Riprova tra poco.",
+  "video": {
+    "add": "Aggiungi video",
+    "remove": "Rimuovi video",
+    "preview": "Anteprima del video"
+  }
 }

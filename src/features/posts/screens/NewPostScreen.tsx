@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PhotoFrame } from '@/components/app/PhotoFrame';
 import { PhotoSourceSheet } from '@/components/app/PhotoSourceSheet';
+import { VideoClip } from '@/components/app/VideoClip';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { MonoLabel } from '@/components/ui/MonoLabel';
@@ -109,6 +110,7 @@ function PublishFooter({ post }: { post: State }) {
       {post.photoFlow.notice ? (
         <Toast tone="info" message={tUi(`photoSource.${post.photoFlow.notice}`)} />
       ) : null}
+      {post.videoNotice ? <Toast tone="info" message={tUi(`video.${post.videoNotice}`)} /> : null}
       <Button
         label={t('publish')}
         loading={post.isPublishing}
@@ -128,6 +130,7 @@ function PublishFooter({ post }: { post: State }) {
 
 function PhotoArea({ post }: { post: State }) {
   const { t } = useTranslation('post');
+  if (post.video) return <VideoPreview uri={post.video.uri} onRemove={post.removeVideo} />;
   if (post.photoUri) {
     return (
       <View style={styles.photoBox}>
@@ -155,15 +158,44 @@ function PhotoArea({ post }: { post: State }) {
     );
   }
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={t('photo.add')}
-      onPress={post.photoFlow.openSheet}
-      style={styles.addPhoto}
-    >
-      <Icon name="camera" size={30} color="textSecondary" />
-      <MonoLabel size="medium">{t('photo.add')}</MonoLabel>
-    </Pressable>
+    <View style={styles.addRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('photo.add')}
+        onPress={post.photoFlow.openSheet}
+        style={[styles.addPhoto, styles.addTile]}
+      >
+        <Icon name="camera" size={30} color="textSecondary" />
+        <MonoLabel size="medium">{t('photo.add')}</MonoLabel>
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('video.add')}
+        onPress={post.pickVideo}
+        style={[styles.addPhoto, styles.addTile]}
+      >
+        <Icon name="video" size={30} color="textSecondary" />
+        <MonoLabel size="medium">{t('video.add')}</MonoLabel>
+      </Pressable>
+    </View>
+  );
+}
+
+// The picked file plays here, muted, before it is cleaned and uploaded on "Pubblica".
+function VideoPreview({ uri, onRemove }: { uri: string; onRemove: () => void }) {
+  const { t } = useTranslation('post');
+  return (
+    <View style={styles.photoBox}>
+      <VideoClip uri={uri} height={200} playing muted label={t('video.preview')} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t('video.remove')}
+        onPress={onRemove}
+        style={styles.removePhoto}
+      >
+        <Icon name="close" size={18} />
+      </Pressable>
+    </View>
   );
 }
 
@@ -191,6 +223,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   promptTexts: { flex: 1, gap: 3 },
+  addRow: { flexDirection: 'row', gap: spacing.sm },
+  addTile: { flex: 1 },
   addPhoto: {
     height: 200,
     borderRadius: radius.cardLarge,

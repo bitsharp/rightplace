@@ -32,6 +32,12 @@ const GLYPHS = {
   chevronLeft: [<Path key="p" d="M15 6l-6 6 6 6" />],
   chevronDown: [<Path key="p" d="M5 9l7 7 7-7" />],
   plus: [<Path key="p" d="M12 5v14M5 12h14" />],
+  play: [<Path key="p" d="M8 5.5v13l10.5-6.5z" />],
+  // Film camera: "add a video".
+  video: [
+    <Rect key="r" x="3" y="6.5" width="12.5" height="11" rx="2" />,
+    <Path key="p" d="M15.5 10.5l5-3v9l-5-3" />,
+  ],
   minus: [<Path key="p" d="M5 12h14" />],
   close: [<Path key="p" d="M6 6l12 12M18 6L6 18" />],
   expand: [<Path key="p" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />],

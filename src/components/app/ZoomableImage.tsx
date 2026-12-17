@@ -1,12 +1,15 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
+
+import { isVideoUri } from '@/lib/videos/mediaKind';
 
 import type { Size } from './photoViewerMath';
 import { ScenePlaceholder } from './PhotoFrame';
 import { useZoomGestures } from './useZoomGestures';
+import { VideoClip } from './VideoClip';
 
 type Props = {
   size: Size;
@@ -17,9 +20,11 @@ type Props = {
   label: string;
   onZoomChange: (zoomed: boolean) => void;
   onDismiss: () => void;
+  // The page on screen: only its video plays, with sound.
+  active?: boolean;
 };
 
-// One photo of the viewer: contained in the screen, zoomable and draggable.
+// One page of the viewer: a photo contained in the screen, zoomable and draggable, or a video that plays while on screen.
 export function ZoomableImage({
   size,
   uri,
@@ -28,7 +33,37 @@ export function ZoomableImage({
   label,
   onZoomChange,
   onDismiss,
+  active = true,
 }: Props) {
+  if (uri && isVideoUri(uri)) {
+    return (
+      <View testID="viewer-video" style={{ width: size.width, height: size.height }}>
+        <VideoClip uri={uri} playing={active} contentFit="contain" label={label} />
+      </View>
+    );
+  }
+  return (
+    <ZoomablePhoto
+      size={size}
+      uri={uri}
+      cacheKey={cacheKey}
+      scene={scene}
+      label={label}
+      onZoomChange={onZoomChange}
+      onDismiss={onDismiss}
+    />
+  );
+}
+
+function ZoomablePhoto({
+  size,
+  uri,
+  cacheKey,
+  scene = 0,
+  label,
+  onZoomChange,
+  onDismiss,
+}: Omit<Props, 'active'>) {
   const { gesture, style } = useZoomGestures({ size, onZoomChange, onDismiss });
   const [loaded, setLoaded] = useState(false);
   return (

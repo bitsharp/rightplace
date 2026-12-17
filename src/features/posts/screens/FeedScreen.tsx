@@ -69,6 +69,7 @@ export function FeedScreen() {
         photos={screen.viewer.photos}
         index={screen.viewer.index}
         onClose={screen.viewer.close}
+        onEndReached={feed.loadMore}
       />
       <CommentsSheet postId={screen.commentsFor} onClose={() => screen.openComments(null)} />
       <PostActionsSheet

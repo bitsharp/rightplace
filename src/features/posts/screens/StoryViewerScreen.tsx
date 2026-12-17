@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AvatarViewerHost } from '@/components/app/AvatarViewerHost';
 import { PhotoViewer } from '@/components/app/PhotoViewer';
 import { PhotoFrame } from '@/components/app/PhotoFrame';
+import { pageIndexFromOffset } from '@/components/app/photoViewerMath';
 import { TextPostPanel } from '@/components/app/TextPostPanel';
 import { PostSocialActions } from '@/components/app/PostCard';
 import { Avatar } from '@/components/ui/Avatar';
@@ -32,6 +33,8 @@ export function StoryViewerScreen({ userId }: { userId: string }) {
   const insets = useSafeAreaInsets();
   // A tap opens just that photo, zoomable; swiping between stories stays the page list below.
   const [zoomedId, setZoomedId] = useState<string | null>(null);
+  // The page on screen: only its video plays (and not while the same video is open full screen).
+  const [current, setCurrent] = useState(0);
   const zoomed = viewer.posts.find((post) => post.id === zoomedId);
   return (
     // A fullScreenModal draws under the status bar and the home indicator: insets are applied here.
@@ -49,13 +52,20 @@ export function StoryViewerScreen({ userId }: { userId: string }) {
         </Text>
       ) : null}
       <FlatList
+        testID="story-pages"
         horizontal
         pagingEnabled
         data={viewer.posts}
         keyExtractor={(post) => post.id}
         showsHorizontalScrollIndicator={false}
+        onMomentumScrollEnd={(event) =>
+          setCurrent(
+            pageIndexFromOffset(event.nativeEvent.contentOffset.x, width, viewer.posts.length),
+          )
+        }
         renderItem={({ item, index }) => (
           <StoryPage
+            playing={index === current && zoomedId === null}
             post={item}
             width={width}
             position={index + 1}
@@ -150,6 +160,7 @@ type PageProps = {
   onOpenPhoto?: () => void;
   onToggleLike: (post: FeedPost) => void;
   onOpenComments: (postId: string) => void;
+  playing: boolean;
 };
 
 function StoryPage({
@@ -161,6 +172,7 @@ function StoryPage({
   onOpenPhoto,
   onToggleLike,
   onOpenComments,
+  playing,
 }: PageProps) {
   const { t } = useTranslation('feed');
   const { t: tUi } = useTranslation('ui');
@@ -181,6 +193,7 @@ function StoryPage({
               scene={post.id.charCodeAt(0)}
               accessibilityLabel={t('story.a11yPhoto', { handle: formatHandle(post.authorHandle) })}
               cacheKey={post.id}
+              playing={playing}
             />
           </Pressable>
           {post.caption ? <LinkedText text={post.caption} variant="body16" /> : null}

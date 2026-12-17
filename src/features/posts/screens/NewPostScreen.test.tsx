@@ -26,6 +26,13 @@ jest.mock('expo-image-picker', () => ({
   requestCameraPermissionsAsync: jest.fn(),
   launchCameraAsync: jest.fn(),
   launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })),
+  VideoExportPreset: { H264_1280x720: 6 },
+}));
+jest.mock('@/components/app/VideoClip', () => ({
+  VideoClip: ({ uri }: { uri: string }) => {
+    const { Text } = jest.requireActual<typeof import('react-native')>('react-native');
+    return <Text testID="video-preview">{uri}</Text>;
+  },
 }));
 
 jest.mock('@/lib/photos/photos', () => ({
@@ -100,5 +107,44 @@ describe('NewPostScreen', () => {
         'dayafter:2026-11-13',
       ),
     );
+  });
+
+  describe('video dalla galleria (Miro, dic 2026)', () => {
+    const clip = (overrides: Record<string, unknown> = {}) =>
+      jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({
+        canceled: false,
+        assets: [
+          {
+            uri: 'file:///clip.mp4',
+            width: 720,
+            height: 1280,
+            duration: 10_000,
+            fileSize: 1000,
+            mimeType: 'video/mp4',
+            ...overrides,
+          },
+        ],
+      } as never);
+
+    it('"Aggiungi video" mostra l’anteprima e abilita Pubblica', async () => {
+      clip();
+      seedFeedBackend({ target: {} });
+      await render(<NewPostScreen />, { wrapper: createQueryWrapper().Wrapper });
+      expect(await screen.findByRole('button', { name: 'post:publish' })).toBeDisabled();
+      await fireEvent.press(screen.getByRole('button', { name: 'post:video.add' }));
+      expect(await screen.findByTestId('video-preview')).toHaveTextContent('file:///clip.mp4');
+      expect(screen.getByRole('button', { name: 'post:publish' })).toBeEnabled();
+      await fireEvent.press(screen.getByRole('button', { name: 'post:video.remove' }));
+      expect(screen.queryByTestId('video-preview')).toBeNull();
+    });
+
+    it('un video troppo lungo non entra e lo spiega', async () => {
+      clip({ duration: 90_000 });
+      seedFeedBackend({ target: {} });
+      await render(<NewPostScreen />, { wrapper: createQueryWrapper().Wrapper });
+      await fireEvent.press(await screen.findByRole('button', { name: 'post:video.add' }));
+      expect(await screen.findByText('ui:video.tooLong')).toBeOnTheScreen();
+      expect(screen.queryByTestId('video-preview')).toBeNull();
+    });
   });
 });
