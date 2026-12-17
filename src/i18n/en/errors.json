@@ -64,6 +64,8 @@
     "SELF": "You cannot message yourself.",
     "INVALID_BIO": "The bio can be at most 150 characters and 4 lines.",
     "INVALID_TERMS_VERSION": "The terms version is not valid.",
-    "INVALID_REPLY": "You cannot reply to this message: it may no longer be available."
+    "INVALID_REPLY": "You cannot reply to this message: it may no longer be available.",
+    "INVALID_VIDEO": "This video can't be uploaded. Try another one.",
+    "VIDEO_TOO_BIG": "The video is too big (50 MB max)."
   }
 }

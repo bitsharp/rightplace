@@ -64,6 +64,8 @@
     "SELF": "Non puoi scrivere a te stesso.",
     "INVALID_BIO": "La descrizione deve avere al massimo 150 caratteri e 4 righe.",
     "INVALID_TERMS_VERSION": "La versione dei termini non è valida.",
-    "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile."
+    "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile.",
+    "INVALID_VIDEO": "Questo video non si può caricare. Prova con un altro.",
+    "VIDEO_TOO_BIG": "Il video è troppo grande (massimo 50 MB)."
   }
 }
