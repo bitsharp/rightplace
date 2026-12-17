@@ -16,6 +16,7 @@ import { CommentsSheet } from '../components/CommentsSheet';
 import { FeedPostItem } from '../components/FeedPostItem';
 import { PostActionsSheet } from '../components/PostActionsSheet';
 import { useFeedScreen } from '../useFeedScreen';
+import { useStoriesLiveRefresh } from '../useStoriesLiveRefresh';
 import { useTopBar } from '../useTopBar';
 
 export function FeedScreen() {
@@ -23,6 +24,7 @@ export function FeedScreen() {
   const topBar = useTopBar();
   const inset = useTabBarInset();
   const screen = useFeedScreen();
+  const stories = useStoriesLiveRefresh();
   const { feed } = screen;
   return (
     <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
@@ -34,7 +36,15 @@ export function FeedScreen() {
         ListHeaderComponent={<FeedHeader />}
         ListEmptyComponent={<FeedEmpty loading={feed.isLoading} failed={feed.isError} />}
         ListFooterComponent={<FollowMore onPress={screen.followMore} />}
-        refreshControl={<RefreshControl refreshing={feed.isRefreshing} onRefresh={feed.refresh} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={feed.isRefreshing}
+            onRefresh={() => {
+              void stories.refresh();
+              feed.refresh();
+            }}
+          />
+        }
         onEndReached={feed.loadMore}
         onEndReachedThreshold={0.6}
         renderItem={({ item }) => (

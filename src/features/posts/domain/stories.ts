@@ -12,3 +12,16 @@ export const isUnseen = (
 export function markSeen(seenKeys: readonly string[], key: string): string[] {
   return [...seenKeys.filter((seen) => seen !== key), key].slice(-MAX_SEEN_KEYS);
 }
+
+// The key moment of "La tua storia". All my posts of one night share visible_from (the end of the night), so the count
+// is part of it: a second post of the same night must light the ring again. They also leave the strip together.
+export function myStoryMoment(
+  posts: readonly { visibleFrom: string }[] | undefined,
+): string | null {
+  if (!posts || posts.length === 0) return null;
+  const latest = posts.reduce(
+    (max, post) => (post.visibleFrom > max ? post.visibleFrom : max),
+    posts[0]?.visibleFrom ?? '',
+  );
+  return `${latest}#${posts.length}`;
+}

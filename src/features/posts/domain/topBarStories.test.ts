@@ -42,6 +42,32 @@ describe('buildTopBarStories', () => {
     expect(stories[0]).toMatchObject({ handle: 'volpe.viola', initial: 'V', tone: 'going' });
   });
 
+  it('mette prima le storie da vedere, così una nuova non resta nascosta in fondo alla barra', () => {
+    const seen = ['u2', 'u3', 'u4', 'u5'].map((userId, i) => ({
+      userId,
+      handle: `visto.${i}`,
+      latestPostAt: `2026-11-09T0${9 - i}:00:00Z`,
+    }));
+    const fresh = { userId: 'u6', handle: 'nuovo.blu', latestPostAt: '2026-11-09T04:00:00Z' };
+    const stories = buildTopBarStories({
+      me: ME,
+      myLatestPostAt: '2026-11-09T07:00:00Z',
+      entries: [...seen, fresh],
+      seenKeys: seen.map((entry) => storyKey(entry.userId, entry.latestPostAt)),
+    });
+    expect(stories.map((story) => story.id)).toEqual(['me', 'u6', 'u2', 'u3', 'u4', 'u5']);
+  });
+
+  it('una storia già vista perde il bordo colorato anche intorno alla foto', () => {
+    const [story] = buildTopBarStories({
+      me: ME,
+      myLatestPostAt: null,
+      entries: [ORSO],
+      seenKeys: [storyKey('u3', ORSO.latestPostAt)],
+    });
+    expect(story).toMatchObject({ seen: true, tone: 'neutral' });
+  });
+
   it('un post nuovo della stessa persona torna "non visto"', () => {
     const stories = buildTopBarStories({
       me: ME,

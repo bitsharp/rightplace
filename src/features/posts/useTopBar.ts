@@ -9,16 +9,10 @@ import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { useOpenFeedback } from '@/features/feedback/useOpenFeedback';
 
 import { canPost } from './domain/canPost';
+import { myStoryMoment } from './domain/stories';
 import { buildTopBarStories } from './domain/topBarStories';
 import { usePostTarget, useStoryPosts } from './hooks';
 import { useSeenStories } from './store/seenStories';
-
-// Latest post of mine in the last 24 h: the server only returns those (get_story_posts).
-const latestVisibleFrom = (posts: readonly { visibleFrom: string }[] | undefined): string | null =>
-  posts?.reduce<string | null>(
-    (latest, post) => (latest === null || post.visibleFrom > latest ? post.visibleFrom : latest),
-    null,
-  ) ?? null;
 
 // One TopBar for every tab: handle, "+" (only with a recent declaration), news bell and stories.
 // `extraAvatarIds` lets a screen add its own people (e.g. the friends map) to the same batch request.
@@ -51,7 +45,8 @@ export function useTopBar(extraAvatarIds: readonly string[] = []) {
     hasNews: unseenActivity > 0,
     stories: buildTopBarStories({
       me: { userId: userId ?? '', handle },
-      myLatestPostAt: latestVisibleFrom(mine.data),
+      // My posts of the last 24 h: the server only returns those (get_story_posts).
+      myLatestPostAt: myStoryMoment(mine.data),
       entries,
       seenKeys,
     }).map((story) => {
