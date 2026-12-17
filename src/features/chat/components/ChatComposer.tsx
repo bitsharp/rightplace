@@ -19,6 +19,8 @@ type Props = {
   requestedHandles: string[];
   onSend: (text: string) => void;
   onPhoto: () => void;
+  // A video from the gallery (Miro, Dec 2026); missing hides the button.
+  onVideo?: () => void;
   onFollow: (handle: string) => void;
   // The message being answered (the screen owns it: sending clears it).
   replyingTo?: ReplyTarget | null;
@@ -32,6 +34,7 @@ export function ChatComposer({
   requestedHandles,
   onSend,
   onPhoto,
+  onVideo,
   onFollow,
   replyingTo,
   onCancelReply,
@@ -58,7 +61,13 @@ export function ChatComposer({
         />
       ))}
       <QuickEmojiBar onPick={composer.insertEmoji} />
-      <InputRow composer={composer} canSend={trimmed !== ''} onSend={send} onPhoto={onPhoto} />
+      <InputRow
+        composer={composer}
+        canSend={trimmed !== ''}
+        onSend={send}
+        onPhoto={onPhoto}
+        onVideo={onVideo}
+      />
     </View>
   );
 }
@@ -68,9 +77,10 @@ type RowProps = {
   canSend: boolean;
   onSend: () => void;
   onPhoto: () => void;
+  onVideo?: () => void;
 };
 
-function InputRow({ composer, canSend, onSend, onPhoto }: RowProps) {
+function InputRow({ composer, canSend, onSend, onPhoto, onVideo }: RowProps) {
   const { t } = useTranslation('chat');
   return (
     <View style={styles.row}>
@@ -82,6 +92,16 @@ function InputRow({ composer, canSend, onSend, onPhoto }: RowProps) {
       >
         <Icon name="camera" color="textSecondary" />
       </Pressable>
+      {onVideo ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('composer.video')}
+          onPress={onVideo}
+          style={styles.iconButton}
+        >
+          <Icon name="video" color="textSecondary" />
+        </Pressable>
+      ) : null}
       <TextInput
         accessibilityLabel={t('composer.placeholder')}
         placeholder={t('composer.placeholder')}

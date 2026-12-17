@@ -3,6 +3,7 @@ import { useRef } from 'react';
 
 import { selectionFeedback } from '@/lib/haptics';
 import { uploadPhoto } from '@/lib/photos/photos';
+import { uploadVideo, type PickedVideo } from '@/lib/videos/videos';
 
 import { sendChatMessage } from './api';
 import {
@@ -17,7 +18,9 @@ import { quoteOfTarget, type ReplyTarget } from './domain/replyQuote';
 import type { RealtimePerson } from './realtime';
 
 // `cleanUri` is the output of preparePhoto (EXIF-free JPEG, <= 1280 px), never the original picture.
-export type SendInput = { text: string; replyTo?: ReplyTarget } | { cleanUri: string };
+// A video is cleaned of its location by uploadVideo and travels as a media message like a photo (kind 'photo').
+export type SendInput =
+  { text: string; replyTo?: ReplyTarget } | { cleanUri: string } | { video: PickedVideo };
 type Variables = { tempId: string; input: SendInput };
 
 function temporaryMessage({ tempId, input }: Variables, me: RealtimePerson): ChatMessage {
@@ -48,9 +51,11 @@ export function useSendMessage(roomId: string, me: RealtimePerson) {
     mutationFn: async ({ input }: Variables) => {
       if ('text' in input)
         return sendChatMessage(roomId, { text: input.text, replyTo: input.replyTo?.id });
-      return sendChatMessage(roomId, {
-        photoPath: await uploadPhoto('chat-photos', me.userId, input.cleanUri),
-      });
+      const photoPath =
+        'video' in input
+          ? await uploadVideo('chat-photos', me.userId, input.video)
+          : await uploadPhoto('chat-photos', me.userId, input.cleanUri);
+      return sendChatMessage(roomId, { photoPath });
     },
     onMutate: async (variables) => {
       selectionFeedback();

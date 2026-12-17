@@ -59,6 +59,7 @@ export function NightChatScreen({ roomId }: { roomId: string }) {
             requestedHandles={screen.requestedHandles}
             onSend={screen.send}
             onPhoto={screen.photoFlow.openSheet}
+            onVideo={screen.pickVideo}
             onFollow={screen.follow}
             replyingTo={screen.replyingTo}
             onCancelReply={screen.cancelReply}
@@ -95,6 +96,9 @@ function ChatOverlays({ screen, notice, onNotice, onToggleLike }: OverlaysProps)
         />
       ) : null}
       {photoNotice ? <Toast tone="info" message={tUi(`photoSource.${photoNotice}`)} /> : null}
+      {screen.videoNotice ? (
+        <Toast tone="info" message={tUi(`video.${screen.videoNotice}`)} />
+      ) : null}
       <PhotoSourceSheet
         visible={screen.photoFlow.sheetOpen}
         onPick={(source) => void screen.photoFlow.choose(source)}

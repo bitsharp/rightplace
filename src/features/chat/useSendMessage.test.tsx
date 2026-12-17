@@ -7,9 +7,11 @@ import { createQueryWrapper } from '@/test/queryWrapper';
 import type { ChatMessage } from './domain/messages';
 import { roomMessagesKey } from './keys';
 import { uploadPhoto } from '@/lib/photos/photos';
+import { uploadVideo } from '@/lib/videos/videos';
 import { useSendMessage } from './useSendMessage';
 
 jest.mock('@/lib/photos/photos', () => ({ uploadPhoto: jest.fn() }));
+jest.mock('@/lib/videos/videos', () => ({ uploadVideo: jest.fn() }));
 
 const me = { userId: 'me', handle: 'lince.rosso' };
 
@@ -127,5 +129,23 @@ describe('useSendMessage', () => {
     result.current.send({ cleanUri: 'file:///clean.jpg' });
     await waitFor(() => expect(cached(client)[0]?.failed).toBe(true));
     expect(rpcCalls('send_chat_message')).toHaveLength(0);
+  });
+
+  it('un video viene ripulito, caricato e inviato come media della chat', async () => {
+    jest.mocked(uploadVideo).mockResolvedValue('me/clip.mp4');
+    setFakeRpc({
+      send_chat_message: [{ message_id: 'real-4', created_at: '2026-11-07T22:04:00Z' }],
+    });
+    const { result, client } = await setup();
+    const video = { uri: 'file:///clip.mp4', mimeType: 'video/mp4' as const };
+    result.current.send({ video });
+    await waitFor(() => expect(cached(client)[0]?.id).toBe('real-4'));
+    expect(uploadVideo).toHaveBeenCalledWith('chat-photos', 'me', video);
+    expect(rpcCalls('send_chat_message')[0]?.[1]).toEqual({
+      p_room_id: 'r1',
+      p_text: null,
+      p_photo_path: 'me/clip.mp4',
+    });
+    expect(cached(client)[0]).toMatchObject({ kind: 'photo', text: null });
   });
 });

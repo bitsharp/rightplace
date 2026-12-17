@@ -129,3 +129,17 @@ describe('ChatComposer: emoji rapide', () => {
     expect(onSend).toHaveBeenCalledWith('bella❤️');
   });
 });
+
+describe('ChatComposer: video (Miro, dic 2026)', () => {
+  it('il bottone video chiama onVideo', async () => {
+    const onVideo = jest.fn();
+    await setup({ onVideo });
+    await fireEvent.press(screen.getByLabelText('chat:composer.video'));
+    expect(onVideo).toHaveBeenCalledTimes(1);
+  });
+
+  it('senza onVideo il bottone non c’è', async () => {
+    await setup();
+    expect(screen.queryByLabelText('chat:composer.video')).toBeNull();
+  });
+});

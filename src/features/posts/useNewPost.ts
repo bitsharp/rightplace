@@ -12,7 +12,8 @@ import { useSession } from '@/features/auth/useSession';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { flipPhoto } from '@/lib/photos/photos';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
-import { pickVideo, type PickedVideo } from '@/lib/videos/videos';
+import { useVideoPick } from '@/lib/videos/useVideoPick';
+import type { PickedVideo } from '@/lib/videos/videos';
 
 import { MAX_CAPTION_LENGTH } from './domain/caption';
 import { useCreatePost, usePostTarget } from './hooks';
@@ -27,14 +28,18 @@ export function useNewPost() {
   const citySlug = useCurrentCity();
   const [caption, setCaption] = useState('');
   const [photoUri, setPhotoUri] = useState<string | null>(null);
-  const video = useVideoChoice();
+  const [video, setVideo] = useState<PickedVideo | null>(null);
   // A post has one picture: a photo replaces the video and the other way round.
   const photoFlow = usePhotoFlow((uri) => {
     setPhotoUri(uri);
-    video.remove();
+    setVideo(null);
+  });
+  const videoPick = useVideoPick((picked) => {
+    setVideo(picked);
+    setPhotoUri(null);
   });
   const [isFlipping, setIsFlipping] = useState(false);
-  const hasContent = caption.trim() !== '' || photoUri !== null || video.picked !== null;
+  const hasContent = caption.trim() !== '' || photoUri !== null || video !== null;
 
   // A failed flip keeps the photo as it was: nothing is lost, the button can be tried again.
   const flip = async () => {
@@ -57,7 +62,7 @@ export function useNewPost() {
         userId,
         caption,
         cleanUri: photoUri,
-        video: video.picked,
+        video,
         roomId: target.data?.roomId ?? null,
       },
       {
@@ -87,13 +92,10 @@ export function useNewPost() {
     flipPhoto: () => void flip(),
     isFlipping,
     photoFlow,
-    video: video.picked,
-    videoNotice: video.notice,
-    pickVideo: () =>
-      void video.pick().then((picked) => {
-        if (picked) setPhotoUri(null);
-      }),
-    removeVideo: video.remove,
+    video,
+    videoNotice: videoPick.notice,
+    pickVideo: videoPick.pick,
+    removeVideo: () => setVideo(null),
     canPublish: hasContent && !create.isPending && !isFlipping,
     isPublishing: create.isPending,
     errorCode: rpcErrorCodeOf(create.error),
@@ -101,21 +103,4 @@ export function useNewPost() {
     close: leave,
     goToMap: () => router.replace('/map'),
   };
-}
-
-type VideoNotice = 'tooLong' | 'tooBig';
-
-// The gallery video of the post, and why the last one was refused (over 60 s or 50 MB).
-function useVideoChoice() {
-  const [picked, setPicked] = useState<PickedVideo | null>(null);
-  const [notice, setNotice] = useState<VideoNotice | null>(null);
-  const pick = async (): Promise<boolean> => {
-    const result = await pickVideo();
-    if (result.status === 'tooLong' || result.status === 'tooBig') setNotice(result.status);
-    if (result.status !== 'picked') return false;
-    setNotice(null);
-    setPicked(result.video);
-    return true;
-  };
-  return { picked, notice, pick, remove: () => setPicked(null) };
 }

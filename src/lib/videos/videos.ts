@@ -20,18 +20,18 @@ export type PickVideoResult =
 
 // Gallery only: the system picker needs no permission and the app never records sound (RECORD_AUDIO stays blocked).
 // On iOS the trim editor keeps the clip within 60 s and the export re-encodes it to H.264 720p (smaller uploads).
-const OPTIONS: ImagePicker.ImagePickerOptions = {
+const options = (): ImagePicker.ImagePickerOptions => ({
   mediaTypes: ['videos'],
   allowsEditing: true,
   videoMaxDuration: MAX_VIDEO_SECONDS,
   videoExportPreset: ImagePicker.VideoExportPreset.H264_1280x720,
-};
+});
 
 const mimeOf = (value: string | undefined): VideoMime =>
   value === 'video/quicktime' ? 'video/quicktime' : 'video/mp4';
 
 export async function pickVideo(): Promise<PickVideoResult> {
-  const result = await ImagePicker.launchImageLibraryAsync(OPTIONS);
+  const result = await ImagePicker.launchImageLibraryAsync(options());
   const [asset] = result.assets ?? [];
   if (result.canceled || !asset) return { status: 'cancelled' };
   if ((asset.duration ?? 0) > MAX_VIDEO_SECONDS * 1000) return { status: 'tooLong' };

@@ -30,7 +30,8 @@
     "mentionHint": "PUOI TAGGARE CHI VEDI IN QUESTA CHAT",
     "follow": "Segui",
     "followA11y": "Segui {{handle}} per poterlo taggare",
-    "requested": "Richiesta inviata"
+    "requested": "Richiesta inviata",
+    "video": "Invia un video"
   },
   "actions": {
     "title": "Azioni su {{handle}}",
