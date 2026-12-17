@@ -1,26 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useEffect } from 'react';
 
 import { supabase } from '@/lib/supabase';
+import { useAppIsActive } from '@/lib/useAppIsActive';
 
 import { CITY_MAP_ROOT_KEY } from './hooks';
 
 export const MAP_PING_DEBOUNCE_MS = 1500;
-
-function useAppIsActive(): boolean {
-  // A mounted, focused map is in front: only an explicit 'background' at mount means otherwise (the state can be
-  // unknown for a moment at cold start).
-  const [active, setActive] = useState(AppState.currentState !== 'background');
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) =>
-      setActive(state === 'active'),
-    );
-    return () => subscription.remove();
-  }, []);
-  return active;
-}
 
 // A friend declaring writes a content-free row in map_pings for me (it only means "reload"; who and where still come
 // from get_city_map, which applies the follow and k-anonymity rules). Listening only while the map is in front and the
