@@ -136,7 +136,8 @@
     "title": "Profile photo",
     "hint": "Only you and people you have an accepted follow with (who follow you and whom you follow) can see it. Everyone else sees your initial.",
     "remove": "Remove photo",
-    "enlarge": "Enlarge profile photo"
+    "enlarge": "Enlarge profile photo",
+    "openStory": "View story"
   },
   "header": {
     "posts": "posts",
