@@ -7,6 +7,7 @@ import { useDmUnreadCount } from '@/features/dm/hooks';
 import { useUnreadChatCount } from '@/features/notifications/hooks';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
+import { useSpotPick } from '@/features/spots/store/spotPickStore';
 
 function RouterTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const current = state.routes[state.index]?.name ?? 'map';
@@ -18,12 +19,19 @@ function RouterTabBar({ state, navigateToTab }: BottomTabBarProps) {
   const unreadChats = useUnreadChatCount() + useDmUnreadCount();
   const { profile, userId } = useSession();
   const avatars = useAvatarUrls([userId]);
+  const startPicking = useSpotPick((pick) => pick.start);
+  // "+" creates a night: the map opens with the pin, the usual sheet follows "Crea qui".
+  const create = () => {
+    startPicking();
+    select('map');
+  };
   return (
     <TabBar
       active={isTabName(current) ? current : 'map'}
       onSelect={select}
       me={{ initial: profile?.handle.charAt(0) ?? '', photo: avatarPhotoFor(avatars, userId) }}
       badges={{ friends: requests.data ?? 0, chat: unreadChats }}
+      onCreate={create}
     />
   );
 }
