@@ -5,13 +5,13 @@ import { MonoLabel } from '@/components/ui/MonoLabel';
 import { Text } from '@/components/ui/Text';
 import { spacing } from '@/theme/tokens';
 
-import { formatHandle } from '../domain/handle';
+import { formatHandle, type HandleWindow } from '../domain/handle';
 import { HandleEditor } from './HandleEditor';
 
-type Props = { handle: string; handleChangedAt: string | null; handleFreeChangeUsed: boolean };
+type Props = { handle: string; handleWindow: HandleWindow };
 
 // The name shown to others is always the @handle: chosen by the user (or drawn), never a real name.
-export function HandleSection({ handle, handleChangedAt, handleFreeChangeUsed }: Props) {
+export function HandleSection({ handle, handleWindow }: Props) {
   const { t } = useTranslation('profile');
   return (
     <View style={styles.section}>
@@ -19,13 +19,7 @@ export function HandleSection({ handle, handleChangedAt, handleFreeChangeUsed }:
       <Text variant="display17" color="primary">
         {formatHandle(handle)}
       </Text>
-      <HandleEditor
-        key={handle}
-        handle={handle}
-        handleChangedAt={handleChangedAt}
-        handleFreeChangeUsed={handleFreeChangeUsed}
-        phase="profile"
-      />
+      <HandleEditor key={handle} handle={handle} handleWindow={handleWindow} phase="profile" />
     </View>
   );
 }

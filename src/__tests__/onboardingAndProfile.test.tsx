@@ -98,7 +98,7 @@ describe('profilo privato e handle', () => {
     await fireEvent.press(screen.getByRole('button', { name: RANDOM }));
     expect((await screen.findAllByText('@volpe.oro2')).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: RANDOM })).toBeEnabled();
-    expect(screen.queryByText('profile:handleEditor.limit')).toBeNull();
+    expect(screen.queryByText(/profile:handleEditor\.limit/)).toBeNull();
     expect(screen.queryByText(/profile:handleEditor\.nextChange/)).toBeNull();
     expect(screen.getByText('profile:handle.freeUntilContinue')).toBeOnTheScreen();
   });
@@ -117,11 +117,11 @@ describe('profilo privato e handle', () => {
 });
 
 describe('tab Profilo: scelta del @tag', () => {
-  it('mostra il @tag, l’avviso su nome e cognome e il cambio gratuito ancora disponibile', async () => {
+  it('mostra il @tag, l’avviso su nome e cognome e i 5 cambi della settimana', async () => {
     await renderApp('ready', '/profile/tag');
     expect((await screen.findAllByText('@lince.rosso')).length).toBeGreaterThan(0);
     expect(screen.getByText('profile:handleEditor.warning')).toBeOnTheScreen();
-    expect(screen.getByText('profile:handleEditor.freeChange')).toBeOnTheScreen();
+    expect(screen.getByText('profile:handleEditor.limit({"count":5})')).toBeOnTheScreen();
     expect(screen.getByLabelText(FIELD).props.value).toBe('lince.rosso');
   });
 
@@ -163,37 +163,39 @@ describe('tab Profilo: scelta del @tag', () => {
     expect(await screen.findByText('errors:rpc.HANDLE_NOT_ALLOWED')).toBeOnTheScreen();
   });
 
-  it('se il limite è attivo blocca la modifica e indica quando si potrà rifare', async () => {
-    const recent = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+  it('dopo 5 cambi nella settimana blocca la modifica e indica quando si potrà rifare', async () => {
+    const start = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
     await renderApp('ready', '/profile/tag', {
-      handle_changed_at: recent,
-      handle_free_change_used: true,
+      handle_window_started_at: start,
+      handle_window_changes: 5,
     });
     expect(
       await screen.findByText(/^profile:handleEditor\.nextChange\(\{"date":"[^"]+"\}\)$/),
     ).toBeOnTheScreen();
-    expect(screen.queryByText('profile:handleEditor.limit')).toBeNull();
+    expect(screen.queryByText(/profile:handleEditor\.limit/)).toBeNull();
     expect(screen.getByRole('button', { name: SAVE })).toBeDisabled();
     expect(screen.getByRole('button', { name: RANDOM })).toBeDisabled();
   });
 
-  it('se il cambio gratuito è ancora disponibile si può cambiare subito, anche entro 30 giorni', async () => {
-    const recent = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString();
-    await renderApp('ready', '/profile/tag', { handle_changed_at: recent });
-    expect(await screen.findByText('profile:handleEditor.freeChange')).toBeOnTheScreen();
-    expect(screen.queryByText('profile:handleEditor.limit')).toBeNull();
+  it('con meno di 5 cambi si può cambiare subito, anche più volte di fila', async () => {
+    const start = new Date(Date.now() - 60 * 1000).toISOString();
+    await renderApp('ready', '/profile/tag', {
+      handle_window_started_at: start,
+      handle_window_changes: 2,
+    });
+    expect(await screen.findByText('profile:handleEditor.limit({"count":3})')).toBeOnTheScreen();
     expect(screen.queryByText(/profile:handleEditor\.nextChange/)).toBeNull();
     expect(screen.getByLabelText(FIELD).props.editable).not.toBe(false);
     expect(screen.getByRole('button', { name: RANDOM })).toBeEnabled();
   });
 
-  it('dopo 30 giorni si può cambiare di nuovo', async () => {
-    const old = new Date(Date.now() - 31 * 24 * 60 * 60 * 1000).toISOString();
+  it('a settimana finita si torna a 5 cambi', async () => {
+    const old = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
     await renderApp('ready', '/profile/tag', {
-      handle_changed_at: old,
-      handle_free_change_used: true,
+      handle_window_started_at: old,
+      handle_window_changes: 5,
     });
-    expect(await screen.findByText('profile:handleEditor.limit')).toBeOnTheScreen();
+    expect(await screen.findByText('profile:handleEditor.limit({"count":5})')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: RANDOM })).toBeEnabled();
   });
 
@@ -203,8 +205,8 @@ describe('tab Profilo: scelta del @tag', () => {
       setFakeTable('profiles', [
         fakeProfileRow({
           handle: 'volpe.oro',
-          handle_changed_at: new Date().toISOString(),
-          handle_free_change_used: true,
+          handle_window_started_at: new Date().toISOString(),
+          handle_window_changes: 5,
         }),
       ]);
       return { data: 'volpe.oro', error: null };

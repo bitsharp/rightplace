@@ -6,7 +6,7 @@ const profile: MyProfile = {
   handle: 'lince.rosso',
   handleChangedAt: null,
   handleConfirmedAt: '2026-01-01T00:00:00Z',
-  handleFreeChangeUsed: false,
+  handleWindow: { windowStartedAt: null, windowChanges: 0 },
   birthDate: '2000-05-10',
   gender: 'female',
   locale: 'it',

@@ -25,8 +25,18 @@ describe('profile api', () => {
       isCreator: true,
       handleChangedAt: null,
       handleConfirmedAt: '2026-11-01T10:00:00Z',
-      handleFreeChangeUsed: false,
+      handleWindow: { windowStartedAt: null, windowChanges: 0 },
       deleted: false,
+    });
+  });
+
+  it('legge la settimana dei cambi del @tag', async () => {
+    const start = '2026-12-16T10:00:00Z';
+    setFakeTable('profiles', [
+      fakeProfileRow({ handle_window_started_at: start, handle_window_changes: 3 }),
+    ]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({
+      handleWindow: { windowStartedAt: start, windowChanges: 3 },
     });
   });
 

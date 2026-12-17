@@ -36,8 +36,7 @@ export function HandleScreen() {
           <HandleEditor
             key={profile.handle}
             handle={profile.handle}
-            handleChangedAt={profile.handleChangedAt}
-            handleFreeChangeUsed={profile.handleFreeChangeUsed}
+            handleWindow={profile.handleWindow}
             phase="onboarding"
           />
         </>

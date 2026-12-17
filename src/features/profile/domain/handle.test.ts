@@ -1,8 +1,10 @@
 import {
-  HANDLE_CHANGE_DAYS,
+  HANDLE_CHANGES_PER_WINDOW,
+  HANDLE_WINDOW_DAYS,
   formatHandle,
   isHandleShaped,
   nextHandleChangeAt,
+  remainingHandleChanges,
   normalizeHandle,
   validateHandle,
 } from './handle';
@@ -70,31 +72,45 @@ describe('isHandleShaped', () => {
   });
 });
 
-describe('nextHandleChangeAt', () => {
+describe('nextHandleChangeAt (massimo 5 cambi ogni 7 giorni)', () => {
   const now = new Date('2026-11-20T10:00:00Z');
 
-  it('non c’è limite se non l’hai mai cambiato', () => {
-    expect(nextHandleChangeAt({ changedAt: null, freeChangeUsed: true }, now)).toBeNull();
+  it('non c’è attesa se non l’hai mai cambiato', () => {
+    expect(nextHandleChangeAt({ windowStartedAt: null, windowChanges: 0 }, now)).toBeNull();
   });
 
-  it('indica la data in cui si potrà cambiare di nuovo', () => {
-    const next = nextHandleChangeAt(
-      { changedAt: '2026-11-10T10:00:00Z', freeChangeUsed: true },
-      now,
-    );
-    expect(next?.toISOString()).toBe('2026-12-10T10:00:00.000Z');
+  it('non c’è attesa con meno di 5 cambi nella settimana, anche se l’ultimo è di adesso', () => {
+    const state = { windowStartedAt: '2026-11-20T09:59:00Z', windowChanges: 4 };
+    expect(nextHandleChangeAt(state, now)).toBeNull();
   });
 
-  it('non c’è limite dopo 30 giorni', () => {
-    expect(
-      nextHandleChangeAt({ changedAt: '2026-10-20T10:00:00Z', freeChangeUsed: true }, now),
-    ).toBeNull();
-    expect(HANDLE_CHANGE_DAYS).toBe(30);
+  it('dopo 5 cambi indica quando finisce la settimana', () => {
+    const state = { windowStartedAt: '2026-11-18T10:00:00Z', windowChanges: 5 };
+    expect(nextHandleChangeAt(state, now)?.toISOString()).toBe('2026-11-25T10:00:00.000Z');
+    expect(HANDLE_CHANGES_PER_WINDOW).toBe(5);
+    expect(HANDLE_WINDOW_DAYS).toBe(7);
   });
 
-  it('con il cambio gratuito ancora disponibile non c’è attesa, anche se l’ultimo cambio è recente', () => {
-    expect(
-      nextHandleChangeAt({ changedAt: '2026-11-19T10:00:00Z', freeChangeUsed: false }, now),
-    ).toBeNull();
+  it('a settimana finita non c’è più attesa', () => {
+    const state = { windowStartedAt: '2026-11-12T10:00:00Z', windowChanges: 5 };
+    expect(nextHandleChangeAt(state, now)).toBeNull();
+  });
+});
+
+describe('remainingHandleChanges', () => {
+  const now = new Date('2026-11-20T10:00:00Z');
+
+  it('5 se non l’hai mai cambiato', () => {
+    expect(remainingHandleChanges({ windowStartedAt: null, windowChanges: 0 }, now)).toBe(5);
+  });
+
+  it('scala i cambi della settimana in corso', () => {
+    const state = { windowStartedAt: '2026-11-19T10:00:00Z', windowChanges: 2 };
+    expect(remainingHandleChanges(state, now)).toBe(3);
+  });
+
+  it('torna a 5 a settimana finita', () => {
+    const state = { windowStartedAt: '2026-11-10T10:00:00Z', windowChanges: 5 };
+    expect(remainingHandleChanges(state, now)).toBe(5);
   });
 });
