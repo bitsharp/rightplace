@@ -292,7 +292,7 @@ reset role;
 select is((select count(*)::int from reports where target_kind = 'comment'), 1, 'la segnalazione è registrata');
 
 select ok(not has_function_privilege('anon', 'get_post_target()', 'execute')
-      and not has_function_privilege('anon', 'create_post(text,text,text,uuid[])', 'execute')
+      and not has_function_privilege('anon', 'create_post(text,text,text,uuid[],text)', 'execute')
       and not has_function_privilege('anon', 'get_feed(timestamptz,uuid,int)', 'execute')
       and not has_function_privilege('anon', 'get_story_posts(uuid)', 'execute')
       and not has_function_privilege('anon', 'set_post_like(uuid,boolean)', 'execute')

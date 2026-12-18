@@ -1,7 +1,7 @@
 import { uploadPhoto } from '@/lib/photos/photos';
 import { uploadVideo, type PickedVideo } from '@/lib/videos/videos';
 
-import { createPost } from './api';
+import { createPost, type PostAudience } from './api';
 
 export type PublishInput = {
   userId: string;
@@ -14,6 +14,7 @@ export type PublishInput = {
   roomId: string | null;
   // People tagged in the post (Miro, Dec 2026).
   tagged?: string[];
+  audience?: PostAudience;
 };
 
 // Two files from one JPEG: the post lives 7 days and the chat photo 2, so each needs its own object
@@ -26,14 +27,21 @@ export async function publishPost({
   video,
   roomId,
   tagged,
+  audience,
 }: PublishInput) {
   // A video is not copied into the night chat: one upload of up to 50 MB is enough.
   if (video) {
     const videoPath = await uploadVideo('posts', userId, video);
-    return createPost({ caption, photoPath: videoPath, chatPhotoPath: undefined, tagged });
+    return createPost({
+      caption,
+      photoPath: videoPath,
+      chatPhotoPath: undefined,
+      tagged,
+      audience,
+    });
   }
   const photoPath = cleanUri ? await uploadPhoto('posts', userId, cleanUri) : undefined;
   const chatPhotoPath =
     cleanUri && roomId ? await uploadPhoto('chat-photos', userId, cleanUri) : undefined;
-  return createPost({ caption, photoPath, chatPhotoPath, tagged });
+  return createPost({ caption, photoPath, chatPhotoPath, tagged, audience });
 }

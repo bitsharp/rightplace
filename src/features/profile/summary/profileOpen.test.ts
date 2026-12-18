@@ -25,4 +25,8 @@ describe('isProfileOpen', () => {
     expect(isProfileOpen(summary({ isMe: true, postsCount: 0 }))).toBe(true);
     expect(isProfileOpen(summary({ followState: 'accepted', postsCount: 0 }))).toBe(true);
   });
+
+  it('un profilo pubblico o con post pubblici si apre anche a chi non segue (Miro, dic 2026)', () => {
+    expect(isProfileOpen(summary({ postsCount: 2 }))).toBe(true);
+  });
 });

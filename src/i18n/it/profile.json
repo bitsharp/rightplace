@@ -199,5 +199,10 @@
     "hint": "La vedono solo tu e le persone con cui hai un follow accettato (chi ti segue e chi segui), come la foto profilo. Massimo {{max}} caratteri e {{lines}} righe.",
     "tooLong": "Al massimo {{max}} caratteri.",
     "tooManyLines": "Al massimo {{lines}} righe."
+  },
+  "visibility": {
+    "title": "Profilo pubblico",
+    "publicBody": "Tutti vedono foto, descrizione e post pubblici. Per seguirti serve comunque il tuo ok: solo chi accetti vede dove vai stasera.",
+    "privateBody": "Solo chi accetti vede foto, descrizione e post. Puoi comunque rendere pubblico un singolo post."
   }
 }

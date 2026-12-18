@@ -135,7 +135,17 @@ describe('createPost', () => {
       p_photo_path: 'u/a.jpg',
       p_chat_photo_path: 'u/b.jpg',
       p_tagged: null,
+      p_audience: null,
     });
+  });
+
+  it('passa chi può vedere il post', async () => {
+    respondWith([{ post_id: 'p9', visible_from: 'a', expires_at: 'b' }]);
+    await createPost({ caption: 'ciao', audience: 'public' });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith(
+      'create_post',
+      expect.objectContaining({ p_audience: 'public' }),
+    );
   });
 
   it('passa le persone taggate', async () => {
@@ -155,6 +165,7 @@ describe('createPost', () => {
       p_photo_path: null,
       p_chat_photo_path: null,
       p_tagged: null,
+      p_audience: null,
     });
   });
 

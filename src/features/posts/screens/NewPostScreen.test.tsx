@@ -128,6 +128,19 @@ describe('NewPostScreen', () => {
     );
   });
 
+  it('il post parte per i follower e si può rendere pubblico (Miro, dic 2026)', async () => {
+    const backend = seedFeedBackend({ target: {} });
+    await render(<NewPostScreen />, { wrapper: createQueryWrapper().Wrapper });
+    await fireEvent.changeText(await screen.findByLabelText('post:caption.label'), 'ciao');
+    expect(screen.getByText('post:audience.followersBody')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText('post:audience.public'));
+    expect(screen.getByText('post:audience.publicBody')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'post:publish' }));
+    await waitFor(() =>
+      expect(backend.created).toEqual([expect.objectContaining({ audience: 'public' })]),
+    );
+  });
+
   describe('video dalla galleria (Miro, dic 2026)', () => {
     const clip = (overrides: Record<string, unknown> = {}) =>
       jest.mocked(ImagePicker.launchImageLibraryAsync).mockResolvedValueOnce({

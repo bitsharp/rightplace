@@ -112,7 +112,11 @@ export type NewPost = {
   chatPhotoPath?: string;
   // People I follow (accepted) tagged in the post/story; the server checks them (INVALID_TAGS).
   tagged?: string[];
+  // Who sees it (Miro, Dec 2026); missing = like the profile, decided by the server.
+  audience?: PostAudience;
 };
+
+export type PostAudience = 'followers' | 'public';
 
 // Files are uploaded before this call (path <user id>/<uuid>.jpg); the server checks both paths.
 export async function createPost(post: NewPost) {
@@ -122,6 +126,7 @@ export async function createPost(post: NewPost) {
       p_photo_path: post.photoPath ?? null,
       p_chat_photo_path: post.chatPhotoPath ?? null,
       p_tagged: post.tagged && post.tagged.length > 0 ? post.tagged : null,
+      p_audience: post.audience ?? null,
     }),
   );
   const created = firstRow(rows);

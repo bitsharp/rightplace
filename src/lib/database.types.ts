@@ -1593,6 +1593,7 @@ export type Database = {
         Args: {
           p_caption?: string;
           p_chat_photo_path?: string;
+          p_audience?: string;
           p_photo_path?: string;
           p_tagged?: string[];
         };
@@ -2279,6 +2280,7 @@ export type Database = {
           liked_by_me: boolean;
         }[];
       };
+      set_profile_public: { Args: { p_public: boolean }; Returns: boolean };
       set_post_like: {
         Args: { p_liked: boolean; p_post_id: string };
         Returns: {
