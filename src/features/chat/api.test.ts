@@ -4,6 +4,7 @@ import { fakeSupabase } from '@/test/fakeSupabase';
 import {
   fetchChatMessageLikers,
   fetchMyChatRooms,
+  fetchRoomMembers,
   fetchPhotoUrls,
   fetchRoomMessages,
   reportMessage,
@@ -279,5 +280,15 @@ describe('like ai messaggi', () => {
       p_message_id: 'm1',
       p_limit: 100,
     });
+  });
+});
+
+describe('fetchRoomMembers', () => {
+  it('chiede al server i membri della chat e li restituisce come id e handle', async () => {
+    respondWith([{ user_id: 'u2', handle: 'volpe.viola' }]);
+    await expect(fetchRoomMembers('r1')).resolves.toEqual([
+      { userId: 'u2', handle: 'volpe.viola' },
+    ]);
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_room_members', { p_room_id: 'r1' });
   });
 });

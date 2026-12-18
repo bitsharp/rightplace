@@ -6,13 +6,20 @@ import { useBlockUser } from '@/features/friends/hooks';
 
 import {
   fetchMyChatRooms,
+  fetchRoomMembers,
   fetchPhotoUrls,
   fetchRoomMessages,
   MESSAGES_PAGE_SIZE,
   reportMessage,
 } from './api';
 import { mergeFresh, mergeOlder, type ChatMessage } from './domain/messages';
-import { CHAT_MESSAGES_ROOT_KEY, CHAT_ROOMS_KEY, chatPhotoUrlsKey, roomMessagesKey } from './keys';
+import {
+  CHAT_MESSAGES_ROOT_KEY,
+  CHAT_ROOMS_KEY,
+  chatPhotoUrlsKey,
+  roomMembersKey,
+  roomMessagesKey,
+} from './keys';
 
 export * from './keys';
 export { useSendMessage } from './useSendMessage';
@@ -32,6 +39,16 @@ export function useMyChatRooms() {
     queryFn: fetchMyChatRooms,
     refetchInterval: focused ? CHAT_ROOMS_REFETCH_MS : false,
     refetchOnWindowFocus: true,
+    meta: PRIVATE,
+  });
+}
+
+// Who can be tagged with "@": refreshed every minute, people join and leave the night.
+export function useRoomMembers(roomId: string) {
+  return useQuery({
+    queryKey: roomMembersKey(roomId),
+    queryFn: () => fetchRoomMembers(roomId),
+    staleTime: CHAT_ROOMS_REFETCH_MS,
     meta: PRIVATE,
   });
 }

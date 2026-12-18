@@ -89,17 +89,13 @@ describe('unknownMentions', () => {
 });
 
 describe('mentionableHandles', () => {
-  it('unisce gli autori visibili nella room e chi seguo, senza doppioni né me stesso', () => {
+  it('propone solo i membri della chat, senza doppioni né me stesso', () => {
     expect(
-      mentionableHandles(
-        ['volpe.viola', 'Lince.Rosso', 'gatto.blu'],
-        ['lince.rosso', 'lupo.nero'],
-        'gatto.blu',
-      ),
-    ).toEqual(['volpe.viola', 'Lince.Rosso', 'lupo.nero']);
+      mentionableHandles(['volpe.viola', 'Gatto.Blu', 'volpe.viola', 'lupo.nero'], 'gatto.blu'),
+    ).toEqual(['volpe.viola', 'lupo.nero']);
   });
 
-  it("non inventa nessuno: senza autori né seguiti non c'è nulla da proporre", () => {
-    expect(mentionableHandles([], [], 'gatto.blu')).toEqual([]);
+  it("non inventa nessuno: senza membri non c'è nulla da proporre", () => {
+    expect(mentionableHandles([], 'gatto.blu')).toEqual([]);
   });
 });

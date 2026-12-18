@@ -2024,6 +2024,10 @@ export type Database = {
           venue_id: string;
         }[];
       };
+      get_room_members: {
+        Args: { p_room_id: string };
+        Returns: { handle: string; user_id: string }[];
+      };
       get_room_messages: {
         Args: { p_before?: string; p_limit?: number; p_room_id: string };
         Returns: {
