@@ -45,6 +45,9 @@ reset role;
 
 -- the author switches to the whole city by declaring the same spot again
 select tests.authenticate_as(:'a');
+reset role;
+update profiles set can_create_city_spots = true where id = :'a';
+select tests.authenticate_as(:'a');
 select lives_ok($$ select * from declare_at_spot(45.4642, 9.19, 'Casa di Anna', 'going', 'city') $$, 'stesso spot: l''autore cambia il pubblico');
 reset role;
 select tests.authenticate_as(:'stranger');

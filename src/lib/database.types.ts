@@ -1590,7 +1590,13 @@ export type Database = {
         Returns: string;
       };
       create_post: {
-        Args: { p_caption?: string; p_chat_photo_path?: string; p_photo_path?: string };
+        Args: {
+          p_caption?: string;
+          p_chat_photo_path?: string;
+          p_audience?: string;
+          p_photo_path?: string;
+          p_tagged?: string[];
+        };
         Returns: {
           expires_at: string;
           post_id: string;
@@ -1989,6 +1995,10 @@ export type Database = {
           post_id: string;
         }[];
       };
+      get_post_tags: {
+        Args: { p_post_ids: string[] };
+        Returns: { handle: string; post_id: string; user_id: string }[];
+      };
       get_post_target: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2023,6 +2033,10 @@ export type Database = {
           reason: string;
           venue_id: string;
         }[];
+      };
+      get_room_members: {
+        Args: { p_room_id: string };
+        Returns: { handle: string; user_id: string }[];
       };
       get_room_messages: {
         Args: { p_before?: string; p_limit?: number; p_room_id: string };
@@ -2266,6 +2280,7 @@ export type Database = {
           liked_by_me: boolean;
         }[];
       };
+      set_profile_public: { Args: { p_public: boolean }; Returns: boolean };
       set_post_like: {
         Args: { p_liked: boolean; p_post_id: string };
         Returns: {

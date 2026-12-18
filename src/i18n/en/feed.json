@@ -97,5 +97,9 @@
     "you": "Liked by you",
     "count_one": "{{count}} like",
     "count_other": "{{count}} likes"
+  },
+  "tags": {
+    "with": "With",
+    "a11y": "Tagged people: {{handles}}"
   }
 }

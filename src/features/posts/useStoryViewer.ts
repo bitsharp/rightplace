@@ -7,7 +7,7 @@ import { useOpenProfile } from '@/features/profile/useOpenProfile';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 
 import { myStoryMoment, storyKey } from './domain/stories';
-import { usePostPhotoUrls, useStoryPosts, useToggleLike } from './hooks';
+import { usePostPhotoUrls, usePostTags, useStoryPosts, useToggleLike } from './hooks';
 import type { FeedPost } from './domain/types';
 import { useSeenStories } from './store/seenStories';
 
@@ -34,6 +34,7 @@ export function useStoryViewer(userId: string) {
   const markSeen = useSeenStories((state) => state.markSeen);
   const photoIds = (posts.data ?? []).filter((post) => post.hasPhoto).map((post) => post.id);
   const photoUrls = usePostPhotoUrls(photoIds);
+  const tags = usePostTags((posts.data ?? []).map((post) => post.id));
   const avatarUrls = useAvatarUrls([posts.data?.[0]?.authorId]);
   const loaded = posts.isSuccess && posts.data.length > 0;
 
@@ -47,7 +48,10 @@ export function useStoryViewer(userId: string) {
     isLoading: posts.isLoading,
     isError: posts.isError,
     photoUrls,
+    tags,
     avatarUrls,
+    // A tagged person opens their profile (what I may see there is up to the server).
+    openTagged: (handle: string) => openProfile({ handle, isMine: false }),
     // Same like mutation as the feed: it patches the story list too.
     toggleLike: (post: FeedPost) => toggleLike.mutate({ postId: post.id, liked: !post.likedByMe }),
     commentsFor,

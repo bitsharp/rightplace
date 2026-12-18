@@ -7,6 +7,7 @@ import { useCityEvents } from '@/features/events/hooks';
 import { useSession } from '@/features/auth/useSession';
 import type { LatLng } from '@/features/profile/domain/coarsen';
 import { useCoarsePositionStore } from '@/features/profile/location';
+import { usePrecisePosition, usePrecisePositionStore } from '@/features/profile/precisePosition';
 import { useTopBar } from '@/features/posts/useTopBar';
 import { useVenueDetail } from '@/features/venue/hooks';
 import { useActiveCities } from '@/features/venues/hooks';
@@ -97,6 +98,8 @@ export function useMapScreen() {
   const ownSpot = useOwnSpot(declaration.data, generalRows);
   const sponsored = generalRows.find((row) => row.isSponsored) ?? null;
   const coarseCell = useCoarsePositionStore((state) => state.cell);
+  const precise = usePrecisePositionStore((state) => state.position);
+  usePrecisePosition(profile?.locationOptIn === true);
   const openVenue = useOpenVenue();
   const cards = useCarouselActions(rows, openVenue);
   const carousel = useMemo(
@@ -131,8 +134,9 @@ export function useMapScreen() {
     // My own face on the marker of the night I declared: the handle initial, and my photo from the batch.
     me: userId && profile ? { userId, handle: profile.handle } : null,
     loadFailed,
-    // Only a user who turned the toggle on ever has a cell; it is already ~500 m coarse.
-    you: profile?.locationOptIn ? coarseCell : null,
+    // Only a user who turned the toggle on: the exact point while the app is open (on the phone only), else the
+    // ~500 m cell the server knows.
+    you: profile?.locationOptIn ? (precise ?? coarseCell) : null,
     carousel,
     openCard: cards.openCard,
     venueFocus: cards.focus,

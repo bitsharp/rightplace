@@ -45,6 +45,26 @@ describe('Screen', () => {
     expect(content.paddingBottom).toBe(34 + spacing.xxl);
   });
 
+  it('su Android lo spazio per la tastiera è una vista vera in fondo (Miro: "Racconta la serata")', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    await render(
+      <Screen scroll>
+        <Text>form</Text>
+      </Screen>,
+    );
+    expect(screen.getByTestId('screen-scroll').props.mode).toBe('layout');
+  });
+
+  it('su iOS resta il contentInset nativo', async () => {
+    jest.replaceProperty(Platform, 'OS', 'ios');
+    await render(
+      <Screen scroll>
+        <Text>form</Text>
+      </Screen>,
+    );
+    expect(screen.getByTestId('screen-scroll').props.mode).toBe('insets');
+  });
+
   it('gestisce la tastiera con la ScrollView della libreria, per ogni piattaforma', async () => {
     for (const os of ['ios', 'android'] as const) {
       jest.replaceProperty(Platform, 'OS', os);

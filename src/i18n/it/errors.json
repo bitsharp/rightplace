@@ -66,6 +66,8 @@
     "INVALID_TERMS_VERSION": "La versione dei termini non è valida.",
     "INVALID_REPLY": "Non puoi rispondere a questo messaggio: potrebbe non essere più disponibile.",
     "INVALID_VIDEO": "Questo video non si può caricare. Prova con un altro.",
-    "VIDEO_TOO_BIG": "Il video è troppo grande (massimo 50 MB)."
+    "VIDEO_TOO_BIG": "Il video è troppo grande (massimo 50 MB).",
+    "INVALID_TAGS": "Puoi taggare solo persone che segui, al massimo 10.",
+    "CITY_SPOT_NOT_ALLOWED": "Solo alcuni profili possono aprire una serata a tutta la città. La tua resta solo per amici."
   }
 }

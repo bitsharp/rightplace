@@ -167,8 +167,8 @@ describe('barra in alto: il mio avatar e le storie', () => {
   const base = {
     handle: 'lince.rosso',
     hasNews: false,
-    canPost: false,
-    onPost: jest.fn(),
+    chatUnread: 0,
+    onOpenChat: jest.fn(),
     onOpenProfile: jest.fn(),
     onOpenNews: jest.fn(),
     onOpenFeedback: jest.fn(),

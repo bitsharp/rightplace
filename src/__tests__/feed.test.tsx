@@ -130,17 +130,18 @@ describe('storie', () => {
 });
 
 describe('"+" e pubblicazione', () => {
-  it('il "+" non c’è senza una serata recente', async () => {
+  it('senza una serata recente il "+" al centro invita a dichiararne una', async () => {
     seedFeedBackend({ target: null });
     await renderApp('ready', '/feed');
     await screen.findByText('feed:banner');
-    expect(screen.queryByRole('button', { name: 'ui:topBar.post' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'common:tabs.post' }));
+    expect(await screen.findByText('post:noTarget.title')).toBeOnTheScreen();
   });
 
   it('con una serata recente il "+" apre il post; pubblico un testo e torno indietro', async () => {
     const backend = seedFeedBackend({ target: {} });
     await renderApp('ready', '/feed');
-    await fireEvent.press(await screen.findByRole('button', { name: 'ui:topBar.post' }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'common:tabs.post' }));
     expect(await screen.findByRole('header', { name: 'post:title' })).toBeOnTheScreen();
     const publish = screen.getByRole('button', { name: 'post:publish' });
     expect(publish).toBeDisabled();
@@ -151,6 +152,7 @@ describe('"+" e pubblicazione', () => {
       caption: 'bella serata',
       photoPath: null,
       chatPhotoPath: null,
+      audience: 'followers',
     });
     await waitFor(() => expect(screen.queryByRole('header', { name: 'post:title' })).toBeNull());
     expect(await screen.findByText('feed:banner')).toBeOnTheScreen();

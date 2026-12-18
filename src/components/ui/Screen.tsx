@@ -15,6 +15,9 @@ type Props = {
 // element can scroll clear of the home indicator. Keyboard: the library's KeyboardAwareScrollView is the
 // single strategy on iOS and Android (edge-to-edge never resizes the window, so the native
 // automaticallyAdjustKeyboardInsets / adjustResize do not apply); it scrolls the focused field into view.
+// Android uses the "layout" mode (Miro, Dec 2026: the keyboard covered "Racconta la serata"): the default "insets"
+// mode did not always grow the scrollable area there, so the last fields could not scroll above the keys; a real
+// spacer View at the end of the content always does.
 export function Screen({ children, scroll = false, testID }: Props) {
   const { bottom } = useSafeAreaInsets();
   const content = [styles.content, { paddingBottom: bottom + spacing.xxl }];
@@ -24,6 +27,7 @@ export function Screen({ children, scroll = false, testID }: Props) {
         <KeyboardAwareScrollView
           testID="screen-scroll"
           bottomOffset={spacing.xl}
+          mode={Platform.OS === 'android' ? 'layout' : 'insets'}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
           contentContainerStyle={content}

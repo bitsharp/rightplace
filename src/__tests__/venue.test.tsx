@@ -531,7 +531,7 @@ describe('dettaglio locale e dichiarazione', () => {
   });
 
   describe('dichiarazione', () => {
-    it('dalla mappa alla dichiarazione in 2 tap: la card "La tua serata" e "+" compaiono', async () => {
+    it('dalla mappa alla dichiarazione in 2 tap: compare la card "La tua serata"', async () => {
       seedBackend();
       await renderApp('ready', '/map');
       await fireEvent.press(
@@ -548,7 +548,6 @@ describe('dettaglio locale e dichiarazione', () => {
       );
       await fireEvent.press(await screen.findByRole('button', { name: 'venue:back' }));
       expect(await screen.findByRole('button', { name: pillName('going') })).toBeOnTheScreen();
-      expect(screen.getByRole('button', { name: 'ui:topBar.post' })).toBeOnTheScreen();
     });
 
     it('Modifica cambia l’intenzione e la card si aggiorna senza riavvio', async () => {
@@ -560,7 +559,7 @@ describe('dettaglio locale e dichiarazione', () => {
       expect(await screen.findByRole('button', { name: pillName('maybe') })).toBeOnTheScreen();
     });
 
-    it('Annulla toglie la dichiarazione: sparisce la card e il "+"', async () => {
+    it('Annulla toglie la dichiarazione: sparisce la card', async () => {
       seedBackend({ mine: 'going' });
       await renderApp('ready', '/map');
       await fireEvent.press(await screen.findByRole('button', { name: pillName('going') }));
@@ -568,9 +567,8 @@ describe('dettaglio locale e dichiarazione', () => {
       await fireEvent.press(screen.getByRole('button', { name: 'venue:declare.confirmYes' }));
       await fireEvent.press(await screen.findByRole('button', { name: 'venue:back' }));
       await waitFor(() =>
-        expect(screen.queryByRole('button', { name: 'ui:topBar.post' })).toBeNull(),
+        expect(screen.queryByRole('button', { name: pillName('going') })).toBeNull(),
       );
-      expect(screen.queryByRole('button', { name: pillName('going') })).toBeNull();
     });
   });
 

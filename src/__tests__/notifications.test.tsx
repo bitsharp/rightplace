@@ -26,16 +26,18 @@ const seedUnreadRoom = () =>
   });
 
 describe('indicatori in-app', () => {
-  it('la tab Chat mostra quante stanze hanno messaggi non letti, indipendentemente dal permesso push', async () => {
+  it('l’icona Chat in alto mostra quante stanze hanno messaggi non letti, indipendentemente dal permesso push', async () => {
     seedUnreadRoom();
     await renderApp('ready', '/chat');
-    expect(await screen.findByTestId('tab-badge-chat')).toBeOnTheScreen();
+    expect(
+      await screen.findByTestId('chat-badge', { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
   it('aprire la stanza la segna letta e il badge sparisce', async () => {
     seedUnreadRoom();
     await renderApp('ready', '/chat');
-    await screen.findByTestId('tab-badge-chat');
+    await screen.findByTestId('chat-badge', { includeHiddenElements: true });
     await fireEvent.press(screen.getByText('Arena Club'));
     await waitFor(() => expect(useNotificationStore.getState().chatLastReadAt.r1).toBeDefined());
   });

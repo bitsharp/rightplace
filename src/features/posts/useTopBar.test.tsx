@@ -53,6 +53,16 @@ describe('useTopBar', () => {
     expect(result.current.canPost).toBe(false);
   });
 
+  it('l’icona chat in alto apre le chat (Miro, dic 2026)', async () => {
+    seed({});
+    const { result } = await renderHook(() => useTopBar(), {
+      wrapper: createQueryWrapper().Wrapper,
+    });
+    await act(async () => result.current.onOpenChat());
+    expect(mockPush).toHaveBeenCalledWith('/chat');
+    expect(result.current.chatUnread).toBe(0);
+  });
+
   it('espone l’apertura del feedback', async () => {
     seed({});
     const { result } = await renderHook(() => useTopBar(), {

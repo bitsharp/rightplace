@@ -31,5 +31,22 @@
     "add": "Add video",
     "remove": "Remove video",
     "preview": "Video preview"
+  },
+  "tags": {
+    "add": "Tag friends",
+    "edit": "Edit tags",
+    "title": "Tag friends in the story",
+    "hint": "You can tag up to {{max}} people you follow. They will see the post and get a notification.",
+    "empty": "Follow someone to tag them.",
+    "done": "Done",
+    "person": "Tag {{handle}}",
+    "selected": "Tagged: {{handles}}"
+  },
+  "audience": {
+    "label": "Who can see it",
+    "followers": "Followers",
+    "public": "Everyone",
+    "followersBody": "Only people who follow you (accepted request).",
+    "publicBody": "Anyone on RightPlace, even people who do not follow you. It does not enter their feed: they see it on your profile."
   }
 }

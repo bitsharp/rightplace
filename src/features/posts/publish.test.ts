@@ -69,4 +69,9 @@ describe('publishPost', () => {
       chatPhotoPath: undefined,
     });
   });
+
+  it('passa a create_post le persone taggate', async () => {
+    await publishPost({ userId: 'me', caption: 'x', cleanUri: null, roomId: null, tagged: ['u2'] });
+    expect(createPost).toHaveBeenCalledWith(expect.objectContaining({ tagged: ['u2'] }));
+  });
 });

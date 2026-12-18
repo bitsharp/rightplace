@@ -6,7 +6,7 @@ import { useOpenProfile } from '@/features/profile/useOpenProfile';
 
 import type { PostNotice } from './components/PostActionsSheet';
 import type { FeedPost, PostLiker } from './domain/types';
-import { usePost, usePostLikers, usePostPhotoUrls, useToggleLike } from './hooks';
+import { usePost, usePostLikers, usePostPhotoUrls, usePostTags, useToggleLike } from './hooks';
 
 const NOTICE_MS = 3000;
 
@@ -23,6 +23,7 @@ export function usePostScreen(postId: string, openComments: boolean) {
   const [notice, setNotice] = useState<PostNotice | null>(null);
   const photoIds = post?.hasPhoto ? [post.id] : [];
   const photoUrls = usePostPhotoUrls(photoIds);
+  const tags = usePostTags(post ? [post.id] : []);
   const likers = usePostLikers(postId, post?.isMine === true);
   const avatarUrls = useAvatarUrls([post?.authorId, ...(likers.data ?? []).map((l) => l.userId)]);
   const viewer = usePhotoViewerState(
@@ -40,6 +41,7 @@ export function usePostScreen(postId: string, openComments: boolean) {
     isLoading: query.isLoading,
     isError: query.isError,
     photoUrls,
+    tags: post ? tags[post.id] : undefined,
     avatarUrls,
     viewer,
     likers,
@@ -55,6 +57,7 @@ export function usePostScreen(postId: string, openComments: boolean) {
       toggleLike.mutate({ postId: target.id, liked: !target.likedByMe }),
     openAuthor: (target: FeedPost) =>
       openProfile({ handle: target.authorHandle, isMine: target.isMine }),
+    openTagged: (handle: string) => openProfile({ handle, isMine: false }),
     openLiker: (liker: PostLiker) => openProfile({ handle: liker.handle, isMine: liker.isMe }),
   };
 }

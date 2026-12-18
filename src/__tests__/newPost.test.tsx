@@ -61,6 +61,7 @@ describe('nuovo post', () => {
       caption: null,
       photoPath: `user-1/${UUID_POST}.jpg`,
       chatPhotoPath: `user-1/${UUID_CHAT}.jpg`,
+      audience: 'followers',
     });
   });
 

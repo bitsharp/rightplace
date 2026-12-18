@@ -27,7 +27,7 @@ export type MapCity = CityCenter & { slug: string; name: string };
 type Props = {
   city: MapCity;
   layers: MapLayers;
-  // Already coarsened to ~500 m (principle 3); null when the location toggle is off.
+  // The exact point while the app is open (on the phone only) or the ~500 m cell; null when the toggle is off.
   you: LatLng | null;
   // Overrides the city centre, e.g. to keep the framing when switching to full screen.
   initialRegion?: MapRegion;

@@ -54,6 +54,8 @@ const SERVER_ERROR_CODES = [
   'INVALID_BIO',
   'INVALID_REPLY',
   'INVALID_TERMS_VERSION',
+  'INVALID_TAGS',
+  'CITY_SPOT_NOT_ALLOWED',
 ] as const;
 
 // Raised on the phone before anything reaches the server (e.g. a video that cannot be cleaned or is too big).

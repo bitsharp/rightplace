@@ -162,5 +162,12 @@
       "lime": "Lime",
       "bike": "Bike"
     }
+  },
+  "vibe": {
+    "label": "Tonight on Vibe Events",
+    "open": "Open on Vibe Events: {{title}}",
+    "cta": "Open on Vibe Events",
+    "photo": "Photo of the night {{title}}",
+    "source": "From vibeevents.it"
   }
 }

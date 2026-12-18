@@ -54,6 +54,19 @@ describe('profile api', () => {
     await expect(fetchMyProfile('user-1')).resolves.toMatchObject({ isAdmin: true });
   });
 
+  it('legge i permessi di dicembre: serata per tutta la città e profilo pubblico (false di default)', async () => {
+    setFakeTable('profiles', [fakeProfileRow()]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({
+      canCreateCitySpots: false,
+      isPublic: false,
+    });
+    setFakeTable('profiles', [fakeProfileRow({ can_create_city_spots: true, is_public: true })]);
+    await expect(fetchMyProfile('user-1')).resolves.toMatchObject({
+      canCreateCitySpots: true,
+      isPublic: true,
+    });
+  });
+
   it('prima del db push (colonna is_admin assente) il profilo si carica lo stesso, admin = false', async () => {
     jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     setFakeTable('profiles', [fakeProfileRow()]);
@@ -80,6 +93,8 @@ describe('profile api', () => {
     await expect(fetchMyProfile('user-1')).resolves.toMatchObject({
       handle: 'lince.rosso',
       isAdmin: false,
+      canCreateCitySpots: false,
+      isPublic: false,
     });
   });
 

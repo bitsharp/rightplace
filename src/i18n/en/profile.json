@@ -199,5 +199,10 @@
     "hint": "Only you and the people you have an accepted follow with (your followers and who you follow) can see it, like your profile photo. Up to {{max}} characters and {{lines}} lines.",
     "tooLong": "At most {{max}} characters.",
     "tooManyLines": "At most {{lines}} lines."
+  },
+  "visibility": {
+    "title": "Public profile",
+    "publicBody": "Everyone sees your photo, bio and public posts. Following you still needs your OK: only people you accept see where you go tonight.",
+    "privateBody": "Only people you accept see your photo, bio and posts. You can still make a single post public."
   }
 }

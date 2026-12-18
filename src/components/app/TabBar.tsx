@@ -5,13 +5,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Avatar, type AvatarPhoto } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { selectionFeedback } from '@/lib/haptics';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 
 import { tabBarBottom } from './tabBarInset';
 
+// The tab screens (routes). The chat is still one of them, but since Miro Dec 2026 it is opened from the top bar.
 export const TAB_NAMES = ['map', 'friends', 'chat', 'feed', 'profile'] as const;
 export type TabName = (typeof TAB_NAMES)[number];
+
+// What the bar shows: the "+" (new post) sits in the middle, where the chat used to be.
+export const BAR_TABS = ['map', 'friends', 'feed', 'profile'] as const satisfies readonly TabName[];
+const POST_AFTER = 2;
 
 export function isTabName(name: string): name is TabName {
   return TAB_NAMES.some((tab) => tab === name);
@@ -26,6 +32,10 @@ type Props = {
   me?: TabBarMe;
   // Pending items per tab (e.g. follow requests on "friends"); 0 or missing shows nothing.
   badges?: Partial<Record<TabName, number>>;
+  // The "+" in the middle: tell the night (photo, video or text). Missing hides it.
+  onPost?: () => void;
+  // The guided tour points at the "+" once posting is possible (after declaring a night).
+  postHighlight?: boolean;
 };
 
 const MAX_BADGE = 9;
@@ -97,10 +107,47 @@ function TabItem({ name, selected, count, me, onSelect }: TabItemProps) {
   );
 }
 
+const POST_SIZE = 44;
+
+function PostButton({ onPost, highlight }: { onPost: () => void; highlight: boolean }) {
+  const { t } = useTranslation('common');
+  const press = () => {
+    selectionFeedback();
+    onPost();
+  };
+  const button = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('tabs.post')}
+      onPress={press}
+      style={styles.postTarget}
+    >
+      <View testID="tab-post-circle" style={styles.post}>
+        <Icon name="plus" size={ICON_SIZE} color="onAccent" strokeWidth={2.4} />
+      </View>
+    </Pressable>
+  );
+  return (
+    <View style={styles.item}>
+      {highlight ? <TourAnchor id="topbar.plus">{button}</TourAnchor> : button}
+    </View>
+  );
+}
+
 // Floating pill (Instagram style): detached from the edges, icons only. It is absolutely positioned, so the
 // screens fill the whole area and reserve their own bottom space with useTabBarInset().
-export function TabBar({ active, onSelect, me, badges }: Props) {
+export function TabBar({ active, onSelect, me, badges, onPost, postHighlight = false }: Props) {
   const { bottom } = useSafeAreaInsets();
+  const tab = (name: TabName) => (
+    <TabItem
+      key={name}
+      name={name}
+      selected={name === active}
+      count={badges?.[name] ?? 0}
+      me={me}
+      onSelect={onSelect}
+    />
+  );
   return (
     <View
       testID="tab-bar-dock"
@@ -109,16 +156,9 @@ export function TabBar({ active, onSelect, me, badges }: Props) {
       style={[styles.dock, { bottom: tabBarBottom(bottom) }]}
     >
       <View testID="tab-bar" style={styles.bar}>
-        {TAB_NAMES.map((name) => (
-          <TabItem
-            key={name}
-            name={name}
-            selected={name === active}
-            count={badges?.[name] ?? 0}
-            me={me}
-            onSelect={onSelect}
-          />
-        ))}
+        {BAR_TABS.slice(0, POST_AFTER).map(tab)}
+        {onPost ? <PostButton onPost={onPost} highlight={postHighlight} /> : null}
+        {BAR_TABS.slice(POST_AFTER).map(tab)}
       </View>
     </View>
   );
@@ -157,6 +197,20 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   pillActive: { backgroundColor: colors.tabActive },
+  postTarget: {
+    minWidth: heights.minTapTarget,
+    minHeight: heights.minTapTarget,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  post: {
+    width: POST_SIZE,
+    height: POST_SIZE,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.primary,
+  },
   ring: {
     padding: RING_PADDING,
     borderWidth: 2,

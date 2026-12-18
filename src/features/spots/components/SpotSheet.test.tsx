@@ -5,7 +5,13 @@ import { createQueryWrapper } from '@/test/queryWrapper';
 
 import { SpotSheet } from './SpotSheet';
 
-jest.mock('@/features/auth/useSession', () => ({ useSession: () => ({ userId: 'user-1' }) }));
+let mockCanCreateCitySpots = true;
+jest.mock('@/features/auth/useSession', () => ({
+  useSession: () => ({
+    userId: 'user-1',
+    profile: { canCreateCitySpots: mockCanCreateCitySpots },
+  }),
+}));
 jest.mock('@/lib/photos/photos', () => ({
   pickPhoto: jest.fn(async () => ({
     status: 'picked',
@@ -84,7 +90,19 @@ describe('SpotSheet', () => {
     });
   });
 
-  it('di default la serata è solo per gli amici; si può aprire a tutta la città', async () => {
+  it('senza permesso la serata è solo per amici e la scelta "Tutta la città" non c’è (Miro, dic 2026)', async () => {
+    mockCanCreateCitySpots = false;
+    await renderSheet();
+    expect(screen.queryByText('spots:sheet.audienceCity')).toBeNull();
+    expect(screen.getByText('spots:sheet.visibilityFriends')).toBeOnTheScreen();
+    await typeName('Casa di Anna');
+    await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
+    await waitFor(() => expect(declareCalls()).toHaveLength(1));
+    expect(declareCalls()[0]?.[1]).toMatchObject({ p_audience: 'friends' });
+    mockCanCreateCitySpots = true;
+  });
+
+  it('di default la serata è solo per gli amici; chi ha il permesso la apre a tutta la città', async () => {
     await renderSheet();
     await fireEvent.press(screen.getByText('spots:sheet.audienceCity'));
     expect(screen.getByText('spots:sheet.visibilityCity')).toBeOnTheScreen();

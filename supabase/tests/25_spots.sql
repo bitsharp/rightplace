@@ -8,6 +8,8 @@ select tests.create_user('gufo.verde') as c \gset
 select tests.create_user('orso.blu') as d \gset
 select tests.create_user('lupo.nero') as e \gset
 select tests.create_user('gatto.giallo') as f \gset
+-- spots open to the whole city need the flag (Miro, Dec 2026): these tests are about city spots
+update profiles set can_create_city_spots = true;
 select tests.make_venue('Locale normale') as v_normal \gset
 
 -- ------------------------------------------------------------ schema
@@ -35,19 +37,19 @@ select is(private.city_for_point(40.4168, -3.7038), null::uuid, 'city_for_point:
 -- ------------------------------------------------------------ declare_at_spot: validation
 reset role;
 select tests.authenticate_as(:'b');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'ab', 'going') $$, 'INVALID_SPOT_NAME', 'nome di 2 caratteri rifiutato');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, '  ab  ', 'going') $$, 'INVALID_SPOT_NAME', 'il nome è tagliato prima del controllo');
-select throws_ok(format($$ select * from declare_at_spot(45.4642, 9.19, %L, 'going') $$, repeat('x', 41)), 'INVALID_SPOT_NAME', 'nome di 41 caratteri rifiutato');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, '@mario party', 'going') $$, 'INVALID_SPOT_NAME', 'niente @ nel nome');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'vieni su http://x.it', 'going') $$, 'INVALID_SPOT_NAME', 'niente URL con schema');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'vai su www.sito', 'going') $$, 'INVALID_SPOT_NAME', 'niente www.');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'sito.COM', 'going') $$, 'INVALID_SPOT_NAME', 'niente domini nudi');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'casa a.it/x', 'going') $$, 'INVALID_SPOT_NAME', 'niente domini con percorso');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, null, 'going') $$, 'INVALID_SPOT_NAME', 'nome nullo rifiutato');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'ab', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'nome di 2 caratteri rifiutato');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, '  ab  ', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'il nome è tagliato prima del controllo');
+select throws_ok(format($$ select * from declare_at_spot(45.4642, 9.19, %L, 'going', 'city') $$, repeat('x', 41)), 'INVALID_SPOT_NAME', 'nome di 41 caratteri rifiutato');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, '@mario party', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'niente @ nel nome');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'vieni su http://x.it', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'niente URL con schema');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'vai su www.sito', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'niente www.');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'sito.COM', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'niente domini nudi');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'casa a.it/x', 'going', 'city') $$, 'INVALID_SPOT_NAME', 'niente domini con percorso');
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, null, 'going', 'city') $$, 'INVALID_SPOT_NAME', 'nome nullo rifiutato');
 select throws_ok($$ select * from declare_at_spot(45.4642, 9.19, 'Casa di Anna', 'boh') $$, 'INVALID_INTENT', 'intento non valido');
-select throws_ok($$ select * from declare_at_spot(46.5, 9.19, 'Casa di Anna', 'going') $$, 'OUT_OF_CITY', 'punto fuori da ogni città → OUT_OF_CITY');
-select throws_ok($$ select * from declare_at_spot(40.4168, -3.7038, 'Casa di Anna', 'going') $$, 'OUT_OF_CITY', 'città non attiva → OUT_OF_CITY');
-select throws_ok($$ select * from declare_at_spot(95, 9.19, 'Casa di Anna', 'going') $$, 'INVALID_ARGUMENT', 'latitudine impossibile → INVALID_ARGUMENT');
+select throws_ok($$ select * from declare_at_spot(46.5, 9.19, 'Casa di Anna', 'going', 'city') $$, 'OUT_OF_CITY', 'punto fuori da ogni città → OUT_OF_CITY');
+select throws_ok($$ select * from declare_at_spot(40.4168, -3.7038, 'Casa di Anna', 'going', 'city') $$, 'OUT_OF_CITY', 'città non attiva → OUT_OF_CITY');
+select throws_ok($$ select * from declare_at_spot(95, 9.19, 'Casa di Anna', 'going', 'city') $$, 'INVALID_ARGUMENT', 'latitudine impossibile → INVALID_ARGUMENT');
 reset role;
 select is((select count(*)::int from venues where kind = 'spot'), 0, 'nessuno spot creato dai tentativi falliti');
 
@@ -55,7 +57,7 @@ select is((select count(*)::int from venues where kind = 'spot'), 0, 'nessuno sp
 select tests.make_declaration(:'a', :'v_normal', 'maybe');  -- a previous plan, replaced by the spot
 reset role;
 select tests.authenticate_as(:'a');
-select venue_id as spot, declaration_id as decl from declare_at_spot(45.46421234, 9.19006789, '  Casa di Anna  ', 'going') \gset
+select venue_id as spot, declaration_id as decl from declare_at_spot(45.46421234, 9.19006789, '  Casa di Anna  ', 'going', 'city') \gset
 reset role;
 select is((select kind || '/' || source from venues where id = :'spot'), 'spot/user', 'lo spot è kind=spot source=user');
 select is((select name from venues where id = :'spot'), 'Casa di Anna', 'il nome è salvato senza spazi');
@@ -79,17 +81,17 @@ select tests.authenticate_as(:'a');
 select is((select venue_name from get_my_declaration()), 'Casa di Anna', 'la mia dichiarazione compare come lo spot');
 
 -- same name + same point from the same user re-uses the spot (change of mind), anything else is the limit
-select is((select venue_id from declare_at_spot(45.4642, 9.1901, 'casa di anna', 'maybe')), :'spot'::uuid,
+select is((select venue_id from declare_at_spot(45.4642, 9.1901, 'casa di anna', 'maybe', 'city')), :'spot'::uuid,
   'stesso nome e punto → lo stesso spot, intento aggiornato');
 reset role;
 select is((select intent from declarations where id = :'decl'), 'maybe', 'l''intento è cambiato');
 reset role;
 select tests.authenticate_as(:'a');
-select throws_ok($$ select * from declare_at_spot(45.4700, 9.2000, 'Altro posto', 'going') $$, 'SPOT_LIMIT',
+select throws_ok($$ select * from declare_at_spot(45.4700, 9.2000, 'Altro posto', 'going', 'city') $$, 'SPOT_LIMIT',
   'secondo spot nella stessa notte → SPOT_LIMIT');
-select throws_ok($$ select * from declare_at_spot(45.4642, 9.1901, 'Altro nome', 'going') $$, 'SPOT_LIMIT',
+select throws_ok($$ select * from declare_at_spot(45.4642, 9.1901, 'Altro nome', 'going', 'city') $$, 'SPOT_LIMIT',
   'stesso punto ma nome diverso → SPOT_LIMIT');
-select throws_ok($$ select * from declare_at_spot(45.4700, 9.2000, 'Casa di Anna', 'going') $$, 'SPOT_LIMIT',
+select throws_ok($$ select * from declare_at_spot(45.4700, 9.2000, 'Casa di Anna', 'going', 'city') $$, 'SPOT_LIMIT',
   'stesso nome ma punto diverso → SPOT_LIMIT');
 reset role;
 select is((select count(*)::int from venues where created_by = :'a'), 1, 'un solo spot per utente per night');

@@ -62,6 +62,18 @@ const photoUrlsSchema = z.object({
 });
 
 // The server already returns only the caller's rooms and, inside them, only people they follow (principle 6).
+const memberSchema = z.object({ user_id: z.string(), handle: z.string() });
+
+export type RoomMember = { userId: string; handle: string };
+
+// The other members of the room I may see (same rule as the messages): who "@" can tag.
+export async function fetchRoomMembers(roomId: string): Promise<RoomMember[]> {
+  const rows = z
+    .array(memberSchema)
+    .parse(await callRpc<unknown>('get_room_members', { p_room_id: roomId }));
+  return rows.map((row) => ({ userId: row.user_id, handle: row.handle }));
+}
+
 export async function fetchMyChatRooms(): Promise<ChatRoom[]> {
   const rows = z.array(roomSchema).parse(await callRpc<unknown>('get_my_chat_rooms'));
   return rows.map((row) => ({

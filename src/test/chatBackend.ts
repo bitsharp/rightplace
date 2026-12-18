@@ -29,6 +29,8 @@ type Options = {
   messages?: FakeMessage[];
   users?: FakeUser[];
   accepted?: string[];
+  // What get_room_members answers (the other declared members I may see); the real rule lives in SQL.
+  members?: FakeUser[];
 };
 
 const roomRow = (room: FakeRoom, messages: FakeMessage[]) => {
@@ -64,6 +66,8 @@ export function seedChatBackend(options: Options) {
     {
       get_my_chat_rooms: () => options.rooms.map((room) => roomRow(room, newestFirst())),
       get_room_messages: () => newestFirst().map(messageRow),
+      get_room_members: () =>
+        (options.members ?? []).map((user) => ({ user_id: user.id, handle: user.handle })),
       send_chat_message: (args: unknown) => {
         const { p_text, p_photo_path, p_reply_to } = args as {
           p_text: string | null;

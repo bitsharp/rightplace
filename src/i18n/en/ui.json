@@ -25,7 +25,10 @@
     "news": "News from your friends",
     "myStory": "Your story",
     "myStoryA11y": "Your post",
-    "storyA11y": "New post from {{handle}}"
+    "storyA11y": "New post from {{handle}}",
+    "chat": "Chats",
+    "chatUnread_one": "{{count}} unread chat",
+    "chatUnread_other": "{{count}} unread chats"
   },
   "hotSpot": {
     "a11y": "{{venue}}: going {{going}}, maybe {{maybe}}. Open details"

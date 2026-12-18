@@ -8,15 +8,11 @@ export function activeMentionQuery(text: string, cursor: number): string | null 
   return match ? (match[1] ?? '') : null;
 }
 
-// Who can be tagged: authors visible in this room (the server already filtered them, principle 6) plus the people I
-// follow. Never search the whole user base here.
-export function mentionableHandles(
-  visibleAuthorHandles: string[],
-  followingHandles: string[],
-  myHandle: string,
-): string[] {
+// Who can be tagged (Miro, Dec 2026): only the members of this chat that the server lets me see (get_room_members,
+// same rule as the messages, principle 6). Never search the whole user base, nor everyone I follow.
+export function mentionableHandles(memberHandles: string[], myHandle: string): string[] {
   const seen = new Set([myHandle.toLowerCase()]);
-  return [...visibleAuthorHandles, ...followingHandles].filter((handle) => {
+  return memberHandles.filter((handle) => {
     const key = handle.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);

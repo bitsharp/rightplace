@@ -252,6 +252,12 @@ describe('profilo: sotto-schermate', () => {
     expect(screen.queryByLabelText('profile:findMe.label')).toBeNull();
   });
 
+  it('privacy: il profilo diventa pubblico con un tocco (Miro, dic 2026)', async () => {
+    await renderApp('ready', '/profile/privacy');
+    await fireEvent.press(await screen.findByRole('switch', { name: 'profile:visibility.title' }));
+    await waitFor(() => expect(rpcCalls('set_profile_public')[0]?.[1]).toEqual({ p_public: true }));
+  });
+
   it('privacy: accendere la posizione chiede il permesso e salva solo se concesso', async () => {
     await renderApp('ready', '/profile/privacy');
     await fireEvent.press(

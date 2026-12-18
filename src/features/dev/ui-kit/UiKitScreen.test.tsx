@@ -31,10 +31,12 @@ describe('UiKitScreen', () => {
     expect(screen.queryByText('dev:sample.sheetBody')).not.toBeOnTheScreen();
   });
 
-  it('mostra il "+" della TopBar solo dopo aver attivato la dichiarazione', async () => {
+  it('mostra il "+" al centro della barra e la chat in alto con i non letti dopo la dichiarazione', async () => {
     await render(<UiKitScreen />);
-    expect(screen.queryByRole('button', { name: 'ui:topBar.post' })).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'common:tabs.post' })).toBeOnTheScreen();
+    const badge = { includeHiddenElements: true } as const;
+    expect(screen.queryByTestId('chat-badge', badge)).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('switch', { name: 'dev:sample.canPost' }));
-    expect(screen.getByRole('button', { name: 'ui:topBar.post' })).toBeOnTheScreen();
+    expect(screen.getByTestId('chat-badge', badge)).toBeOnTheScreen();
   });
 });

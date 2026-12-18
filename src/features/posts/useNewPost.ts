@@ -9,19 +9,22 @@ import { FALLBACK_TIMEZONE } from '@/features/notifications/api';
 import { stopDayAfterReminder } from '@/features/notifications/dayAfter';
 import { cityTimezoneKey } from '@/features/notifications/hooks';
 import { useSession } from '@/features/auth/useSession';
+import { useFollowing } from '@/features/friends/hooks';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { flipPhoto } from '@/lib/photos/photos';
 import { usePhotoFlow } from '@/lib/photos/usePhotoFlow';
 import { useVideoPick } from '@/lib/videos/useVideoPick';
 import type { PickedVideo } from '@/lib/videos/videos';
 
+import type { PostAudience } from './api';
 import { MAX_CAPTION_LENGTH } from './domain/caption';
+import { toggleTag } from './domain/tags';
 import { useCreatePost, usePostTarget } from './hooks';
 
 // State and actions of the "day after" screen. The photo is the EXIF-free JPEG from preparePhoto.
 export function useNewPost() {
   const router = useRouter();
-  const { userId } = useSession();
+  const { userId, profile } = useSession();
   const target = usePostTarget();
   const create = useCreatePost();
   const queryClient = useQueryClient();
@@ -39,6 +42,15 @@ export function useNewPost() {
     setPhotoUri(null);
   });
   const [isFlipping, setIsFlipping] = useState(false);
+  // Miro, Dec 2026: people I follow tagged in the story.
+  const [tagged, setTagged] = useState<string[]>([]);
+  const [tagSheetOpen, setTagSheetOpen] = useState(false);
+  // Miro, Dec 2026: each post is for followers or for everyone; it starts like the profile.
+  const [audience, setAudience] = useState<PostAudience>(
+    profile?.isPublic ? 'public' : 'followers',
+  );
+  const following = useFollowing();
+  const taggable = (following.data ?? []).map(({ userId: id, handle }) => ({ userId: id, handle }));
   const hasContent = caption.trim() !== '' || photoUri !== null || video !== null;
 
   // A failed flip keeps the photo as it was: nothing is lost, the button can be tried again.
@@ -64,6 +76,8 @@ export function useNewPost() {
         cleanUri: photoUri,
         video,
         roomId: target.data?.roomId ?? null,
+        tagged,
+        audience,
       },
       {
         onSuccess: () => {
@@ -96,6 +110,15 @@ export function useNewPost() {
     videoNotice: videoPick.notice,
     pickVideo: videoPick.pick,
     removeVideo: () => setVideo(null),
+    audience,
+    setAudience,
+    taggable,
+    tagged,
+    taggedPeople: taggable.filter((person) => tagged.includes(person.userId)),
+    toggleTag: (id: string) => setTagged((current) => toggleTag(current, id)),
+    tagSheetOpen,
+    openTagSheet: () => setTagSheetOpen(true),
+    closeTagSheet: () => setTagSheetOpen(false),
     canPublish: hasContent && !create.isPending && !isFlipping,
     isPublishing: create.isPending,
     errorCode: rpcErrorCodeOf(create.error),

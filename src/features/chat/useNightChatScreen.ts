@@ -18,7 +18,13 @@ import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { deleteChatMessage } from './api';
 import type { ChatMessage } from './domain/messages';
 import { replyTargetOf, type ReplyTarget } from './domain/replyQuote';
-import { usePhotoUrls, useMyChatRooms, useRoomMessages, useSendMessage } from './hooks';
+import {
+  usePhotoUrls,
+  useMyChatRooms,
+  useRoomMembers,
+  useRoomMessages,
+  useSendMessage,
+} from './hooks';
 import { roomMessagesKey } from './keys';
 import { useToggleMessageLike } from './likeHooks';
 import { useFollowByHandle } from './useFollowByHandle';
@@ -40,6 +46,7 @@ export function useNightChatScreen(roomId: string) {
   const room = useMyChatRooms().data?.find((candidate) => candidate.roomId === roomId) ?? null;
 
   const loaded = useRoomMessages(roomId);
+  const members = useRoomMembers(roomId);
   useRoomRealtime(roomId, me);
   // No visibility filter here: the rule lives in SQL (private.can_see_chat_author_for) and the RPC and Realtime
   // only deliver what this user may see.
@@ -81,8 +88,7 @@ export function useNightChatScreen(roomId: string) {
     loadOlder: loaded.loadOlder,
     followingHandles: people.map((p) => p.handle),
     mentionableHandles: mentionableHandles(
-      messages.map((m) => m.handle),
-      people.map((p) => p.handle),
+      (members.data ?? []).map((member) => member.handle),
       me.handle,
     ),
     myHandle: me.handle,

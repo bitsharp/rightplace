@@ -10,6 +10,7 @@ import { colors, spacing } from '@/theme/tokens';
 
 import { CommentsSheet } from '../components/CommentsSheet';
 import { FeedPostItem } from '../components/FeedPostItem';
+import { TaggedPeople } from '../components/TaggedPeople';
 import { PostActionsSheet } from '../components/PostActionsSheet';
 import { PostLikers } from '../components/PostLikers';
 import { PostLikersSheet } from '../components/PostLikersSheet';
@@ -50,6 +51,7 @@ export function PostScreen({ postId, openComments = false, highlightCommentId = 
             onOpenAuthor={screen.openAuthor}
             onOpenLikers={() => screen.setLikersOpen(true)}
           />
+          <TaggedPeople tags={screen.tags} onOpen={screen.openTagged} />
           {post.isMine ? (
             <PostLikers
               likers={screen.likers.data}

@@ -7,13 +7,16 @@ import { VideoClip } from '@/components/app/VideoClip';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { MonoLabel } from '@/components/ui/MonoLabel';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Screen } from '@/components/ui/Screen';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
 import { Toast } from '@/components/ui/Toast';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 
+import { TagPeopleSheet } from '../components/TagPeopleSheet';
 import { MAX_CAPTION_LENGTH } from '../domain/caption';
+import { formatHandle } from '@/features/profile/domain/handle';
 import { useNewPost } from '../useNewPost';
 
 type State = ReturnType<typeof useNewPost>;
@@ -88,10 +91,63 @@ function Form({ post, venue }: { post: State; venue: string }) {
       <Text variant="body12" color="textSecondary">
         {t('caption.counter', { count: post.caption.length, max: MAX_CAPTION_LENGTH })}
       </Text>
+      <AudienceChoice post={post} />
+      <TagRow post={post} />
       <Text variant="body13" color="textSecondary">
         {t('note')}
       </Text>
       <PublishFooter post={post} />
+    </View>
+  );
+}
+
+// Who sees the post (Miro, Dec 2026): followers only or everyone; starts like the profile.
+function AudienceChoice({ post }: { post: State }) {
+  const { t } = useTranslation('post');
+  return (
+    <View style={styles.tagRow}>
+      <Text variant="body13Medium" color="textSecondary">
+        {t('audience.label')}
+      </Text>
+      <SegmentedControl
+        options={[
+          { value: 'followers', label: t('audience.followers'), tone: 'going' },
+          { value: 'public', label: t('audience.public'), tone: 'maybe' },
+        ]}
+        value={post.audience}
+        onChange={post.setAudience}
+      />
+      <Text variant="body12" color="textSecondary">
+        {post.audience === 'public' ? t('audience.publicBody') : t('audience.followersBody')}
+      </Text>
+    </View>
+  );
+}
+
+// "Tagga amici" (Miro, Dec 2026): the chosen handles, and the button that opens the list of people I follow.
+function TagRow({ post }: { post: State }) {
+  const { t } = useTranslation('post');
+  const handles = post.taggedPeople.map((person) => formatHandle(person.handle));
+  return (
+    <View style={styles.tagRow}>
+      <Button
+        label={handles.length > 0 ? t('tags.edit') : t('tags.add')}
+        variant="ghost"
+        size="md"
+        onPress={post.openTagSheet}
+      />
+      {handles.length > 0 ? (
+        <Text variant="body13Medium" color="maybe" style={styles.tagged}>
+          {t('tags.selected', { handles: handles.join(' ') })}
+        </Text>
+      ) : null}
+      <TagPeopleSheet
+        visible={post.tagSheetOpen}
+        people={post.taggable}
+        tagged={post.tagged}
+        onToggle={post.toggleTag}
+        onClose={post.closeTagSheet}
+      />
     </View>
   );
 }
@@ -224,6 +280,8 @@ const styles = StyleSheet.create({
   },
   promptTexts: { flex: 1, gap: 3 },
   addRow: { flexDirection: 'row', gap: spacing.sm },
+  tagRow: { gap: spacing.sm },
+  tagged: { flexShrink: 1 },
   addTile: { flex: 1 },
   addPhoto: {
     height: 200,

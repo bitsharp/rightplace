@@ -33,6 +33,8 @@ jest.mock('../useStoryViewer', () => ({
     openComments: jest.fn(),
     posts: [post('v1'), post('v2')],
     photoUrls: { v1: 'https://s.test/u1/v1.mp4?t=1', v2: 'https://s.test/u1/v2.mov?t=1' },
+    tags: {},
+    openTagged: jest.fn(),
     isLoading: false,
     close: jest.fn(),
   }),

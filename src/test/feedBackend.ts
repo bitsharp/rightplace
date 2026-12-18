@@ -101,6 +101,8 @@ export function seedFeedBackend(options: Options = {}) {
     caption: string | null;
     photoPath: string | null;
     chatPhotoPath: string | null;
+    tagged?: string[] | null;
+    audience?: string | null;
   }[] = [];
   const findPost = (args: unknown) =>
     posts.find((p) => p.post_id === (args as { p_post_id: string }).p_post_id);
@@ -164,11 +166,15 @@ export function seedFeedBackend(options: Options = {}) {
           p_caption: string | null;
           p_photo_path: string | null;
           p_chat_photo_path: string | null;
+          p_tagged?: string[] | null;
+          p_audience?: string | null;
         };
         created.push({
           caption: a.p_caption,
           photoPath: a.p_photo_path,
           chatPhotoPath: a.p_chat_photo_path,
+          ...(a.p_tagged ? { tagged: a.p_tagged } : {}),
+          ...(a.p_audience ? { audience: a.p_audience } : {}),
         });
         return [
           {
