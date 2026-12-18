@@ -30,6 +30,9 @@ type Props = {
   commentCount: number;
   onToggleLike: () => void;
   onOpenComments: () => void;
+  // "Piace a @x e altri N", already translated; tap or long press on it (or a long press on the heart) opens who liked.
+  likeLine?: string;
+  onOpenLikers?: () => void;
   // Tap on avatar or @handle opens the author's profile.
   onOpenAuthor?: () => void;
   // Tap on the photo opens it full screen (only for posts that have one).
@@ -97,11 +100,12 @@ export function PostCard({
           onOpen={onOpenPhoto}
         />
       )}
+      {/* Like Instagram: actions, then who liked, then the caption. */}
       <View style={styles.footer}>
+        <PostSocialActions {...social} />
         {caption && kind === 'photo' ? (
           <LinkedText testID="post-caption" text={caption} variant="body14" />
         ) : null}
-        <PostSocialActions {...social} />
       </View>
     </Pressable>
   );
@@ -156,7 +160,62 @@ export function PostSocialActions({
   commentCount,
   onToggleLike,
   onOpenComments,
-}: Pick<Props, 'likeCount' | 'liked' | 'commentCount' | 'onToggleLike' | 'onOpenComments'>) {
+  likeLine,
+  onOpenLikers,
+}: Pick<
+  Props,
+  | 'likeCount'
+  | 'liked'
+  | 'commentCount'
+  | 'onToggleLike'
+  | 'onOpenComments'
+  | 'likeLine'
+  | 'onOpenLikers'
+>) {
+  return (
+    <View style={styles.social}>
+      <SocialButtons
+        likeCount={likeCount}
+        liked={liked}
+        commentCount={commentCount}
+        onToggleLike={onToggleLike}
+        onOpenComments={onOpenComments}
+        onOpenLikers={onOpenLikers}
+      />
+      {likeLine && likeCount > 0 ? <LikeLine label={likeLine} onOpen={onOpenLikers} /> : null}
+    </View>
+  );
+}
+
+function LikeLine({ label, onOpen }: { label: string; onOpen?: () => void }) {
+  return (
+    <Pressable
+      testID="post-like-line"
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      hitSlop={8}
+      onPress={onOpen}
+      onLongPress={onOpen}
+      disabled={!onOpen}
+    >
+      <Text variant="body14Medium" numberOfLines={1} ellipsizeMode="tail">
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function SocialButtons({
+  likeCount,
+  liked,
+  commentCount,
+  onToggleLike,
+  onOpenComments,
+  onOpenLikers,
+}: Pick<
+  Props,
+  'likeCount' | 'liked' | 'commentCount' | 'onToggleLike' | 'onOpenComments' | 'onOpenLikers'
+>) {
   const { t } = useTranslation('ui');
   const toggle = () => {
     confirmFeedback();
@@ -170,6 +229,7 @@ export function PostSocialActions({
         accessibilityState={{ selected: liked }}
         hitSlop={12}
         onPress={toggle}
+        onLongPress={onOpenLikers}
         style={styles.action}
       >
         <Icon name="heart" color={liked ? 'going' : 'textSecondary'} filled={liked} />
@@ -215,6 +275,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.md,
     gap: spacing.sm + 2,
   },
+  social: { gap: spacing.sm },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 18 },
   action: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 24 },
 });

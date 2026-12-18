@@ -4,6 +4,7 @@ import { PostCard } from '@/components/app/PostCard';
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 
 import { expiresInDays } from '../domain/expiry';
+import { postLikeLine } from '../domain/likes';
 import { postMetaText } from '../domain/postMeta';
 import type { FeedPost } from '../domain/types';
 
@@ -17,6 +18,7 @@ type Props = {
   onLongPress: (post: FeedPost) => void;
   onOpenPhoto: (postId: string) => void;
   onOpenAuthor: (post: FeedPost) => void;
+  onOpenLikers: (post: FeedPost) => void;
 };
 
 // Maps a server post to the presentational card. The photo shows a placeholder until its signed URL arrives.
@@ -29,9 +31,11 @@ export function FeedPostItem({
   onLongPress,
   onOpenPhoto,
   onOpenAuthor,
+  onOpenLikers,
 }: Props) {
   const { t } = useTranslation('feed');
   const now = new Date();
+  const likeLine = postLikeLine(post);
   return (
     <PostCard
       handle={post.authorHandle}
@@ -47,6 +51,8 @@ export function FeedPostItem({
       likeCount={post.likeCount}
       liked={post.likedByMe}
       commentCount={post.commentCount}
+      likeLine={likeLine ? t(likeLine.key, likeLine.params) : undefined}
+      onOpenLikers={() => onOpenLikers(post)}
       onToggleLike={() => onToggleLike(post)}
       onOpenComments={() => onOpenComments(post.id)}
       onLongPress={() => onLongPress(post)}

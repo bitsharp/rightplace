@@ -12,7 +12,7 @@ import type { FeedPost } from './domain/types';
 
 const NOTICE_MS = 3000;
 
-// Everything the feed screen needs: the paged list, signed photo URLs, likes and the two sheets.
+// Everything the feed screen needs: the paged list, signed photo URLs, likes and the sheets.
 export function useFeedScreen() {
   const router = useRouter();
   const openProfile = useOpenProfile();
@@ -20,6 +20,7 @@ export function useFeedScreen() {
   const toggleLike = useToggleLike();
   const [commentsFor, setCommentsFor] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<FeedPost | null>(null);
+  const [likersFor, setLikersFor] = useState<FeedPost | null>(null);
   const [notice, setNotice] = useState<PostNotice | null>(null);
   const photoIds = feed.posts.filter((post) => post.hasPhoto).map((post) => post.id);
   const photoUrls = usePostPhotoUrls(photoIds);
@@ -45,6 +46,8 @@ export function useFeedScreen() {
     openComments: setCommentsFor,
     actionsFor,
     openActions: setActionsFor,
+    likersFor,
+    openLikers: setLikersFor,
     notice,
     setNotice,
     toggleLike: (post: FeedPost) => toggleLike.mutate({ postId: post.id, liked: !post.likedByMe }),

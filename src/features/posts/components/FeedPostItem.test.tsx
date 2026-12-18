@@ -25,6 +25,7 @@ const handlers = {
   onLongPress: jest.fn(),
   onOpenPhoto: jest.fn(),
   onOpenAuthor: jest.fn(),
+  onOpenLikers: jest.fn(),
 };
 
 describe('FeedPostItem: foto profilo', () => {
@@ -72,5 +73,26 @@ describe('FeedPostItem: profilo dell’autore', () => {
     });
     await fireEvent.press(link as never);
     expect(onOpenAuthor).toHaveBeenCalledWith(POST);
+  });
+});
+
+describe('FeedPostItem: riga "Piace a…" come Instagram', () => {
+  it('nomina chi ha messo like e quanti altri', async () => {
+    await render(
+      <FeedPostItem
+        post={{ ...POST, likeCount: 5, topLiker: { userId: 'u9', handle: 'gatto.blu' } }}
+        {...handlers}
+      />,
+    );
+    const line = screen.getByRole('button', {
+      name: 'feed:likeLine.many({"handle":"@gatto.blu","count":4})',
+    });
+    await fireEvent.press(line);
+    expect(handlers.onOpenLikers).toHaveBeenCalledWith(expect.objectContaining({ id: 'p1' }));
+  });
+
+  it('senza like non mostra la riga', async () => {
+    await render(<FeedPostItem post={POST} {...handlers} />);
+    expect(screen.queryByTestId('post-like-line')).toBeNull();
   });
 });

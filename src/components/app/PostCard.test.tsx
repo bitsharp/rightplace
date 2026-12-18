@@ -92,6 +92,37 @@ describe('PostCard', () => {
     expect(onOpenComments).toHaveBeenCalled();
   });
 
+  it('sotto le azioni mostra la riga "Piace a…" e il tocco apre chi ha messo like', async () => {
+    const onOpenLikers = jest.fn();
+    await render(
+      <PostCard {...baseProps} likeLine="Piace a @gatto.blu" onOpenLikers={onOpenLikers} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Piace a @gatto.blu' }));
+    expect(onOpenLikers).toHaveBeenCalledTimes(1);
+  });
+
+  it('il tocco lungo sulla riga "Piace a…" apre chi ha messo like', async () => {
+    const onOpenLikers = jest.fn();
+    await render(
+      <PostCard {...baseProps} likeLine="Piace a @gatto.blu" onOpenLikers={onOpenLikers} />,
+    );
+    await fireEvent(screen.getByRole('button', { name: 'Piace a @gatto.blu' }), 'longPress');
+    expect(onOpenLikers).toHaveBeenCalledTimes(1);
+  });
+
+  it('il tocco lungo sul cuore apre chi ha messo like senza cambiare il like', async () => {
+    const onOpenLikers = jest.fn();
+    await render(<PostCard {...baseProps} likeLine="12 like" onOpenLikers={onOpenLikers} />);
+    await fireEvent(screen.getByRole('button', { name: 'ui:post.like' }), 'longPress');
+    expect(onOpenLikers).toHaveBeenCalledTimes(1);
+    expect(baseProps.onToggleLike).not.toHaveBeenCalled();
+  });
+
+  it('senza like non c’è la riga', async () => {
+    await render(<PostCard {...baseProps} likeCount={0} />);
+    expect(screen.queryByTestId('post-like-line')).toBeNull();
+  });
+
   it('il tocco lungo sul post apre le azioni di moderazione', async () => {
     const onLongPress = jest.fn();
     await render(<PostCard {...baseProps} onLongPress={onLongPress} />);

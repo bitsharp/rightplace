@@ -28,6 +28,9 @@ const FOLLOW_DEPENDENT_KEYS = [
   ['avatarUrls'],
   // a friend's followers / following lists (and my follow state in them)
   ['userConnections'],
+  // who liked a post or a chat message carries my follow state toward each person (the "Segui" button)
+  ['postLikers'],
+  ['chatMessageLikers'],
 ] as const;
 
 export function invalidateFollowDependents(queryClient: QueryClient): Promise<unknown> {

@@ -87,6 +87,15 @@
     "loadError": "Non riusciamo a caricare il post. Riprova.",
     "likedBy": "Piace a",
     "noLikes": "Nessuno ha ancora messo like.",
-    "likersError": "Non riusciamo a caricare chi ha messo like."
+    "likersError": "Non riusciamo a caricare chi ha messo like.",
+    "close": "Chiudi"
+  },
+  "likeLine": {
+    "one": "Piace a {{handle}}",
+    "many_one": "Piace a {{handle}} e a un'altra persona",
+    "many_other": "Piace a {{handle}} e altri {{count}}",
+    "you": "Piace a te",
+    "count_one": "{{count}} like",
+    "count_other": "{{count}} like"
   }
 }

@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { LikerRows } from '@/components/app/LikerRows';
 import { Button } from '@/components/ui/Button';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
+import { LikerFollowRows } from '@/features/friends/components/LikerFollowRows';
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
 import { useOpenProfile, type ProfileTarget } from '@/features/profile/useOpenProfile';
 import { useAfterModalDismiss } from '@/lib/useAfterModalDismiss';
@@ -15,7 +15,8 @@ import { useChatMessageLikers } from '../likeHooks';
 
 type Props = { message: ChatMessage | null; onClose: () => void };
 
-// "Piace a": who liked a message. Only people I may see in that room come back from the server, handles only.
+// "Piace a": who liked a message, with the follow button. Only people I may see in that room come back from the
+// server, public identity only.
 export function ChatLikersSheet({ message, onClose }: Props) {
   const openProfile = useOpenProfile();
   // Same rule as the other sheets: on iOS the navigation runs only once the Modal is gone.
@@ -27,8 +28,8 @@ export function ChatLikersSheet({ message, onClose }: Props) {
           key={message.id}
           messageId={message.id}
           onClose={onClose}
-          onOpenProfile={(handle) => {
-            deferred.request({ handle, isMine: false });
+          onOpenProfile={(target) => {
+            deferred.request(target);
             onClose();
           }}
         />
@@ -40,7 +41,7 @@ export function ChatLikersSheet({ message, onClose }: Props) {
 type LikersProps = {
   messageId: string;
   onClose: () => void;
-  onOpenProfile: (handle: string) => void;
+  onOpenProfile: (target: ProfileTarget) => void;
 };
 
 function Likers({ messageId, onClose, onOpenProfile }: LikersProps) {
@@ -60,10 +61,10 @@ function Likers({ messageId, onClose, onOpenProfile }: LikersProps) {
         <Text color="textSecondary">{t('noLikes')}</Text>
       ) : null}
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-        <LikerRows
+        <LikerFollowRows
           likers={likers.data ?? []}
           avatarUrls={avatarUrls}
-          onOpenProfile={onOpenProfile}
+          onOpenProfile={(liker) => onOpenProfile({ handle: liker.handle, isMine: liker.isMe })}
         />
       </ScrollView>
     </View>
@@ -73,6 +74,6 @@ function Likers({ messageId, onClose, onOpenProfile }: LikersProps) {
 const styles = StyleSheet.create({
   body: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  list: { maxHeight: 320 },
+  list: { maxHeight: 420 },
   listContent: { gap: spacing.sm },
 });
