@@ -346,17 +346,16 @@ describe('mappa', () => {
       expect(await screen.findByText('@lince.rosso')).toBeOnTheScreen();
     });
 
-    it('senza dichiarazione non c’è il "+" né la pillola', async () => {
+    it('senza dichiarazione non c’è la pillola', async () => {
       await renderApp('ready', '/map');
       await screen.findByRole('button', { name: hotSpot('Arena Club', '3–10') });
-      expect(screen.queryByRole('button', { name: 'ui:topBar.post' })).toBeNull();
       expect(screen.queryByText('map:cards.own.label')).toBeNull();
     });
 
-    it('con una dichiarazione compare il "+" e il "+" apre il post', async () => {
+    it('il "+" al centro della barra apre il post', async () => {
       seedBackend({ get_my_declaration: DECLARATION, get_post_target: POST_TARGET });
       await renderApp('ready', '/map');
-      await fireEvent.press(await screen.findByRole('button', { name: 'ui:topBar.post' }));
+      await fireEvent.press(await screen.findByRole('button', { name: 'common:tabs.post' }));
       expect(await screen.findByRole('header', { name: 'post:title' })).toBeOnTheScreen();
     });
 

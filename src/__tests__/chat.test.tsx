@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as Crypto from 'expo-crypto';
 import * as ImagePicker from 'expo-image-picker';
@@ -358,17 +358,34 @@ describe('risposte nella chat di serata', () => {
 });
 
 describe('tag nella chat', () => {
-  it('suggerisce un autore visibile nella room anche se non lo seguo', async () => {
+  it('suggerisce un membro della chat anche se non lo seguo', async () => {
     seedChatBackend({
       rooms: [ARENA],
       messages: [message('m2', GATTO, 'ciao dal gatto', 2)],
       users: [GATTO],
       accepted: [],
+      members: [GATTO],
     });
     await renderApp('ready', '/night/r1/chat');
     await screen.findByText('ciao dal gatto');
     await fireEvent.changeText(screen.getByLabelText('chat:composer.placeholder'), 'ehi @ga');
     // once in the message header, once in the suggestions
     await waitFor(() => expect(screen.getAllByText('@gatto.blu')).toHaveLength(2));
+  });
+
+  it('non suggerisce chi seguo ma non è nella chat (Miro, dic 2026)', async () => {
+    seedChatBackend({
+      rooms: [ARENA],
+      messages: [message('m2', GATTO, 'ciao dal gatto', 2)],
+      users: [GATTO],
+      accepted: [GATTO.id],
+      members: [],
+    });
+    await renderApp('ready', '/night/r1/chat');
+    await screen.findByText('ciao dal gatto');
+    await fireEvent.changeText(screen.getByLabelText('chat:composer.placeholder'), 'ehi @ga');
+    await act(async () => Promise.resolve());
+    // only the message header: no suggestion
+    expect(screen.getAllByText('@gatto.blu')).toHaveLength(1);
   });
 });

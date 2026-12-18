@@ -4,7 +4,6 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { Avatar, type AvatarIntent, type AvatarPhoto } from '@/components/ui/Avatar';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { colors, heights, spacing } from '@/theme/tokens';
 
@@ -29,11 +28,12 @@ type Props = {
   handle: string;
   // My own signed photo (visible to me by definition); the initial otherwise.
   myPhoto?: AvatarPhoto;
-  canPost: boolean;
   hasNews: boolean;
+  // Unread night chats and direct messages: the chat moved from the tab bar to the top (Miro, Dec 2026).
+  chatUnread: number;
   // Only the Feed shows the stories strip (Miro, Dec 2026): the other tabs leave it out.
   stories?: Story[];
-  onPost: () => void;
+  onOpenChat: () => void;
   onOpenProfile: () => void;
   onOpenNews: () => void;
   onOpenFeedback: () => void;
@@ -43,10 +43,10 @@ type Props = {
 export function TopBar({
   handle,
   myPhoto,
-  canPost,
   hasNews,
+  chatUnread,
   stories,
-  onPost,
+  onOpenChat,
   onOpenProfile,
   onOpenNews,
   onOpenFeedback,
@@ -56,8 +56,9 @@ export function TopBar({
   return (
     <View>
       <View style={styles.row}>
+        {/* Miro, Dec 2026: feedback on the left (where the "+" was), chat on the right next to the heart. */}
         <View style={[styles.side, styles.left]}>
-          {canPost ? <PostButton onPress={onPost} /> : null}
+          <FeedbackButton onPress={onOpenFeedback} />
         </View>
         <Pressable
           accessibilityRole="button"
@@ -77,29 +78,12 @@ export function TopBar({
           <Icon name="chevronDown" size={12} strokeWidth={2.6} />
         </Pressable>
         <View style={styles.right}>
-          <FeedbackButton onPress={onOpenFeedback} />
+          <ChatButton unread={chatUnread} onPress={onOpenChat} />
           <NewsButton hasNews={hasNews} onPress={onOpenNews} />
         </View>
       </View>
       {stories ? <StoryStrip stories={stories} onOpenStory={onOpenStory} /> : null}
     </View>
-  );
-}
-
-// Shown only after the user declared tonight's plan (TopBar.dc.html).
-function PostButton({ onPress }: { onPress: () => void }) {
-  const { t } = useTranslation('ui');
-  return (
-    <TourAnchor id="topbar.plus" style={styles.postAnchor}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={t('topBar.post')}
-        onPress={onPress}
-        style={styles.post}
-      >
-        <Icon name="plus" size={22} color="onAccent" strokeWidth={2.4} />
-      </Pressable>
-    </TourAnchor>
   );
 }
 
@@ -114,9 +98,35 @@ function FeedbackButton({ onPress }: { onPress: () => void }) {
       accessibilityRole="button"
       accessibilityLabel={t('topBar.feedback')}
       onPress={onPress}
-      style={[styles.side, styles.feedback]}
+      style={[styles.side, styles.feedbackLeft]}
     >
       <Icon name="feedback" size={SIDE_ICON_SIZE} />
+    </Pressable>
+  );
+}
+
+const MAX_BADGE = 9;
+
+// The chats (nights and direct messages), with the unread count that used to sit on the tab.
+function ChatButton({ unread, onPress }: { unread: number; onPress: () => void }) {
+  const { t } = useTranslation('ui');
+  const label = unread > 0 ? t('topBar.chatUnread', { count: unread }) : t('topBar.chat');
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={t('topBar.chat')}
+      accessibilityHint={unread > 0 ? label : undefined}
+      onPress={onPress}
+      style={[styles.side, styles.chat]}
+    >
+      <Icon name="chat" size={SIDE_ICON_SIZE} />
+      {unread > 0 ? (
+        <View testID="chat-badge" style={styles.badge}>
+          <Text variant="label10" color="text" style={styles.badgeText}>
+            {unread > MAX_BADGE ? `${MAX_BADGE}+` : String(unread)}
+          </Text>
+        </View>
+      ) : null}
     </Pressable>
   );
 }
@@ -197,17 +207,22 @@ const styles = StyleSheet.create({
   // As wide as the right group, so the handle stays centred.
   left: { width: heights.minTapTarget * 2 },
   right: { flexDirection: 'row', alignItems: 'center' },
-  feedback: { alignItems: 'center' },
-  news: { alignItems: 'flex-end' },
-  postAnchor: { alignSelf: 'flex-start' },
-  post: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: colors.primary,
+  feedbackLeft: { alignItems: 'flex-start' },
+  chat: { alignItems: 'center' },
+  badge: {
+    position: 'absolute',
+    top: 2,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: colors.badge,
   },
+  badgeText: { letterSpacing: 0, lineHeight: 16, textAlign: 'center' },
+  news: { alignItems: 'flex-end' },
   handle: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: heights.minTapTarget },
   dot: {
     position: 'absolute',

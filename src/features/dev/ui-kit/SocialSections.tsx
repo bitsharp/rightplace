@@ -154,10 +154,10 @@ export function NavigationSection() {
       <Toggle title={t('sample.canPost')} value={canPost} onValueChange={setCanPost} />
       <TopBar
         handle={SAMPLE_HANDLE}
-        canPost={canPost}
         hasNews
+        chatUnread={canPost ? 3 : 0}
         stories={SAMPLE_STORIES}
-        onPost={noop}
+        onOpenChat={noop}
         onOpenProfile={noop}
         onOpenNews={noop}
         onOpenFeedback={noop}
@@ -165,7 +165,13 @@ export function NavigationSection() {
       />
       {/* The bar is absolutely positioned (floating): give it a box of its own in the catalogue. */}
       <View style={{ height: tabBarInset(0) }}>
-        <TabBar active={tab} onSelect={setTab} me={{ initial: SAMPLE_HANDLE.charAt(0) }} />
+        <TabBar
+          active={tab}
+          onSelect={setTab}
+          me={{ initial: SAMPLE_HANDLE.charAt(0) }}
+          onPost={noop}
+          postHighlight={canPost}
+        />
       </View>
     </Section>
   );

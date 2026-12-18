@@ -58,16 +58,18 @@ describe('Messaggi diretti nel tab Chat', () => {
     expect(screen.getByText('dm:thread.banner')).toBeOnTheScreen();
   });
 
-  it('il badge del tab Chat conta le conversazioni non lette', async () => {
+  it('il badge dell’icona Chat in alto conta le conversazioni non lette', async () => {
     withDmRpcs({ get_dm_threads: [THREAD], get_dm_unread_count: 2 });
     await renderApp('ready', '/chat');
-    expect(await screen.findByTestId('tab-badge-chat')).toHaveTextContent('2');
+    expect(
+      await screen.findByTestId('chat-badge', { includeHiddenElements: true }),
+    ).toHaveTextContent('2');
   });
 
   it('prima della migration sul server la schermata Chat funziona come sempre, senza badge', async () => {
     await renderApp('ready', '/chat');
     expect(await screen.findByText('chat:list.empty')).toBeOnTheScreen();
-    expect(screen.queryByTestId('tab-badge-chat')).toBeNull();
+    expect(screen.queryByTestId('chat-badge', { includeHiddenElements: true })).toBeNull();
   });
 });
 

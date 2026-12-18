@@ -49,13 +49,21 @@ describe('guard di sessione', () => {
 });
 
 describe('tab bar e route', () => {
-  it('mostra le 5 voci e naviga tra le tab', async () => {
+  it('mostra le 4 voci col "+" al centro e naviga tra le tab; la chat si apre dall’alto', async () => {
     await renderApp('ready', '/map');
-    for (const tab of ['map', 'friends', 'chat', 'feed', 'profile']) {
+    expect(await screen.findByRole('button', { name: 'common:tabs.post' })).toBeOnTheScreen();
+    expect(screen.queryByRole('tab', { name: 'common:tabs.chat' })).toBeNull();
+    for (const tab of ['map', 'friends', 'feed', 'profile']) {
       expect(await screen.findByRole('tab', { name: `common:tabs.${tab}` })).toBeOnTheScreen();
     }
     await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.friends' }));
     expect(await screen.findByLabelText('friends:searchLabel')).toBeOnTheScreen();
+  });
+
+  it('l’icona Chat in alto apre la schermata Chat', async () => {
+    await renderApp('ready', '/map');
+    await fireEvent.press(await screen.findByRole('button', { name: 'ui:topBar.chat' }));
+    expect(await screen.findByRole('header', { name: 'chat:title' })).toBeOnTheScreen();
   });
 
   it.each([

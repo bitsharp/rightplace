@@ -11,8 +11,8 @@ export type TourStepId =
 
 export type TourStep = { id: TourStepId; screen: TourScreen };
 
-// Order matters: within a screen the tips appear in this order, one at a time. The "+" of the top bar
-// is declared on the map because that is where the user lands after declaring the night.
+// Order matters: within a screen the tips appear in this order, one at a time. The "+" (id kept from when it
+// lived in the top bar; since Miro Dec 2026 it is in the middle of the tab bar) is declared on the map because that is where the user lands after declaring the night.
 export const TOUR_STEPS: readonly TourStep[] = [
   { id: 'map.hotSpot', screen: 'map' },
   { id: 'topbar.plus', screen: 'map' },

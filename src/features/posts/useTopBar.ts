@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 
 import { useSession } from '@/features/auth/useSession';
-import { useUnseenActivityCount } from '@/features/notifications/hooks';
+import { useDmUnreadCount } from '@/features/dm/hooks';
+import { useUnreadChatCount, useUnseenActivityCount } from '@/features/notifications/hooks';
 import { useStories } from '@/features/map/hooks';
 
 import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
@@ -14,7 +15,7 @@ import { buildTopBarStories } from './domain/topBarStories';
 import { usePostTarget, useStoryPosts } from './hooks';
 import { useSeenStories } from './store/seenStories';
 
-// One TopBar for every tab: handle, "+" (only with a recent declaration), news bell and stories.
+// One TopBar for every tab: feedback, handle, chats, news bell and stories (the "+" is in the tab bar).
 // `extraAvatarIds` lets a screen add its own people (e.g. the friends map) to the same batch request.
 export function useTopBar(extraAvatarIds: readonly string[] = []) {
   const router = useRouter();
@@ -25,6 +26,7 @@ export function useTopBar(extraAvatarIds: readonly string[] = []) {
   const seenKeys = useSeenStories((state) => state.seen);
   const unseenActivity = useUnseenActivityCount();
   const onOpenFeedback = useOpenFeedback();
+  const chatUnread = useUnreadChatCount() + useDmUnreadCount();
   const handle = profile?.handle ?? '';
   const entries = stories.data ?? [];
   // One request for my photo and everyone in the strip: only the ones I may see come back.
@@ -43,6 +45,7 @@ export function useTopBar(extraAvatarIds: readonly string[] = []) {
     // the heart: likes, comments and follow requests I have not opened yet. Not stories: they live in the Feed
     // only (Miro, Dec 2026), so an unseen story lit a dot that "Novità" could never clear.
     hasNews: unseenActivity > 0,
+    chatUnread,
     stories: buildTopBarStories({
       me: { userId: userId ?? '', handle },
       // My posts of the last 24 h: the server only returns those (get_story_posts).
@@ -54,6 +57,7 @@ export function useTopBar(extraAvatarIds: readonly string[] = []) {
       return photo ? { ...story, photo } : story;
     }),
     onPost: () => router.push('/post/new'),
+    onOpenChat: () => router.push('/chat'),
     onOpenProfile: () => router.push('/profile'),
     onOpenNews: () => router.push('/activity'),
     onOpenFeedback: () => void onOpenFeedback(),

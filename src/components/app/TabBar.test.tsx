@@ -4,7 +4,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 
-import { TAB_NAMES, TabBar } from './TabBar';
+import { AnchorRegistryContext, createAnchorRegistry } from '@/features/tour/anchorRegistry';
+import { mockMeasureInWindow, resetMeasureInWindow } from '@/test/measure';
+
+import { BAR_TABS, TAB_NAMES, TabBar } from './TabBar';
 import { tabBarBottom } from './tabBarInset';
 
 const me = { initial: 'l' };
@@ -12,13 +15,51 @@ const me = { initial: 'l' };
 const HIDDEN = { includeHiddenElements: true } as const;
 
 describe('TabBar flottante', () => {
-  it('ha le 5 voci in ordine, solo icone: le etichette sono accessibili ma non visibili', async () => {
+  it('ha 4 voci in ordine, solo icone: la chat è salita nella barra in alto (Miro, dic 2026)', async () => {
     await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
-    expect(TAB_NAMES).toEqual(['map', 'friends', 'chat', 'feed', 'profile']);
+    expect(BAR_TABS).toEqual(['map', 'friends', 'feed', 'profile']);
     expect(screen.getAllByRole('tab').map((tab) => tab.props.accessibilityLabel)).toEqual(
-      TAB_NAMES.map((name) => `common:tabs.${name}`),
+      BAR_TABS.map((name) => `common:tabs.${name}`),
     );
-    TAB_NAMES.forEach((name) => expect(screen.queryByText(`common:tabs.${name}`)).toBeNull());
+    BAR_TABS.forEach((name) => expect(screen.queryByText(`common:tabs.${name}`)).toBeNull());
+  });
+
+  it('la chat resta una schermata delle tab, solo senza voce nella barra', () => {
+    expect(TAB_NAMES).toContain('chat');
+  });
+
+  it('il "+" sta al centro, tra Amici e Feed, e apre il post (Miro, dic 2026)', async () => {
+    const onPost = jest.fn();
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} onPost={onPost} />);
+    const labels = screen
+      .getAllByRole(/tab|button/)
+      .map((node) => node.props.accessibilityLabel as string);
+    expect(labels).toEqual([
+      'common:tabs.map',
+      'common:tabs.friends',
+      'common:tabs.post',
+      'common:tabs.feed',
+      'common:tabs.profile',
+    ]);
+    await fireEvent.press(screen.getByRole('button', { name: 'common:tabs.post' }));
+    expect(onPost).toHaveBeenCalled();
+  });
+
+  it('senza onPost il "+" non c’è', async () => {
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
+    expect(screen.queryByRole('button', { name: 'common:tabs.post' })).toBeNull();
+  });
+
+  it('il "+" si segnala alla guida quando si può postare', async () => {
+    mockMeasureInWindow({ x: 160, y: 780, width: 56, height: 56 });
+    const registry = createAnchorRegistry();
+    await render(
+      <AnchorRegistryContext.Provider value={registry}>
+        <TabBar active="map" onSelect={jest.fn()} me={me} onPost={jest.fn()} postHighlight />
+      </AnchorRegistryContext.Provider>,
+    );
+    expect(registry.rectOf('topbar.plus')).toEqual({ x: 160, y: 780, width: 56, height: 56 });
+    resetMeasureInWindow();
   });
 
   it('è una pillola staccata dai bordi: assoluta, margine laterale e dal fondo', async () => {
@@ -74,8 +115,8 @@ describe('TabBar flottante', () => {
   it('notifica la voce toccata', async () => {
     const onSelect = jest.fn();
     await render(<TabBar active="map" onSelect={onSelect} me={me} />);
-    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.chat' }));
-    expect(onSelect).toHaveBeenCalledWith('chat');
+    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.feed' }));
+    expect(onSelect).toHaveBeenCalledWith('feed');
   });
 });
 
@@ -124,7 +165,7 @@ describe('TabBar: pallino con il numero', () => {
   });
 
   it('oltre 9 mostra 9+', async () => {
-    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ chat: 14 }} />);
+    await render(<TabBar active="map" onSelect={jest.fn()} me={me} badges={{ friends: 14 }} />);
     expect(screen.getByText('9+')).toBeOnTheScreen();
   });
 
