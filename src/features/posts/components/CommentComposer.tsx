@@ -6,11 +6,15 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { QuickEmojiBar } from '@/components/ui/QuickEmojiBar';
 import { Text } from '@/components/ui/Text';
+import { MentionSuggestions } from '@/features/chat/components/MentionSuggestions';
+import { insertMention } from '@/features/chat/domain/mentions';
+import { useFollowers } from '@/features/friends/hooks';
 import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
 import { typography } from '@/theme/typography';
 
+import { commentMentionSuggestions } from '../domain/commentMentions';
 import { replyPrefill, type ReplyTarget } from '../domain/comments';
 import {
   clampCommentLength,
@@ -37,6 +41,9 @@ export function CommentComposer({ postId, replyTo = null, onCancelReply }: Props
   const [forced, setForced] = useState<Selection | undefined>(undefined);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const add = useAddComment(postId, replyTo?.parentId);
+  const followers = useFollowers();
+  const caret = cursor?.start ?? text.length;
+  const suggestions = commentMentionSuggestions(text, caret, followers.data ?? []);
   const trimmed = text.trim();
   const errorCode = rpcErrorCodeOf(add.error);
   // Replying starts the text with the @handle of the person answered, and the caret goes behind it. Adjusting state
@@ -72,13 +79,21 @@ export function CommentComposer({ postId, replyTo = null, onCancelReply }: Props
     setText(clampCommentLength(next));
     setCursor(null);
   };
+  const moveCaret = (next: string, at: number) => {
+    setText(next);
+    setCursor({ start: at, end: at });
+    setForced({ start: at, end: at });
+  };
+  const pickMention = (handle: string) => {
+    const next = insertMention(text, caret, handle);
+    if (commentLength(next.text) > MAX_COMMENT_LENGTH) return;
+    moveCaret(next.text, next.cursor);
+    inputRef.current?.focus();
+  };
   const pickEmoji = (emoji: string) => {
     const next = insertAtSelection(text, cursor, emoji);
     if (commentLength(next.text) > MAX_COMMENT_LENGTH) return;
-    const caret = { start: next.cursor, end: next.cursor };
-    setText(next.text);
-    setCursor(caret);
-    setForced(caret);
+    moveCaret(next.text, next.cursor);
     inputRef.current?.focus();
   };
   return (
@@ -103,6 +118,11 @@ export function CommentComposer({ postId, replyTo = null, onCancelReply }: Props
           </Pressable>
         </View>
       ) : null}
+      <MentionSuggestions
+        handles={suggestions}
+        onPick={pickMention}
+        hint={t('comments.mentionHint')}
+      />
       <QuickEmojiBar onPick={pickEmoji} />
       <View style={styles.row}>
         <TextInput

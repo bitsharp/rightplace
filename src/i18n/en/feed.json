@@ -44,6 +44,7 @@
     "hideReplies": "Hide replies",
     "replyingTo": "Replying to {{handle}}",
     "cancelReply": "Cancel the reply",
+    "mentionHint": "YOU CAN TAG PEOPLE WHO FOLLOW YOU",
     "likedBy": "Liked by",
     "noLikes": "Nobody has liked it yet.",
     "likersError": "We couldn't load who liked it.",

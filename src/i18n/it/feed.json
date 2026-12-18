@@ -44,6 +44,7 @@
     "hideReplies": "Nascondi risposte",
     "replyingTo": "Stai rispondendo a {{handle}}",
     "cancelReply": "Annulla la risposta",
+    "mentionHint": "PUOI TAGGARE CHI TI SEGUE",
     "likedBy": "Piace a",
     "noLikes": "Nessuno ha ancora messo like.",
     "likersError": "Non riusciamo a caricare chi ha messo like.",
