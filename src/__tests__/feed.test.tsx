@@ -152,6 +152,7 @@ describe('"+" e pubblicazione', () => {
       caption: 'bella serata',
       photoPath: null,
       chatPhotoPath: null,
+      audience: 'followers',
     });
     await waitFor(() => expect(screen.queryByRole('header', { name: 'post:title' })).toBeNull());
     expect(await screen.findByText('feed:banner')).toBeOnTheScreen();
