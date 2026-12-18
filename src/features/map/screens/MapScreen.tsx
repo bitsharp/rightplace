@@ -47,8 +47,6 @@ export function MapScreen() {
         onOpenVenue={map.openVenue}
         onOpenEvent={map.openEvent}
         onPickSpot={map.pickSpot}
-        picking={map.picking}
-        onPickCancel={map.cancelPicking}
         avatarUrls={avatarUrls}
         header={<MapHeader cityName={map.city?.name ?? null} />}
         bottom={<MapBottom map={map} urls={avatarUrls} />}

@@ -24,10 +24,5 @@
   },
   "ring": {
     "a11y": "Tieni premuto per creare una serata in questo punto"
-  },
-  "pick": {
-    "hint": "Sposta la mappa: la serata va dove c'è il segnaposto",
-    "confirm": "Crea qui",
-    "cancel": "Annulla"
   }
 }

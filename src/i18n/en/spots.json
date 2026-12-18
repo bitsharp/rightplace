@@ -24,10 +24,5 @@
   },
   "ring": {
     "a11y": "Press and hold to create a night at this point"
-  },
-  "pick": {
-    "hint": "Move the map: the night goes where the pin is",
-    "confirm": "Create here",
-    "cancel": "Cancel"
   }
 }

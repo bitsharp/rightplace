@@ -26,8 +26,6 @@ type Props = {
   me?: TabBarMe;
   // Pending items per tab (e.g. follow requests on "friends"); 0 or missing shows nothing.
   badges?: Partial<Record<TabName, number>>;
-  // The "+" in the middle of the bar: starts a new night (Miro, Dec 2026). Missing hides the button.
-  onCreate?: () => void;
 };
 
 const MAX_BADGE = 9;
@@ -99,45 +97,10 @@ function TabItem({ name, selected, count, me, onSelect }: TabItemProps) {
   );
 }
 
-const CREATE_SIZE = 44;
-// The "+" sits between the second and the third tab, the middle of the six items.
-const CREATE_AFTER = 2;
-
-function CreateButton({ onCreate }: { onCreate: () => void }) {
-  const { t } = useTranslation('common');
-  const create = () => {
-    selectionFeedback();
-    onCreate();
-  };
-  return (
-    <Pressable
-      testID="tab-create"
-      accessibilityRole="button"
-      accessibilityLabel={t('tabs.create')}
-      onPress={create}
-      style={styles.item}
-    >
-      <View testID="tab-create-circle" style={styles.create}>
-        <Icon name="plus" size={ICON_SIZE} color="text" />
-      </View>
-    </Pressable>
-  );
-}
-
 // Floating pill (Instagram style): detached from the edges, icons only. It is absolutely positioned, so the
 // screens fill the whole area and reserve their own bottom space with useTabBarInset().
-export function TabBar({ active, onSelect, me, badges, onCreate }: Props) {
+export function TabBar({ active, onSelect, me, badges }: Props) {
   const { bottom } = useSafeAreaInsets();
-  const tab = (name: TabName) => (
-    <TabItem
-      key={name}
-      name={name}
-      selected={name === active}
-      count={badges?.[name] ?? 0}
-      me={me}
-      onSelect={onSelect}
-    />
-  );
   return (
     <View
       testID="tab-bar-dock"
@@ -146,9 +109,16 @@ export function TabBar({ active, onSelect, me, badges, onCreate }: Props) {
       style={[styles.dock, { bottom: tabBarBottom(bottom) }]}
     >
       <View testID="tab-bar" style={styles.bar}>
-        {TAB_NAMES.slice(0, CREATE_AFTER).map(tab)}
-        {onCreate ? <CreateButton onCreate={onCreate} /> : null}
-        {TAB_NAMES.slice(CREATE_AFTER).map(tab)}
+        {TAB_NAMES.map((name) => (
+          <TabItem
+            key={name}
+            name={name}
+            selected={name === active}
+            count={badges?.[name] ?? 0}
+            me={me}
+            onSelect={onSelect}
+          />
+        ))}
       </View>
     </View>
   );
@@ -187,14 +157,6 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   pillActive: { backgroundColor: colors.tabActive },
-  create: {
-    width: CREATE_SIZE,
-    height: CREATE_SIZE,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.primary,
-  },
   ring: {
     padding: RING_PADDING,
     borderWidth: 2,
