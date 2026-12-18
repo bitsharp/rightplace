@@ -74,10 +74,19 @@ export function TopBar({
             enlarge="longPress"
             onPress={onOpenProfile}
           />
-          <Text variant="display17">{formatHandle(handle)}</Text>
+          {/* Narrow Androids with a large system font pushed the heart off screen: the handle gives way instead. */}
+          <Text
+            variant="display17"
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            maxFontSizeMultiplier={HANDLE_MAX_FONT_SCALE}
+            style={styles.handleText}
+          >
+            {formatHandle(handle)}
+          </Text>
           <Icon name="chevronDown" size={12} strokeWidth={2.6} />
         </Pressable>
-        <View style={styles.right}>
+        <View testID="topbar-right" style={styles.right}>
           <ChatButton unread={chatUnread} onPress={onOpenChat} />
           <NewsButton hasNews={hasNews} onPress={onOpenNews} />
         </View>
@@ -86,6 +95,8 @@ export function TopBar({
     </View>
   );
 }
+
+const HANDLE_MAX_FONT_SCALE = 1.2;
 
 // Testers asked for bigger icons (Miro, Dec 2026).
 const SIDE_ICON_SIZE = 30;
@@ -205,8 +216,8 @@ const styles = StyleSheet.create({
   },
   side: { width: heights.minTapTarget, height: heights.minTapTarget, justifyContent: 'center' },
   // As wide as the right group, so the handle stays centred.
-  left: { width: heights.minTapTarget * 2 },
-  right: { flexDirection: 'row', alignItems: 'center' },
+  left: { width: heights.minTapTarget * 2, flexShrink: 0 },
+  right: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
   feedbackLeft: { alignItems: 'flex-start' },
   chat: { alignItems: 'center' },
   badge: {
@@ -223,7 +234,16 @@ const styles = StyleSheet.create({
   },
   badgeText: { letterSpacing: 0, lineHeight: 16, textAlign: 'center' },
   news: { alignItems: 'flex-end' },
-  handle: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: heights.minTapTarget },
+  handle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    minHeight: heights.minTapTarget,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  handleText: { flexShrink: 1 },
   dot: {
     position: 'absolute',
     right: -1,

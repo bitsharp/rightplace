@@ -150,3 +150,21 @@ describe('TopBar', () => {
     expect(label.textAlign).toBe('center');
   });
 });
+
+describe('TopBar: telefoni Android stretti (Miro, dic 2026)', () => {
+  it('un @tag lungo si accorcia con i puntini invece di spingere il cuore fuori dallo schermo', async () => {
+    await render(<TopBar {...baseProps} handle="merlo.turchese.lungo" />);
+    const handle = screen.getByText('@merlo.turchese.lungo');
+    expect(handle.props.numberOfLines).toBe(1);
+    expect(handle.props.ellipsizeMode).toBe('tail');
+    expect(handle.props.maxFontSizeMultiplier).toBeLessThanOrEqual(1.2);
+    const profile = screen.getByRole('button', { name: 'ui:topBar.profile' });
+    expect(StyleSheet.flatten(profile.props.style)).toMatchObject({ flexShrink: 1, minWidth: 0 });
+  });
+
+  it('chat e cuore non si restringono mai', async () => {
+    await render(<TopBar {...baseProps} />);
+    const right = screen.getByTestId('topbar-right');
+    expect(StyleSheet.flatten(right.props.style)).toMatchObject({ flexShrink: 0 });
+  });
+});
