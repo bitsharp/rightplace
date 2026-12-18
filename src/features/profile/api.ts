@@ -31,6 +31,13 @@ const profileRowSchema = z.object({
 // Read apart from the profile: before the migration is applied the column does not exist and the read fails,
 // which must not take the whole profile down (the client ships before `db push`).
 const adminRowSchema = z.object({ is_admin: z.boolean().optional().default(false) });
+// Dec 2026 columns: missing before the db push, so they get their own request and safe defaults.
+const flagsRowSchema = z.object({
+  can_create_city_spots: z.boolean().optional().default(false),
+  is_public: z.boolean().optional().default(false),
+});
+export type ProfileFlags = { canCreateCitySpots: boolean; isPublic: boolean };
+const NO_FLAGS: ProfileFlags = { canCreateCitySpots: false, isPublic: false };
 
 // Read apart like is_admin: before `db push` the columns do not exist and the read fails; that must not lock anyone out.
 const termsRowSchema = z.object({
@@ -67,6 +74,10 @@ export type MyProfile = {
   isSupport: boolean;
   // administrator: sees the usage log (set only with SQL on the server)
   isAdmin: boolean;
+  // may open a map night to the whole city (Miro, Dec 2026: only @francesco.reale; set only with SQL)
+  canCreateCitySpots: boolean;
+  // public profile (Miro, Dec 2026): anyone sees bio and public posts; follows still need my OK
+  isPublic: boolean;
   // slug of profiles.city_id (the city the server uses for e.g. the feed digest); null = never set
   citySlug: string | null;
   // accepted the current terms and privacy (true as well when consent is not trackable yet)
@@ -74,11 +85,16 @@ export type MyProfile = {
   deleted: boolean;
 };
 
-type ProfileExtras = { isAdmin: boolean; terms: TermsConsent; handleWindow: HandleWindow };
+type ProfileExtras = {
+  isAdmin: boolean;
+  flags: ProfileFlags;
+  terms: TermsConsent;
+  handleWindow: HandleWindow;
+};
 
 function toMyProfile(
   row: z.infer<typeof profileRowSchema>,
-  { isAdmin, terms, handleWindow }: ProfileExtras,
+  { isAdmin, flags, terms, handleWindow }: ProfileExtras,
 ): MyProfile {
   return {
     id: row.id,
@@ -94,6 +110,8 @@ function toMyProfile(
     isCreator: row.is_creator,
     isSupport: row.is_support,
     isAdmin,
+    canCreateCitySpots: flags.canCreateCitySpots,
+    isPublic: flags.isPublic,
     citySlug: row.cities?.slug ?? null,
     termsAccepted: hasCurrentConsent(terms),
     deleted: row.deleted_at !== null,
@@ -102,14 +120,17 @@ function toMyProfile(
 
 // Own row only: RLS on profiles never returns other people (they go through public_profiles).
 export async function fetchMyProfile(userId: string): Promise<MyProfile | null> {
-  const [{ data, error }, isAdmin, terms, handleWindow] = await Promise.all([
+  const [{ data, error }, isAdmin, flags, terms, handleWindow] = await Promise.all([
     supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', userId).maybeSingle(),
     fetchIsAdmin(userId),
+    fetchProfileFlags(userId),
     fetchTermsConsent(userId),
     fetchHandleWindow(userId),
   ]);
   if (error) throw new RpcError(toRpcErrorCode(error));
-  return data ? toMyProfile(profileRowSchema.parse(data), { isAdmin, terms, handleWindow }) : null;
+  return data
+    ? toMyProfile(profileRowSchema.parse(data), { isAdmin, flags, terms, handleWindow })
+    : null;
 }
 
 async function fetchHandleWindow(userId: string): Promise<HandleWindow> {
@@ -138,6 +159,20 @@ async function fetchTermsConsent(userId: string): Promise<TermsConsent> {
   }
   const row = termsRowSchema.parse(data ?? {});
   return { acceptedAt: row.terms_accepted_at, version: row.terms_version };
+}
+
+async function fetchProfileFlags(userId: string): Promise<ProfileFlags> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('can_create_city_spots, is_public')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) {
+    console.warn('profile flags unavailable', error);
+    return NO_FLAGS;
+  }
+  const row = flagsRowSchema.parse(data ?? {});
+  return { canCreateCitySpots: row.can_create_city_spots, isPublic: row.is_public };
 }
 
 async function fetchIsAdmin(userId: string): Promise<boolean> {

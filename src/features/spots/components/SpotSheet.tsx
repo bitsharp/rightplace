@@ -8,6 +8,7 @@ import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Sheet } from '@/components/ui/Sheet';
 import { Text } from '@/components/ui/Text';
 import { TextField } from '@/components/ui/TextField';
+import { useSession } from '@/features/auth/useSession';
 import { onDeclarationSheetDismiss } from '@/features/notifications/prePermission';
 import type { Intent } from '@/features/nights/domain/band';
 import type { LatLng } from '@/features/profile/domain/coarsen';
@@ -41,6 +42,8 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const { t } = useTranslation('spots');
   const spot = useSpotSubmit(onClose);
   const picker = useBannerPicker();
+  // Miro, Dec 2026: only enabled profiles open a night to the whole city (the server checks it too).
+  const cityAllowed = useSession().profile?.canCreateCitySpots === true;
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
   // Friends first: the Miro feedback asked for nights among friends; the city is an explicit choice.
@@ -52,7 +55,13 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const choose = (intent: Intent) => {
     setSubmitted(true);
     if (check !== 'ok') return;
-    spot.submit({ point, name, intent, audience, bannerUri: picker.uri });
+    spot.submit({
+      point,
+      name,
+      intent,
+      audience: cityAllowed ? audience : 'friends',
+      bannerUri: picker.uri,
+    });
   };
 
   return (
@@ -69,7 +78,13 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
         autoCapitalize="sentences"
         returnKeyType="done"
       />
-      <AudienceChoice value={audience} onChange={setAudience} />
+      {cityAllowed ? (
+        <AudienceChoice value={audience} onChange={setAudience} />
+      ) : (
+        <Text variant="body12" color="textSecondary">
+          {t('sheet.visibilityFriends')}
+        </Text>
+      )}
       <BannerPicker
         uri={picker.uri}
         failed={picker.failed}
