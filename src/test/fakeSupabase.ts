@@ -158,10 +158,12 @@ export const fakeSupabase = {
       data: { session: state.session },
       error: null,
     })),
-    signOut: jest.fn(async () => {
-      setFakeSession(null, 'SIGNED_OUT');
-      return { error: null };
-    }),
+    signOut: jest.fn(
+      async (_options?: { scope: 'global' | 'local' }): Promise<{ error: unknown }> => {
+        setFakeSession(null, 'SIGNED_OUT');
+        return { error: null };
+      },
+    ),
     resend: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     resetPasswordForEmail: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),
     updateUser: jest.fn(async (): Promise<Result> => ({ data: {}, error: null })),

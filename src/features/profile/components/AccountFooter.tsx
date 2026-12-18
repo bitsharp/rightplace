@@ -13,6 +13,13 @@ import { DeleteAccountSheet } from './DeleteAccountSheet';
 export function AccountFooter() {
   const { t } = useTranslation('profile');
   const [deleteOpen, setDeleteOpen] = useState(false);
+  // Busy until the session is gone: the screen then disappears; a second tap must not start another sign-out.
+  const [leaving, setLeaving] = useState(false);
+  const leave = async () => {
+    setLeaving(true);
+    const result = await signOut();
+    if (!result.ok) setLeaving(false);
+  };
   const deleteAccount = async () => {
     await deleteMyAccount();
     await signOut();
@@ -23,7 +30,8 @@ export function AccountFooter() {
         label={t('account.signOut')}
         variant="ghost"
         size="md"
-        onPress={() => void signOut()}
+        loading={leaving}
+        onPress={() => void leave()}
       />
       <Button
         label={t('account.delete')}

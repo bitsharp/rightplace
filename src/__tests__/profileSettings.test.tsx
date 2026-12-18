@@ -218,6 +218,16 @@ describe('profilo: impostazioni a elenco', () => {
     expect(await screen.findByRole('header', { name: 'auth:signUp.title' })).toBeOnTheScreen();
   });
 
+  it('mentre esce, Esci resta in attesa e un secondo tocco non rilancia il logout', async () => {
+    fakeSupabase.auth.signOut.mockImplementationOnce(() => new Promise(() => undefined));
+    await renderApp('ready', '/profile/edit');
+    const button = await screen.findByRole('button', { name: 'profile:account.signOut' });
+    await fireEvent.press(button);
+    await waitFor(() => expect(button).toBeBusy());
+    await fireEvent.press(button);
+    expect(fakeSupabase.auth.signOut).toHaveBeenCalledTimes(1);
+  });
+
   it('Elimina account resta in fondo, con la doppia conferma di prima', async () => {
     await renderApp('ready', '/profile/edit');
     await fireEvent.press(await screen.findByRole('button', { name: 'profile:account.delete' }));
