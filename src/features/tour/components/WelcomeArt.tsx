@@ -3,7 +3,7 @@ import Svg, { Circle, Line, Rect } from 'react-native-svg';
 
 import { colors } from '@/theme/tokens';
 
-export type WelcomeArtKind = 'where' | 'declare' | 'privacy';
+export type WelcomeArtKind = 'where' | 'declare' | 'create' | 'privacy';
 
 const WIDTH = 240;
 const HEIGHT = 140;
@@ -38,6 +38,20 @@ function DeclareArt() {
   );
 }
 
+// A finger held on the map: a ring fills around it and a new pin appears there.
+function CreateArt() {
+  return (
+    <>
+      <Rect x={0} y={0} width={WIDTH} height={HEIGHT} rx={20} fill={colors.mapCanvas} />
+      <Circle cx={120} cy={78} r={30} fill={colors.goingSoft} />
+      <Circle cx={120} cy={78} r={30} stroke={colors.going} strokeWidth={3} />
+      <Circle cx={120} cy={78} r={10} fill={colors.text} />
+      <Circle cx={120} cy={30} r={9} fill={colors.going} />
+      <Line x1={120} y1={39} x2={120} y2={50} stroke={colors.text} strokeWidth={2} />
+    </>
+  );
+}
+
 // A padlock-like shield: ranges instead of exact numbers.
 function PrivacyArt() {
   return (
@@ -58,6 +72,7 @@ function PrivacyArt() {
 const ART: Record<WelcomeArtKind, () => React.JSX.Element> = {
   where: WhereArt,
   declare: DeclareArt,
+  create: CreateArt,
   privacy: PrivacyArt,
 };
 

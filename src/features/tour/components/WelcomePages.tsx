@@ -21,7 +21,7 @@ import { PageDots } from './PageDots';
 import { WelcomePage } from './WelcomePage';
 import type { WelcomeArtKind } from './WelcomeArt';
 
-const PAGES: readonly WelcomeArtKind[] = ['where', 'declare', 'privacy'];
+const PAGES: readonly WelcomeArtKind[] = ['where', 'declare', 'create', 'privacy'];
 const LAST = PAGES.length - 1;
 
 type Props = {
@@ -30,7 +30,7 @@ type Props = {
   onFinish: () => void;
 };
 
-// Three horizontal pages with dots; "Skip" is always visible on the first visit.
+// Four horizontal pages with dots; "Skip" is always visible on the first visit.
 export function WelcomePages({ review, onFinish }: Props) {
   const { t } = useTranslation('tour');
   const scroller = useRef<ScrollViewInstance>(null);

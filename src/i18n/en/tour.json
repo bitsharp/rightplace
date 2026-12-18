@@ -15,6 +15,10 @@
         "title": "Declare your night",
         "body": "From the map to \"I'm going\" or \"Maybe\" in 2 taps. Your friends see you on the map."
       },
+      "create": {
+        "title": "Create your night",
+        "body": "Press and hold a spot on the map for a second: your night starts there. Choose whether it's open to everyone or just your friends."
+      },
       "privacy": {
         "title": "Your privacy",
         "points": {

@@ -22,7 +22,8 @@ describe('WelcomePages', () => {
     const onFinish = jest.fn();
     await render(<WelcomePages review={false} onFinish={onFinish} />);
     await fireEvent.press(screen.getByRole('button', NEXT));
-    expect(screen.getByLabelText('tour:welcome.pageA11y({"page":2,"total":3})')).toBeOnTheScreen();
+    expect(screen.getByLabelText('tour:welcome.pageA11y({"page":2,"total":4})')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
     expect(screen.queryByRole('button', NEXT)).not.toBeOnTheScreen();
     expect(onFinish).not.toHaveBeenCalled();
@@ -34,7 +35,7 @@ describe('WelcomePages', () => {
     await render(<WelcomePages review={false} onFinish={jest.fn()} />);
     await fireEvent(screen.getByTestId('welcome-pager'), 'momentumScrollEnd', {
       nativeEvent: {
-        contentOffset: { x: 2 * (Dimensions.get('window').width - spacing.xl * 2), y: 0 },
+        contentOffset: { x: 3 * (Dimensions.get('window').width - spacing.xl * 2), y: 0 },
       },
     });
     expect(screen.getByRole('button', START)).toBeOnTheScreen();
@@ -47,8 +48,20 @@ describe('WelcomePages', () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
+  it('la terza pagina spiega come creare una serata dalla mappa', async () => {
+    await render(<WelcomePages review={false} onFinish={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', NEXT));
+    await fireEvent.press(screen.getByRole('button', NEXT));
+    expect(
+      screen.getByRole('header', { name: 'tour:welcome.pages.create.title' }),
+    ).toBeOnTheScreen();
+    expect(screen.getByText('tour:welcome.pages.create.body')).toBeOnTheScreen();
+    expect(screen.getByTestId('welcome-art-create', { includeHiddenElements: true })).toBeTruthy();
+  });
+
   it('la pagina privacy elenca le garanzie: fasce, foto, chat 2 giorni, 7 giorni, posizione', async () => {
     await render(<WelcomePages review={false} onFinish={jest.fn()} />);
+    await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
     for (const point of ['bands', 'photo', 'chat', 'posts', 'location']) {
@@ -63,6 +76,7 @@ describe('WelcomePages', () => {
     expect(screen.queryByText('tour:welcome.reviewToast')).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'tour:welcome.close' }));
     expect(onFinish).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
     expect(screen.getByText('tour:welcome.reviewToast')).toBeOnTheScreen();
