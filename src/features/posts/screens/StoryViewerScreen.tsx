@@ -19,7 +19,9 @@ import { avatarPhotoFor } from '@/features/profile/avatar/avatarPhoto';
 import { formatHandle } from '@/features/profile/domain/handle';
 import { colors, heights, spacing } from '@/theme/tokens';
 
+import type { PostTag } from '../api';
 import { CommentsSheet } from '../components/CommentsSheet';
+import { TaggedPeople } from '../components/TaggedPeople';
 import { postMetaText } from '../domain/postMeta';
 import type { FeedPost } from '../domain/types';
 import { useStoryViewer } from '../useStoryViewer';
@@ -71,6 +73,8 @@ export function StoryViewerScreen({ userId }: { userId: string }) {
             position={index + 1}
             total={viewer.posts.length}
             photoUri={viewer.photoUrls[item.id]}
+            tags={viewer.tags[item.id]}
+            onOpenTagged={viewer.openTagged}
             onToggleLike={viewer.toggleLike}
             onOpenComments={viewer.openComments}
             onOpenPhoto={item.hasPhoto ? () => setZoomedId(item.id) : undefined}
@@ -161,6 +165,8 @@ type PageProps = {
   onToggleLike: (post: FeedPost) => void;
   onOpenComments: (postId: string) => void;
   playing: boolean;
+  tags?: PostTag[];
+  onOpenTagged: (handle: string) => void;
 };
 
 function StoryPage({
@@ -173,6 +179,8 @@ function StoryPage({
   onToggleLike,
   onOpenComments,
   playing,
+  tags,
+  onOpenTagged,
 }: PageProps) {
   const { t } = useTranslation('feed');
   const { t: tUi } = useTranslation('ui');
@@ -201,6 +209,7 @@ function StoryPage({
       ) : (
         <TextPostPanel text={post.caption ?? ''} minHeight={STORY_PHOTO_HEIGHT} />
       )}
+      <TaggedPeople tags={tags} onOpen={onOpenTagged} />
       <Text variant="body13" color="textSecondary">
         {postMetaText(t, post, new Date())}
       </Text>

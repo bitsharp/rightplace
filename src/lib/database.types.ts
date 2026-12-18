@@ -1590,7 +1590,12 @@ export type Database = {
         Returns: string;
       };
       create_post: {
-        Args: { p_caption?: string; p_chat_photo_path?: string; p_photo_path?: string };
+        Args: {
+          p_caption?: string;
+          p_chat_photo_path?: string;
+          p_photo_path?: string;
+          p_tagged?: string[];
+        };
         Returns: {
           expires_at: string;
           post_id: string;
@@ -1988,6 +1993,10 @@ export type Database = {
           photo_path: string;
           post_id: string;
         }[];
+      };
+      get_post_tags: {
+        Args: { p_post_ids: string[] };
+        Returns: { handle: string; post_id: string; user_id: string }[];
       };
       get_post_target: {
         Args: Record<PropertyKey, never>;

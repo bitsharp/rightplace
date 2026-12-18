@@ -18,6 +18,7 @@ jest.mock('@/components/app/PhotoSourceSheet', () => ({
 }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => true, back: jest.fn(), replace: jest.fn() }),
+  useIsFocused: () => true,
 }));
 jest.mock('@/features/auth/useSession', () => ({
   useSession: () => ({ userId: 'me', profile: { handle: 'lince.rosso' } }),
@@ -106,6 +107,24 @@ describe('NewPostScreen', () => {
       expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith(
         'dayafter:2026-11-13',
       ),
+    );
+  });
+
+  it('tagga un amico nella storia e lo passa a create_post (Miro, dic 2026)', async () => {
+    const backend = seedFeedBackend({
+      target: {},
+      users: [{ id: 'u2', handle: 'volpe.viola' }],
+      accepted: ['u2'],
+    });
+    await render(<NewPostScreen />, { wrapper: createQueryWrapper().Wrapper });
+    await fireEvent.changeText(await screen.findByLabelText('post:caption.label'), 'ciao');
+    await fireEvent.press(screen.getByRole('button', { name: 'post:tags.add' }));
+    await fireEvent.press(await screen.findByRole('checkbox', { name: /post:tags.person/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'post:tags.done' }));
+    expect(screen.getByRole('button', { name: 'post:tags.edit' })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'post:publish' }));
+    await waitFor(() =>
+      expect(backend.created).toEqual([expect.objectContaining({ tagged: ['u2'] })]),
     );
   });
 

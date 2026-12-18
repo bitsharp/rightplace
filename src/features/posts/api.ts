@@ -106,7 +106,13 @@ export async function fetchPostTarget(): Promise<PostTarget | null> {
   };
 }
 
-export type NewPost = { caption?: string; photoPath?: string; chatPhotoPath?: string };
+export type NewPost = {
+  caption?: string;
+  photoPath?: string;
+  chatPhotoPath?: string;
+  // People I follow (accepted) tagged in the post/story; the server checks them (INVALID_TAGS).
+  tagged?: string[];
+};
 
 // Files are uploaded before this call (path <user id>/<uuid>.jpg); the server checks both paths.
 export async function createPost(post: NewPost) {
@@ -115,6 +121,7 @@ export async function createPost(post: NewPost) {
       p_caption: post.caption?.trim() || null,
       p_photo_path: post.photoPath ?? null,
       p_chat_photo_path: post.chatPhotoPath ?? null,
+      p_tagged: post.tagged && post.tagged.length > 0 ? post.tagged : null,
     }),
   );
   const created = firstRow(rows);
@@ -123,6 +130,22 @@ export async function createPost(post: NewPost) {
     visibleFrom: created.visible_from,
     expiresAt: created.expires_at,
   };
+}
+
+const tagSchema = z.object({ post_id: z.string(), user_id: z.string(), handle: z.string() });
+
+export type PostTag = { userId: string; handle: string };
+
+// Tags of the posts I see, by post id: the server only returns the ones I may know about (principle 6).
+export async function fetchPostTags(postIds: string[]): Promise<Record<string, PostTag[]>> {
+  const rows = z
+    .array(tagSchema)
+    .parse(await callRpc<unknown>('get_post_tags', { p_post_ids: postIds }));
+  const byPost: Record<string, PostTag[]> = {};
+  for (const row of rows) {
+    (byPost[row.post_id] ??= []).push({ userId: row.user_id, handle: row.handle });
+  }
+  return byPost;
 }
 
 // Only the caller's posts and those of accepted follows inside their window (principle 6, server side).

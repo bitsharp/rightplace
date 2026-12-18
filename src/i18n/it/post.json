@@ -31,5 +31,15 @@
     "add": "Aggiungi video",
     "remove": "Rimuovi video",
     "preview": "Anteprima del video"
+  },
+  "tags": {
+    "add": "Tagga amici",
+    "edit": "Modifica tag",
+    "title": "Tagga amici nella storia",
+    "hint": "Puoi taggare fino a {{max}} persone che segui. Vedranno il post e riceveranno una notifica.",
+    "empty": "Segui qualcuno per poterlo taggare.",
+    "done": "Fatto",
+    "person": "Tagga {{handle}}",
+    "selected": "Taggati: {{handles}}"
   }
 }

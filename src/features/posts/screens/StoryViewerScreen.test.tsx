@@ -16,6 +16,7 @@ const mockAvatars: Record<string, string> = {};
 const mockOpenAuthor = jest.fn();
 const mockToggleLike = jest.fn();
 const mockOpenComments = jest.fn();
+const mockOpenTagged = jest.fn();
 let mockCommentsFor: string | null = null;
 jest.mock('../components/CommentsSheet', () => ({
   CommentsSheet: ({ postId }: { postId: string | null }) => {
@@ -45,6 +46,8 @@ jest.mock('../useStoryViewer', () => ({
       },
     ],
     photoUrls: {},
+    tags: { p1: [{ userId: 'u2', handle: 'volpe.viola' }] },
+    openTagged: mockOpenTagged,
     isLoading: false,
     close: jest.fn(),
   }),
@@ -60,6 +63,12 @@ describe('StoryViewerScreen', () => {
     await render(<StoryViewerScreen userId="u1" />);
     expect(screen.getByTestId('text-post-panel')).toBeOnTheScreen();
     expect(screen.queryByTestId('photo-placeholder', { includeHiddenElements: true })).toBeNull();
+  });
+
+  it('mostra chi è taggato nella storia e ne apre il profilo (Miro, dic 2026)', async () => {
+    await render(<StoryViewerScreen userId="u1" />);
+    await fireEvent.press(screen.getByText('@volpe.viola'));
+    expect(mockOpenTagged).toHaveBeenCalledWith('volpe.viola');
   });
 
   describe('like e commenti come nel feed', () => {

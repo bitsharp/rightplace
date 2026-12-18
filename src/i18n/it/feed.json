@@ -97,5 +97,9 @@
     "you": "Piace a te",
     "count_one": "{{count}} like",
     "count_other": "{{count}} like"
+  },
+  "tags": {
+    "with": "Con",
+    "a11y": "Persone taggate: {{handles}}"
   }
 }

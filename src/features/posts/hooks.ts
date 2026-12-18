@@ -9,11 +9,13 @@ import {
   fetchPost,
   fetchPostLikers,
   fetchPostPhotoUrls,
+  fetchPostTags,
   fetchPostTarget,
   fetchStoryPosts,
   fetchUserPostsPage,
   FEED_PAGE_SIZE,
   USER_POSTS_PAGE_SIZE,
+  type PostTag,
 } from './api';
 import { groupThreads } from './domain/comments';
 import { nextCommentsCursor } from './domain/commentPages';
@@ -27,6 +29,7 @@ import {
   postKey,
   postLikersKey,
   postPhotoUrlsKey,
+  postTagsKey,
   storyPostsKey,
   userPostsKey,
 } from './keys';
@@ -163,6 +166,19 @@ export function usePostPhotoUrls(postIds: string[]): Record<string, string> {
     enabled: ids.length > 0,
     staleTime: POST_URL_STALE_MS,
     refetchInterval: POST_URL_STALE_MS,
+    placeholderData: keepPreviousData,
+    meta: PRIVATE,
+  });
+  return query.data ?? {};
+}
+
+// Who is tagged in these posts, as far as I may know (get_post_tags applies principle 6).
+export function usePostTags(postIds: string[]): Record<string, PostTag[]> {
+  const ids = postIds.slice(0, MAX_PHOTOS_PER_REQUEST);
+  const query = useQuery({
+    queryKey: postTagsKey(ids),
+    queryFn: () => fetchPostTags(ids),
+    enabled: ids.length > 0,
     placeholderData: keepPreviousData,
     meta: PRIVATE,
   });

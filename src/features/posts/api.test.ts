@@ -13,6 +13,7 @@ import {
   fetchPost,
   fetchPostLikers,
   fetchPostPhotoUrls,
+  fetchPostTags,
   fetchPostTarget,
   fetchStoryPosts,
   fetchUserPostsPage,
@@ -133,7 +134,17 @@ describe('createPost', () => {
       p_caption: 'ciao',
       p_photo_path: 'u/a.jpg',
       p_chat_photo_path: 'u/b.jpg',
+      p_tagged: null,
     });
+  });
+
+  it('passa le persone taggate', async () => {
+    respondWith([{ post_id: 'p9', visible_from: 'a', expires_at: 'b' }]);
+    await createPost({ caption: 'ciao', tagged: ['u2', 'u3'] });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith(
+      'create_post',
+      expect.objectContaining({ p_tagged: ['u2', 'u3'] }),
+    );
   });
 
   it('un testo vuoto parte come null', async () => {
@@ -143,6 +154,7 @@ describe('createPost', () => {
       p_caption: null,
       p_photo_path: null,
       p_chat_photo_path: null,
+      p_tagged: null,
     });
   });
 
@@ -418,5 +430,25 @@ describe('fetchPostPhotoUrls', () => {
   it('un errore dell’Edge Function diventa un errore tipizzato', async () => {
     fakeSupabase.functions.invoke.mockResolvedValueOnce({ data: null, error: { message: 'x' } });
     await expect(fetchPostPhotoUrls(['p1'])).rejects.toBeInstanceOf(RpcError);
+  });
+});
+
+describe('fetchPostTags', () => {
+  it('raggruppa per post le persone taggate che il server mi lascia vedere', async () => {
+    respondWith([
+      { post_id: 'p1', user_id: 'u2', handle: 'volpe.viola' },
+      { post_id: 'p1', user_id: 'u3', handle: 'gatto.blu' },
+      { post_id: 'p2', user_id: 'u2', handle: 'volpe.viola' },
+    ]);
+    await expect(fetchPostTags(['p1', 'p2', 'p3'])).resolves.toEqual({
+      p1: [
+        { userId: 'u2', handle: 'volpe.viola' },
+        { userId: 'u3', handle: 'gatto.blu' },
+      ],
+      p2: [{ userId: 'u2', handle: 'volpe.viola' }],
+    });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_post_tags', {
+      p_post_ids: ['p1', 'p2', 'p3'],
+    });
   });
 });

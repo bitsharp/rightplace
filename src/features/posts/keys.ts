@@ -12,3 +12,4 @@ export const POST_ROOT_KEY = ['post'] as const;
 export const postKey = (postId: string) => [...POST_ROOT_KEY, postId] as const;
 export const postLikersKey = (postId: string) => ['postLikers', postId] as const;
 export const commentLikersKey = (commentId: string) => ['commentLikers', commentId] as const;
+export const postTagsKey = (postIds: string[]) => ['postTags', ...postIds] as const;
