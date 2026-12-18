@@ -54,8 +54,8 @@ select is((select array_agg(handle order by liked_at) from get_post_likers(:'min
 select is((select array_agg(user_id order by liked_at) from get_post_likers(:'mine')), array[:'fa'::uuid, :'fb'::uuid],
   'likers: user_id coerente con l''handle');
 select is((select count(*)::int from get_post_likers(:'mine', 1)), 1, 'likers: rispetta il limite');
-select throws_ok(format($$select * from get_post_likers(%L)$$, :'theirs'), 'NOT_FOUND',
-  'likers: chi non è l''autore (anche se vede il post) riceve NOT_FOUND');
+select throws_ok(format($$select * from get_post_likers(%L)$$, :'hidden'), 'NOT_FOUND',
+  'likers: chi non vede il post riceve NOT_FOUND');
 select throws_ok(format($$select * from get_post_likers(%L)$$, gen_random_uuid()), 'NOT_FOUND', 'likers: post inesistente = NOT_FOUND');
 
 -- blocchi: un like di un utente bloccato sparisce dall'elenco
@@ -64,10 +64,10 @@ insert into blocks (blocker_id, blocked_id) values (:'me', :'fb');
 select tests.authenticate_as(:'me');
 select is((select array_agg(handle) from get_post_likers(:'mine')), array['volpe.viola'], 'likers: i bloccati sono esclusi');
 
--- gli altri non sono l'autore
+-- dic 2026: anche chi vede il post vede chi ha messo like
 reset role;
 select tests.authenticate_as(:'fa');
-select throws_ok(format($$select * from get_post_likers(%L)$$, :'mine'), 'NOT_FOUND', 'likers: un follower accettato non vede chi ha messo like');
+select is((select count(*)::int from get_post_likers(:'mine')), 2, 'likers: un follower accettato vede chi ha messo like (dic 2026, come Instagram)');
 reset role;
 select tests.authenticate_as(:'pend');
 select is((select count(*)::int from get_post(:'mine')), 0, 'get_post: una richiesta pending non sblocca il post');

@@ -104,7 +104,7 @@ export function usePost(postId: string) {
   });
 }
 
-// Who liked my post: only the author may ask (the server answers NOT_FOUND to anyone else).
+// Who liked a post: whoever may see it (the server answers NOT_FOUND to anyone else).
 export function usePostLikers(postId: string, enabled: boolean) {
   return useQuery({
     queryKey: postLikersKey(postId),

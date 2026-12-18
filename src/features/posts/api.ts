@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { parseLikers } from '@/features/friends/likers';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
 import { supabase } from '@/lib/supabase';
@@ -33,6 +34,8 @@ const postSchema = z.object({
   comment_count: z.number().int(),
   liked_by_me: z.boolean(),
   is_mine: z.boolean(),
+  // get_feed and get_post only (Dec 2026); the other lists and older servers leave it out.
+  top_liker: z.object({ user_id: z.string(), handle: z.string() }).nullable().optional(),
 });
 
 const createdSchema = z.object({
@@ -62,6 +65,9 @@ const photoUrlsSchema = z.object({
   urls: z.array(z.object({ postId: z.string(), url: z.string() })),
 });
 
+const toTopLiker = (liker: { user_id: string; handle: string } | null) =>
+  liker && { userId: liker.user_id, handle: liker.handle };
+
 function toPost(row: z.infer<typeof postSchema>): FeedPost {
   return {
     id: row.post_id,
@@ -77,6 +83,7 @@ function toPost(row: z.infer<typeof postSchema>): FeedPost {
     commentCount: row.comment_count,
     likedByMe: row.liked_by_me,
     isMine: row.is_mine,
+    ...(row.top_liker !== undefined && { topLiker: toTopLiker(row.top_liker) }),
   };
 }
 
@@ -157,14 +164,12 @@ export async function fetchPost(postId: string): Promise<FeedPost | null> {
   return row ? toPost(row) : null;
 }
 
-const likerSchema = z.object({ user_id: z.string(), handle: z.string(), liked_at: z.string() });
-
-// Only the author of the post gets the list (the server answers NOT_FOUND to anyone else).
+// Whoever may see the post gets the list (Dec 2026, like Instagram); NOT_FOUND otherwise.
 export async function fetchPostLikers(postId: string): Promise<PostLiker[]> {
-  const rows = z
-    .array(likerSchema)
-    .parse(await callRpc<unknown>('get_post_likers', { p_post_id: postId, p_limit: 100 }));
-  return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.liked_at }));
+  return parseLikers(
+    await callRpc<unknown>('get_post_likers', { p_post_id: postId, p_limit: 100 }),
+    'liked_at',
+  );
 }
 
 export async function setPostLike(postId: string, liked: boolean) {
@@ -223,20 +228,12 @@ export async function setCommentLike(commentId: string, liked: boolean) {
   return { likeCount: result.like_count, likedByMe: result.liked_by_me };
 }
 
-const commentLikerSchema = z.object({
-  user_id: z.string(),
-  handle: z.string(),
-  created_at: z.string(),
-});
-
 // Whoever can see the comment sees who liked it (handles only; blocked people are left out by the server).
 export async function fetchCommentLikers(commentId: string): Promise<PostLiker[]> {
-  const rows = z
-    .array(commentLikerSchema)
-    .parse(
-      await callRpc<unknown>('get_post_comment_likers', { p_comment_id: commentId, p_limit: 100 }),
-    );
-  return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.created_at }));
+  return parseLikers(
+    await callRpc<unknown>('get_post_comment_likers', { p_comment_id: commentId, p_limit: 100 }),
+    'created_at',
+  );
 }
 
 export async function deleteComment(commentId: string): Promise<void> {

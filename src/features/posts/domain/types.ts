@@ -14,6 +14,8 @@ export type FeedPost = {
   commentCount: number;
   likedByMe: boolean;
   isMine: boolean;
+  // One person to name in "Piace a @x e altri N" (never me); absent where the server does not send it (stories).
+  topLiker?: TopLiker | null;
 };
 
 export type PostTarget = {
@@ -43,6 +45,6 @@ export type PostComment = {
   topLiker: TopLiker | null;
 };
 
-export type PostLiker = { userId: string; handle: string; likedAt: string };
+export type { Liker as PostLiker } from '@/features/friends/likers';
 
 export type FeedCursor = { beforeVisible: string; beforeId: string };

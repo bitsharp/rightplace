@@ -84,6 +84,15 @@ describe('MessageList: like', () => {
     expect(onOpenLikers).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
   });
 
+  it('anche il tocco lungo sulla riga dei like apre l’elenco (per seguire chi ha messo like)', async () => {
+    const { onOpenLikers, onLongPress } = await show([
+      message('m1', { likeCount: 1, topLiker: { userId: 'u9', handle: 'orso.verde' } }),
+    ]);
+    await fireEvent(screen.getByTestId('like-summary'), 'longPress');
+    expect(onOpenLikers).toHaveBeenCalledWith(expect.objectContaining({ id: 'm1' }));
+    expect(onLongPress).not.toHaveBeenCalled();
+  });
+
   it('il doppio tocco su una foto la mette tra i like', async () => {
     jest.useFakeTimers();
     const { onToggleLike } = await show([message('m1', { kind: 'photo', text: null })]);

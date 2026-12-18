@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { parseLikers, type Liker } from '@/features/friends/likers';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError, toRpcErrorCode } from '@/lib/rpcError';
 import { supabase } from '@/lib/supabase';
@@ -103,7 +104,6 @@ export async function fetchRoomMessages(roomId: string, before?: string): Promis
 }
 
 const likeSchema = z.object({ like_count: z.number().int(), liked_by_me: z.boolean() });
-const likerSchema = z.object({ user_id: z.string(), handle: z.string(), created_at: z.string() });
 
 export type MessageLikeResult = { likeCount: number; likedByMe: boolean };
 
@@ -127,15 +127,11 @@ export async function setChatMessageLike(
 }
 
 // Only people I may see in that room (chat rule, no blocked pairs): the server decides, handles only.
-export async function fetchChatMessageLikers(
-  messageId: string,
-): Promise<{ userId: string; handle: string; likedAt: string }[]> {
-  const rows = z
-    .array(likerSchema)
-    .parse(
-      await callRpc<unknown>('get_chat_message_likers', { p_message_id: messageId, p_limit: 100 }),
-    );
-  return rows.map((row) => ({ userId: row.user_id, handle: row.handle, likedAt: row.created_at }));
+export async function fetchChatMessageLikers(messageId: string): Promise<Liker[]> {
+  return parseLikers(
+    await callRpc<unknown>('get_chat_message_likers', { p_message_id: messageId, p_limit: 100 }),
+    'created_at',
+  );
 }
 
 export type OutgoingMessage = { text: string; replyTo?: string } | { photoPath: string };

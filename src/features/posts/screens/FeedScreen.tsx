@@ -15,6 +15,7 @@ import { colors, spacing } from '@/theme/tokens';
 import { CommentsSheet } from '../components/CommentsSheet';
 import { FeedPostItem } from '../components/FeedPostItem';
 import { PostActionsSheet } from '../components/PostActionsSheet';
+import { PostLikersSheet } from '../components/PostLikersSheet';
 import { useFeedScreen } from '../useFeedScreen';
 import { useStoriesLiveRefresh } from '../useStoriesLiveRefresh';
 import { useTopBar } from '../useTopBar';
@@ -57,6 +58,7 @@ export function FeedScreen() {
             onLongPress={screen.openActions}
             onOpenPhoto={screen.viewer.open}
             onOpenAuthor={screen.openAuthor}
+            onOpenLikers={screen.openLikers}
           />
         )}
       />
@@ -72,6 +74,7 @@ export function FeedScreen() {
         onEndReached={feed.loadMore}
       />
       <CommentsSheet postId={screen.commentsFor} onClose={() => screen.openComments(null)} />
+      <PostLikersSheet post={screen.likersFor} onClose={() => screen.openLikers(null)} />
       <PostActionsSheet
         post={screen.actionsFor}
         onClose={() => screen.openActions(null)}

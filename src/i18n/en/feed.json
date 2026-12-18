@@ -87,6 +87,15 @@
     "loadError": "We couldn't load the post. Try again.",
     "likedBy": "Liked by",
     "noLikes": "Nobody has liked it yet.",
-    "likersError": "We couldn't load who liked it."
+    "likersError": "We couldn't load who liked it.",
+    "close": "Close"
+  },
+  "likeLine": {
+    "one": "Liked by {{handle}}",
+    "many_one": "Liked by {{handle}} and 1 other",
+    "many_other": "Liked by {{handle}} and {{count}} others",
+    "you": "Liked by you",
+    "count_one": "{{count}} like",
+    "count_other": "{{count}} likes"
   }
 }

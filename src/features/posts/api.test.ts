@@ -176,6 +176,16 @@ describe('fetchFeedPage', () => {
     });
   });
 
+  it('porta chi nominare nella riga "Piace a" (top_liker), null se nessuno', async () => {
+    respondWith([
+      postRow({ top_liker: { user_id: 'u9', handle: 'gatto.blu' } }),
+      postRow({ post_id: 'p2', top_liker: null }),
+    ]);
+    const [first, second] = await fetchFeedPage();
+    expect(first?.topLiker).toEqual({ userId: 'u9', handle: 'gatto.blu' });
+    expect(second?.topLiker).toBeNull();
+  });
+
   it('accetta un post senza locale né testo', async () => {
     respondWith([postRow({ venue_name: null, night_date: null, caption: null, has_photo: false })]);
     const [post] = await fetchFeedPage();
@@ -217,7 +227,7 @@ describe('fetchPost', () => {
 describe('fetchPostLikers', () => {
   it('restituisce chi ha messo like (id, handle, quando)', async () => {
     respondWith([{ user_id: 'u2', handle: 'gatto.blu', liked_at: '2026-11-09T10:00:00Z' }]);
-    await expect(fetchPostLikers('p1')).resolves.toEqual([
+    await expect(fetchPostLikers('p1')).resolves.toMatchObject([
       { userId: 'u2', handle: 'gatto.blu', likedAt: '2026-11-09T10:00:00Z' },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_post_likers', {
@@ -333,7 +343,7 @@ describe('commenti', () => {
 
   it('fetchCommentLikers converte l’elenco di chi ha messo like', async () => {
     respondWith([{ user_id: 'u3', handle: 'orso.verde', created_at: '2026-11-09T12:00:00Z' }]);
-    await expect(fetchCommentLikers('c1')).resolves.toEqual([
+    await expect(fetchCommentLikers('c1')).resolves.toMatchObject([
       { userId: 'u3', handle: 'orso.verde', likedAt: '2026-11-09T12:00:00Z' },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_post_comment_likers', {

@@ -272,7 +272,7 @@ describe('like ai messaggi', () => {
 
   it('fetchChatMessageLikers converte l’elenco', async () => {
     respondWith([{ user_id: 'u9', handle: 'orso.verde', created_at: '2026-12-04T12:00:00Z' }]);
-    await expect(fetchChatMessageLikers('m1')).resolves.toEqual([
+    await expect(fetchChatMessageLikers('m1')).resolves.toMatchObject([
       { userId: 'u9', handle: 'orso.verde', likedAt: '2026-12-04T12:00:00Z' },
     ]);
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_chat_message_likers', {

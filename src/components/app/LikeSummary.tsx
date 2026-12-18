@@ -17,7 +17,7 @@ type Props = {
 };
 
 // The line under a comment or a chat message: a small avatar of the latest liker with a heart, and the count.
-// Tapping it opens the list of who liked.
+// Tapping or holding it opens the list of who liked.
 export function LikeSummary({ label, accessibilityLabel, topLiker, photo, onPress }: Props) {
   return (
     <Pressable
@@ -26,6 +26,8 @@ export function LikeSummary({ label, accessibilityLabel, topLiker, photo, onPres
       accessibilityLabel={accessibilityLabel}
       hitSlop={spacing.sm}
       onPress={onPress}
+      // A long press opens the same list, where whoever liked can be followed (Dec 2026, like Instagram).
+      onLongPress={onPress}
       style={styles.row}
     >
       <View style={styles.avatar}>

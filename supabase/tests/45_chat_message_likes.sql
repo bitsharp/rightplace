@@ -1,6 +1,6 @@
 begin;
 \ir helpers/setup.psql
-select plan(35);
+select plan(36);
 
 -- Prompt 27: likes on night-chat messages. Only members of a live room who see the author can like; who liked is
 -- shown only if the viewer can see that person in the room (chat rule, prompt 19); the block always wins.
@@ -78,6 +78,8 @@ select tests.authenticate_as(:'a');
 select is((select array_agg(handle order by created_at desc) from get_chat_message_likers(:'mb')), array['gatto.blu', 'lince.rosso'], 'liker: dal più recente, con handle');
 select is((select count(*)::int from get_chat_message_likers(:'mb', null, 1)), 1, 'liker: rispetta il limite');
 select is((select count(*)::int from get_chat_message_likers(:'mb', now() + interval '1 minute')), 2, 'liker: cursore p_before');
+select is((select (follow_state, is_me)::text from get_chat_message_likers(:'mb') where handle = 'gatto.blu'), '(none,f)',
+  'liker: porta il mio stato di follow verso la persona (per il tasto Segui)');
 reset role;
 
 -- RLS on the table (what Realtime evaluates): likes of people I can see in the room, on messages I can see

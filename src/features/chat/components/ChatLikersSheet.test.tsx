@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { setFakeRpc, fakeSupabase } from '@/test/fakeSupabase';
 import { createQueryWrapper } from '@/test/queryWrapper';
@@ -38,6 +38,39 @@ describe('ChatLikersSheet', () => {
       p_message_id: 'm1',
       p_limit: 100,
     });
+  });
+
+  it('da chi ha messo like posso chiedere di seguire, ma non sulla mia riga', async () => {
+    const person = { age_band: '25-34', gender: 'female', is_creator: false, follows_me: false };
+    setFakeRpc({
+      get_chat_message_likers: [
+        {
+          ...person,
+          user_id: 'u9',
+          handle: 'orso.verde',
+          created_at: '2026-12-04T22:30:00Z',
+          follow_state: 'none',
+          is_me: false,
+        },
+        {
+          ...person,
+          user_id: 'me',
+          handle: 'lince.rosso',
+          created_at: '2026-12-04T22:20:00Z',
+          follow_state: 'none',
+          is_me: true,
+        },
+      ],
+      request_follow: null,
+    });
+    const { Wrapper } = createQueryWrapper();
+    await render(<ChatLikersSheet message={message} onClose={jest.fn()} />, { wrapper: Wrapper });
+    const follow = await screen.findByRole('button', {
+      name: 'ui:follow.a11yRequest({"handle":"@orso.verde"})',
+    });
+    expect(screen.queryByRole('button', { name: /lince\.rosso/ })).toBeNull();
+    await fireEvent.press(follow);
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('request_follow', { p_user_id: 'u9' });
   });
 
   it('senza messaggio è chiuso e non chiede nulla', async () => {

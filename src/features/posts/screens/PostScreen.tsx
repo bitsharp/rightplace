@@ -12,6 +12,7 @@ import { CommentsSheet } from '../components/CommentsSheet';
 import { FeedPostItem } from '../components/FeedPostItem';
 import { PostActionsSheet } from '../components/PostActionsSheet';
 import { PostLikers } from '../components/PostLikers';
+import { PostLikersSheet } from '../components/PostLikersSheet';
 import { usePostScreen } from '../usePostScreen';
 
 type Props = {
@@ -47,6 +48,7 @@ export function PostScreen({ postId, openComments = false, highlightCommentId = 
             onLongPress={screen.openActions}
             onOpenPhoto={screen.viewer.open}
             onOpenAuthor={screen.openAuthor}
+            onOpenLikers={() => screen.setLikersOpen(true)}
           />
           {post.isMine ? (
             <PostLikers
@@ -68,6 +70,10 @@ export function PostScreen({ postId, openComments = false, highlightCommentId = 
         postId={screen.commentsOpen && post ? post.id : null}
         highlightId={highlightCommentId}
         onClose={() => screen.setCommentsOpen(false)}
+      />
+      <PostLikersSheet
+        post={screen.likersOpen ? post : null}
+        onClose={() => screen.setLikersOpen(false)}
       />
       <PostActionsSheet
         post={screen.actionsFor}

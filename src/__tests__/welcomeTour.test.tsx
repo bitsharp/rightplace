@@ -32,6 +32,7 @@ describe('benvenuto', () => {
     await screen.findByText(WHERE_TITLE);
     await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', NEXT));
+    await fireEvent.press(screen.getByRole('button', NEXT));
     await fireEvent.press(screen.getByRole('button', START));
     await waitFor(() => expect(screen).toHavePathname('/map'));
     expect(useTourStore.getState().welcomeSeen).toBe(true);
