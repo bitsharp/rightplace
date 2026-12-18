@@ -162,5 +162,12 @@
       "lime": "Lime",
       "bike": "Bici"
     }
+  },
+  "vibe": {
+    "label": "La serata su Vibe Events",
+    "open": "Apri su Vibe Events: {{title}}",
+    "cta": "Apri su Vibe Events",
+    "photo": "Foto della serata {{title}}",
+    "source": "Da vibeevents.it"
   }
 }

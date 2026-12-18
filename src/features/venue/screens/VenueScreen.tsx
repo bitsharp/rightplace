@@ -22,6 +22,8 @@ import { VenueTopBar } from '../components/VenueTopBar';
 import { VenueWebsite } from '../components/VenueWebsite';
 import { WhoIsGoing } from '../components/WhoIsGoing';
 import { useVenueScreen } from '../useVenueScreen';
+import { useVibeEvent } from '../vibe/useVibeEvent';
+import { VibeEventCard } from '../vibe/VibeEventCard';
 
 export function VenueScreen({ venueId }: { venueId: string }) {
   const { t } = useTranslation('venue');
@@ -98,6 +100,12 @@ function Bands({ screen }: { screen: Screen }) {
   ) : null;
 }
 
+// Miro, Dec 2026: the type of night and its photo from Vibe Events, behind a switch (see useVibeEvent).
+function VibeNight({ venueId, isSpot }: { venueId: string; isSpot: boolean }) {
+  const { data } = useVibeEvent(venueId, isSpot);
+  return <VibeEventCard event={data} />;
+}
+
 function VenueBody({ screen }: BodyProps) {
   const { venue } = screen;
   if (!venue) return null;
@@ -107,6 +115,7 @@ function VenueBody({ screen }: BodyProps) {
       <View style={[styles.pad, styles.body]}>
         <VenueHeader detail={venue} status={screen.status} distanceKm={screen.distanceKm} />
         <Bands screen={screen} />
+        <VibeNight venueId={venue.venueId} isSpot={screen.isSpot} />
         <FriendsStrip
           friends={screen.friends}
           urls={screen.avatarUrls}

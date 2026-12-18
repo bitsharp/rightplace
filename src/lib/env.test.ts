@@ -13,6 +13,7 @@ describe('parseEnv', () => {
       turnstileSiteKey: null,
       creatorEnabled: false,
       shareEnabled: false,
+      vibeEventsEnabled: false,
     });
   });
 
@@ -88,6 +89,18 @@ describe('parseEnv', () => {
   it('elenca tutte le variabili non valide in un solo errore', () => {
     expect(() => parseEnv({})).toThrow(
       /EXPO_PUBLIC_SUPABASE_URL[\s\S]*EXPO_PUBLIC_SUPABASE_ANON_KEY/,
+    );
+  });
+
+  it.each([
+    [undefined, false],
+    ['', false],
+    ['true', true],
+    ['1', true],
+    ['false', false],
+  ])('legge il flag Vibe Events %p come %p (spento di default)', (raw, expected) => {
+    expect(parseEnv({ ...validRaw, EXPO_PUBLIC_VIBE_EVENTS_ENABLED: raw }).vibeEventsEnabled).toBe(
+      expected,
     );
   });
 });
