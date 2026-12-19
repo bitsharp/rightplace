@@ -10,6 +10,8 @@ export type ExternalEventRow = {
   image_url: string | null;
   lat: number | null;
   lng: number | null;
+  // The actor leaves the coordinates empty unless it opens each event page: the city slug is always there.
+  city_slug: string | null;
 };
 
 type Item = Record<string, unknown>;
@@ -37,6 +39,12 @@ function imageOf(value: unknown): string | null {
   return link?.startsWith('https://') ? link : null;
 }
 
+const CITY_SLUG = /^[a-z0-9-]{1,60}$/;
+const citySlug = (value: unknown): string | null => {
+  const slug = text(value);
+  return slug !== null && CITY_SLUG.test(slug) ? slug : null;
+};
+
 function firstImage(item: Item): string | null {
   for (const field of IMAGE_FIELDS) {
     const image = imageOf(item[field]);
@@ -61,6 +69,7 @@ function toRow(item: Item): ExternalEventRow | null {
     image_url: firstImage(item),
     lat: num(venue.latitude),
     lng: num(venue.longitude),
+    city_slug: citySlug(venue.citySlug),
   };
 }
 
