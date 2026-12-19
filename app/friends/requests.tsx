@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 
-// rightplace://friends/requests (push and external links): the requests live in the Friends tab.
+// rightplace://friends/requests (push and external links): the requests live on the People screen (Dec 2026).
 export default function FriendRequestsLink() {
-  return <Redirect href="/friends" />;
+  return <Redirect href="/friends/people" />;
 }

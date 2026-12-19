@@ -8,7 +8,7 @@ type Target = {
 };
 
 // Where a row of "Novità" leads. A like opens the post (its author sees who liked it); a comment opens the post with
-// the comments sheet on that comment. Follow requests live inside the Friends tab.
+// the comments sheet on that comment. Follow requests live on the People screen.
 export function activityRoute(item: Target): string {
   switch (item.kind) {
     case 'like':
@@ -17,7 +17,7 @@ export function activityRoute(item: Target): string {
       if (!item.postId) return '/feed';
       return `/post/${item.postId}?comments=1${item.commentId ? `&comment=${item.commentId}` : ''}`;
     case 'follow_request':
-      return '/friends';
+      return '/friends/people';
     case 'follow_accepted':
       return `/u/${item.actorHandle}`;
   }

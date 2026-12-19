@@ -7,7 +7,7 @@ describe('routeForNotification', () => {
     ['rightplace://post/9f1c-22ab', '/post/9f1c-22ab'],
     ['rightplace://feed', '/feed'],
     ['rightplace://creator', '/creator'],
-    ['rightplace://friends/requests', '/friends'],
+    ['rightplace://friends/requests', '/friends/people'],
     ['rightplace://u/volpe.viola', '/u/volpe.viola'],
     ['rightplace://u/luca_97', '/u/luca_97'],
     ['rightplace://chat', '/chat'],

@@ -125,6 +125,8 @@ const READY_SCREENS = [
   { name: 'search' },
   { name: 'activity' },
   { name: 'friends/requests' },
+  { name: 'friends/people' },
+  { name: 'place/[id]' },
   { name: 'u/[handle]' },
   { name: 'connections/[handle]' },
   { name: 'profile/edit' },

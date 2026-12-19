@@ -1,57 +1,46 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useTabBarInset } from '@/components/app/tabBarInset';
-import { TopBar } from '@/components/app/TopBar';
-import { SearchField } from '@/components/ui/SearchField';
 import { Text } from '@/components/ui/Text';
 import { Toast } from '@/components/ui/Toast';
-import { TourAnchor } from '@/features/tour/components/TourAnchor';
-import { TourOverlay } from '@/features/tour/components/TourOverlay';
+import { BackHeader } from '@/features/profile/components/BackHeader';
 import { colors, spacing } from '@/theme/tokens';
 
 import type { Person } from '../api';
 import { ContactsSection } from '../components/ContactsSection';
 import { FollowingSection } from '../components/FollowingSection';
-import { PersonSheet, type PersonNotice } from '../components/PersonSheet';
+import { PeopleSearchField } from '../components/PeopleSearchField';
+import { PersonSheet } from '../components/PersonSheet';
 import { RequestsSection } from '../components/RequestsSection';
 import { SearchResults } from '../components/SearchResults';
 import { isSearchable } from '../domain/searchQuery';
 import { useFollowing } from '../hooks';
-import { useRefreshOnTabFocus } from '../useRefreshOnTabFocus';
 import { useFollowActions } from '../useFollowActions';
-import { useTopBar } from '@/features/posts/useTopBar';
+import { usePersonNotice } from '../usePersonNotice';
+import { useRefreshOnTabFocus } from '../useRefreshOnTabFocus';
 
-const NOTICE_MS = 4000;
-
-function useNotice() {
-  const [notice, setNotice] = useState<PersonNotice | null>(null);
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [notice]);
-  return [notice, setNotice] as const;
-}
-
-export function FriendsScreen() {
-  const topBar = useTopBar();
-  const inset = useTabBarInset();
+// Requests, people I follow and friends from contacts: the former Friends tab, opened from the venue grid (Dec 2026).
+export function PeopleScreen() {
   useRefreshOnTabFocus();
   const actions = useFollowActions();
   const [text, setText] = useState('');
   const [selected, setSelected] = useState<Person | null>(null);
-  const [notice, setNotice] = useNotice();
+  const [notice, setNotice] = usePersonNotice();
   const { t } = useTranslation('friends');
   return (
-    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right']}>
-      {/* Stories live in the Feed only (Miro, Dec 2026). */}
-      <TopBar {...topBar} stories={undefined} />
-      <SearchHeader text={text} onChangeText={setText} />
+    <SafeAreaView style={styles.screen} edges={['top', 'left', 'right', 'bottom']}>
+      <View style={styles.header}>
+        <BackHeader title={t('explore.people')} fallback="/friends" />
+        <PeopleSearchField text={text} onChangeText={setText} />
+        <Text variant="body13" color="textSecondary">
+          {t('hint')}
+        </Text>
+        <FollowingCount />
+      </View>
       <ScrollView
-        contentContainerStyle={[styles.content, { paddingBottom: inset }]}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
       >
@@ -65,40 +54,19 @@ export function FriendsScreen() {
           </>
         )}
       </ScrollView>
-      {notice ? (
-        <View style={{ marginBottom: inset }}>
-          <Toast tone="success" message={t(`person.${notice}`)} />
-        </View>
-      ) : null}
+      {notice ? <Toast tone="success" message={t(`person.${notice}`)} /> : null}
       <PersonSheet person={selected} onClose={() => setSelected(null)} onDone={setNotice} />
-      <TourOverlay screen="friends" />
     </SafeAreaView>
   );
 }
 
-type HeaderProps = { text: string; onChangeText: (text: string) => void };
-
-function SearchHeader({ text, onChangeText }: HeaderProps) {
+function FollowingCount() {
   const { t } = useTranslation('friends');
   const following = useFollowing();
   return (
-    <View style={styles.header}>
-      <TourAnchor id="friends.search">
-        <SearchField
-          label={t('searchLabel')}
-          prefix="handle"
-          placeholder={t('searchPlaceholder')}
-          value={text}
-          onChangeText={onChangeText}
-        />
-      </TourAnchor>
-      <Text variant="body13" color="textSecondary">
-        {t('hint')}
-      </Text>
-      <Text variant="label11" color="maybe">
-        {t('followingCount', { count: following.data?.length ?? 0 })}
-      </Text>
-    </View>
+    <Text variant="label11" color="maybe">
+      {t('followingCount', { count: following.data?.length ?? 0 })}
+    </Text>
   );
 }
 

@@ -51,7 +51,7 @@ export function useEventScreen(eventId: string) {
     event,
     venue,
     avatarUrls,
-    openFriends: () => router.push('/friends'),
+    openFriends: () => router.push('/friends/people'),
     openFriend,
     loadFailed: detail.isError,
     cancelled,

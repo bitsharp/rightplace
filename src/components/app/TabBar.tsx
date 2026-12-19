@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar, type AvatarPhoto } from '@/components/ui/Avatar';
-import { Icon } from '@/components/ui/Icon';
+import { Icon, type IconName } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { selectionFeedback } from '@/lib/haptics';
@@ -36,6 +36,15 @@ type Props = {
   onPost?: () => void;
   // The guided tour points at the "+" once posting is possible (after declaring a night).
   postHighlight?: boolean;
+};
+
+// The "friends" route now shows the venue grid (Dec 2026): it keeps its name (links, pushes) but not its icon.
+const TAB_ICONS: Record<TabName, IconName> = {
+  map: 'map',
+  friends: 'grid',
+  chat: 'chat',
+  feed: 'feed',
+  profile: 'profile',
 };
 
 const MAX_BADGE = 9;
@@ -74,7 +83,7 @@ function TabGlyph({ name, selected, me }: { name: TabName; selected: boolean; me
       </View>
     );
   }
-  return <Icon name={name} size={ICON_SIZE} color={selected ? 'primary' : 'text'} />;
+  return <Icon name={TAB_ICONS[name]} size={ICON_SIZE} color={selected ? 'primary' : 'text'} />;
 }
 
 type TabItemProps = {

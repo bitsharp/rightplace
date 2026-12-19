@@ -96,7 +96,7 @@ describe('ActivityScreen', () => {
     await fireEvent.press(
       screen.getByText('notifications:activity.items.follow_request({"handle":"@orso.grigio"})'),
     );
-    expect(mockPush).toHaveBeenCalledWith('/friends');
+    expect(mockPush).toHaveBeenCalledWith('/friends/people');
   });
 
   it('il tocco sull’@handle di chi ha messo like apre il suo profilo, la riga porta al post', async () => {

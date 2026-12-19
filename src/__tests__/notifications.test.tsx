@@ -76,9 +76,9 @@ describe('tap sulle notifiche', () => {
     ).toBeOnTheScreen();
   });
 
-  it('il link rightplace://friends/requests apre la tab Amici', async () => {
+  it('il link rightplace://friends/requests apre la schermata Persone con le richieste', async () => {
     await renderApp('ready', '/friends/requests');
-    expect(await screen.findByRole('tab', { name: /friends/, selected: true })).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'friends:explore.people' })).toBeOnTheScreen();
   });
 });
 

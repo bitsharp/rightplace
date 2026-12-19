@@ -62,5 +62,27 @@
     "followingTitle": "Followed by {{handle}}",
     "closed": "You can see this list only if you follow this person and they accepted your request.",
     "empty": "Nobody yet."
+  },
+  "explore": {
+    "people": "People",
+    "peopleHint": "Requests, people you follow and friends from contacts",
+    "requests_one": "{{count}} request",
+    "requests_other": "{{count}} requests",
+    "events": "NIGHTS AND EVENTS",
+    "sponsored": "SPONSORED",
+    "source": "FROM XCEED",
+    "eventA11y": "{{title}}, {{venue}}, {{date}}",
+    "venues": "PLACES",
+    "venuesHint": "Places with new posts come first. Inside you see public posts and those of people you follow.",
+    "tileA11y_zero": "{{venue}}",
+    "tileA11y_one": "{{venue}}, {{count}} new post",
+    "tileA11y_other": "{{venue}}, {{count}} new posts",
+    "empty": "No places in this city yet.",
+    "loadError": "We can't load the places. Try again shortly."
+  },
+  "venuePosts": {
+    "info": "Place info",
+    "empty": "No posts here yet. When someone you follow, or anyone with a public post, shares a night at this place, you'll see it here.",
+    "loadError": "We can't load the posts. Try again shortly."
   }
 }
