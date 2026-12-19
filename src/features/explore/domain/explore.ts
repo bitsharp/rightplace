@@ -42,3 +42,10 @@ export function exploreEvents(creator: CreatorEvent[], external: ExternalEvent[]
     ...external.map((event): ExploreEvent => ({ kind: 'external', id: event.eventId, event })),
   ];
 }
+
+// A venue with no photo gets one of the stock night photos: chosen from its id, so it never changes between visits.
+export function placeholderIndex(venueId: string, count: number): number {
+  let hash = 0;
+  for (const char of venueId) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return hash % count;
+}

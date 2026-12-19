@@ -22,7 +22,8 @@ export function BackHeader({ title, fallback = '/profile' }: Props) {
       >
         <Icon name="chevronLeft" />
       </Pressable>
-      <Text accessibilityRole="header" variant="display17">
+      {/* One line: a long venue name must not run under a button on the right of the header. */}
+      <Text accessibilityRole="header" variant="display17" numberOfLines={1} style={styles.title}>
         {title}
       </Text>
     </View>
@@ -31,6 +32,7 @@ export function BackHeader({ title, fallback = '/profile' }: Props) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  title: { flexShrink: 1 },
   button: {
     width: heights.minTapTarget,
     height: heights.minTapTarget,

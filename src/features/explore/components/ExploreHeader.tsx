@@ -26,9 +26,6 @@ export function ExploreHeader({ events, onOpenEvent, onOpenPeople }: Props) {
       {events.length > 0 ? <EventStrip events={events} onOpen={onOpenEvent} /> : null}
       <View style={styles.padded}>
         <MonoLabel tone="maybe">{t('explore.venues')}</MonoLabel>
-        <Text variant="body13" color="textSecondary">
-          {t('explore.venuesHint')}
-        </Text>
       </View>
     </View>
   );
