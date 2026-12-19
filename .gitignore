@@ -50,3 +50,6 @@ design/.sync-version
 
 # Firebase: arriva dalla variabile file EAS GOOGLE_SERVICES_JSON
 google-services.json
+
+# Chiavi e credenziali locali (Firebase admin, ecc.): mai nel repository
+secrets/

@@ -389,6 +389,11 @@ verify_jwt = false
 [functions.send-push]
 verify_jwt = false
 
+# external-events-apify is called by an Apify webhook, which has no user JWT: its only credential is the
+# x-events-key header (secret EXTERNAL_EVENTS_KEY). The release workflow deploys with this file, so the flag lives here.
+[functions.external-events-apify]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 # Supported request policies: `oneshot`, `per_worker`.
