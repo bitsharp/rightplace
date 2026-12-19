@@ -1,4 +1,4 @@
-import { exploreEvents, newBadge, tileCover } from './explore';
+import { exploreEvents, newBadge, placeholderIndex, tileCover } from './explore';
 import type { ExternalEvent, VenueTile } from './types';
 
 const tile = (overrides: Partial<VenueTile> = {}): VenueTile => ({
@@ -63,5 +63,15 @@ describe('exploreEvents', () => {
       'sponsored:c2',
       'external:x1',
     ]);
+  });
+});
+
+describe('placeholderIndex', () => {
+  it('sceglie sempre la stessa foto per lo stesso locale, tra quelle disponibili', () => {
+    expect(placeholderIndex('arena', 9)).toBe(placeholderIndex('arena', 9));
+    const picks = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((id) => placeholderIndex(id, 9));
+    picks.forEach((pick) => expect(pick).toBeGreaterThanOrEqual(0));
+    picks.forEach((pick) => expect(pick).toBeLessThan(9));
+    expect(new Set(picks).size).toBeGreaterThan(1);
   });
 });

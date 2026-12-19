@@ -99,6 +99,19 @@ describe('tab Locali: griglia stile Instagram', () => {
     expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_venue_feed_grid', { p_city_slug: 'milano' });
   });
 
+  it('la sezione si chiama Feed, senza la spiegazione sotto', async () => {
+    seed();
+    await renderApp('ready', '/friends');
+    expect(await screen.findByText('friends:explore.venues')).toBeOnTheScreen();
+    expect(screen.queryByText('friends:explore.venuesHint')).toBeNull();
+  });
+
+  it('un locale senza foto mostra una foto di serata, mai un riquadro vuoto', async () => {
+    seed();
+    await renderApp('ready', '/friends');
+    expect(await screen.findAllByTestId('venue-tile-placeholder')).toHaveLength(2);
+  });
+
   it('aprendo un locale scorro i suoi post e il locale risulta visto', async () => {
     seed();
     await renderApp('ready', '/friends');
@@ -107,7 +120,9 @@ describe('tab Locali: griglia stile Instagram', () => {
         name: 'friends:explore.tileA11y({"venue":"Arena Club","count":2})',
       }),
     );
-    expect(await screen.findByRole('header', { name: 'Arena Club' })).toBeOnTheScreen();
+    const title = await screen.findByRole('header', { name: 'Arena Club' });
+    // a long name is cut on one line instead of running under "Info locale"
+    expect(title).toHaveProp('numberOfLines', 1);
     expect(await screen.findByText('Che serata')).toBeOnTheScreen();
     await waitFor(() =>
       expect(rpcCalls('mark_venue_feed_seen')[0]?.[1]).toEqual({ p_venue_id: 'arena' }),

@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -5,8 +6,21 @@ import { PhotoFrame } from '@/components/app/PhotoFrame';
 import { Text } from '@/components/ui/Text';
 import { colors, radius, spacing } from '@/theme/tokens';
 
-import { newBadge } from '../domain/explore';
+import { newBadge, placeholderIndex } from '../domain/explore';
 import type { VenueTile } from '../domain/types';
+
+// Stock night photos (from Luca's mock-up, Dec 2026) for venues with no post photo and no cover of their own.
+const NIGHT_PHOTOS = [
+  require('../../../../assets/images/nights/night-1.webp'),
+  require('../../../../assets/images/nights/night-2.webp'),
+  require('../../../../assets/images/nights/night-3.webp'),
+  require('../../../../assets/images/nights/night-4.webp'),
+  require('../../../../assets/images/nights/night-5.webp'),
+  require('../../../../assets/images/nights/night-6.webp'),
+  require('../../../../assets/images/nights/night-7.webp'),
+  require('../../../../assets/images/nights/night-8.webp'),
+  require('../../../../assets/images/nights/night-9.webp'),
+] as number[];
 
 type Props = {
   tile: VenueTile;
@@ -16,7 +30,7 @@ type Props = {
 };
 
 // One square of the grid: the newest photo of the place (or its own cover), its name, and how many posts I have not
-// seen yet. A place with nothing to show still has its square: every venue is always there.
+// seen yet. A place with nothing to show still has its square, with a stock night photo: every venue is always there.
 export function VenueTileView({ tile, size, coverUri, onOpen }: Props) {
   const { t } = useTranslation('friends');
   const badge = newBadge(tile.newCount);
@@ -30,7 +44,13 @@ export function VenueTileView({ tile, size, coverUri, onOpen }: Props) {
       {coverUri ? (
         <PhotoFrame height={size} uri={coverUri} cacheKey={tile.coverPostId ?? undefined} />
       ) : (
-        <View testID="venue-tile-empty" style={[styles.empty, { width: size, height: size }]} />
+        <Image
+          testID="venue-tile-placeholder"
+          source={NIGHT_PHOTOS[placeholderIndex(tile.venueId, NIGHT_PHOTOS.length)]}
+          contentFit="cover"
+          accessible={false}
+          style={[styles.empty, { width: size, height: size }]}
+        />
       )}
       <View style={styles.caption}>
         <Text variant="body12" numberOfLines={2} style={styles.name}>
@@ -49,7 +69,7 @@ export function VenueTileView({ tile, size, coverUri, onOpen }: Props) {
 }
 
 const styles = StyleSheet.create({
-  empty: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  empty: { backgroundColor: colors.surface },
   caption: {
     position: 'absolute',
     left: 0,
