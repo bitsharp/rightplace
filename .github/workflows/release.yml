@@ -74,7 +74,8 @@ jobs:
 
       - name: Servono dipendenze native nuove?
         id: native
-        run: echo "changed=$(node scripts/ci/native-changed.mjs '${{ steps.range.outputs.before }}' "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+        # Se lo script fallisce si assume "nativo": nel dubbio niente update OTA.
+        run: echo "changed=$(node scripts/ci/native-changed.mjs '${{ steps.range.outputs.before }}' "$GITHUB_SHA" || echo true)" >> "$GITHUB_OUTPUT"
 
       - uses: expo/expo-github-action@v8
         with:
