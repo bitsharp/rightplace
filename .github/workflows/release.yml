@@ -68,7 +68,9 @@ jobs:
 
       - name: Edge Function cambiate
         run: |
-          for fn in $(scripts/ci/changed-functions.sh "${{ steps.range.outputs.before }}" "$GITHUB_SHA"); do
+          # Prima l'elenco, poi il ciclo: se lo script fallisce il passo deve diventare rosso.
+          functions="$(bash scripts/ci/changed-functions.sh "${{ steps.range.outputs.before }}" "$GITHUB_SHA")"
+          for fn in $functions; do
             supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
           done
 
