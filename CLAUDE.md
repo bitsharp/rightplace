@@ -74,7 +74,7 @@ App mobile (iOS + Android) per scoprire **dove va la gente stasera**. L'utente d
 - Testo `#F2F1F8`, secondario `#A3A1B8`. Genere nelle barre: donne `#F2B1CB`, uomini `#86B6E3`.
 - Label maiuscole in Space Mono 10–12 px con letter-spacing 1.2–1.5 (es. `SPONSORIZZATA`, `SOLO CHI HA DICHIARATO`).
 - Radius: card 16–18, bottoni 14–16, segmented 12 (interno 9), pill 999. Bottone primario alto 56, tap target ≥ 44.
-- Tab bar: Mappa · Locali · + · Feed · Profilo. Dal 19/12/2026 la tab ex "Amici" (route `friends`) è una griglia di locali stile Instagram Esplora: tutti i locali della città, prima quelli con post nuovi; dentro, i post pubblici e quelli di chi segui (`get_venue_feed_grid`, `get_venue_posts`). Richieste, seguiti e contatti sono in "Persone" (`/friends/people`). TopBar: "+" (solo dopo dichiarazione), handle, campanella, storie.
+- Tab bar: Mappa · Locali · + · Feed · Profilo. Dal 19/12/2026 la tab ex "Amici" (route `friends`, icona lente) è una griglia di locali stile Instagram Esplora: tutti i locali della città, prima quelli con post nuovi; dentro, i post pubblici e quelli di chi segui (`get_venue_feed_grid`, `get_venue_posts`). Richieste, seguiti e contatti sono in "Persone" (`/friends/people`). TopBar: "+" (solo dopo dichiarazione), handle, campanella, storie.
 - Haptics su dichiarazione, follow, like, invio messaggio.
 
 ## Expo / EAS: progetto e credenziali

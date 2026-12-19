@@ -38,10 +38,10 @@ type Props = {
   postHighlight?: boolean;
 };
 
-// The "friends" route now shows the venue grid (Dec 2026): it keeps its name (links, pushes) but not its icon.
-const TAB_ICONS: Record<TabName, IconName> = {
+// The "friends" route now shows the venue grid (Dec 2026): it keeps its name (links, pushes); its icon is a magnifier, like Instagram Explore.
+export const TAB_ICONS: Record<TabName, IconName> = {
   map: 'map',
-  friends: 'grid',
+  friends: 'search',
   chat: 'chat',
   feed: 'feed',
   profile: 'profile',
