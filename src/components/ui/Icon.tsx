@@ -18,6 +18,13 @@ const GLYPHS = {
     <Path key="q" d="M17 5.5a3 3 0 0 1 0 5.5M21.5 19c0-2.5-1.5-4.3-3.5-5" />,
   ],
   chat: [<Path key="p" d="M4 5h16v11H9l-5 4z" />],
+  // The venue grid (former Friends tab, Dec 2026): nine squares, Instagram Explore style.
+  grid: [
+    <Rect key="a" x="3.5" y="3.5" width="7" height="7" rx="1.5" />,
+    <Rect key="b" x="13.5" y="3.5" width="7" height="7" rx="1.5" />,
+    <Rect key="c" x="3.5" y="13.5" width="7" height="7" rx="1.5" />,
+    <Rect key="d" x="13.5" y="13.5" width="7" height="7" rx="1.5" />,
+  ],
   feed: [
     <Rect key="r" x="3" y="3" width="18" height="18" rx="3" />,
     <Circle key="c" cx="9" cy="9" r="1.5" />,

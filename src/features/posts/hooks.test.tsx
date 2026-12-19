@@ -19,7 +19,14 @@ import {
   useToggleLike,
   useUserPosts,
 } from './hooks';
-import { FEED_KEY, STORIES_KEY, storyPostsKey, USER_POSTS_ROOT_KEY, userPostsKey } from './keys';
+import {
+  FEED_KEY,
+  STORIES_KEY,
+  storyPostsKey,
+  USER_POSTS_ROOT_KEY,
+  userPostsKey,
+  venuePostsKey,
+} from './keys';
 
 jest.mock('expo-router', () => ({ useIsFocused: jest.fn(() => true) }));
 jest.mock('@/lib/photos/photos', () => ({ uploadPhoto: jest.fn(async () => 'me/x.jpg') }));
@@ -250,6 +257,27 @@ describe('useToggleLike', () => {
     expect(client.getQueryData<FeedPost[]>(storyPostsKey('u1'))?.[0]).toMatchObject({
       likeCount: 2,
     });
+  });
+});
+
+describe('useToggleLike nei post di un locale', () => {
+  it('aggiorna il like anche nella lista dei post del locale', async () => {
+    fakeSupabase.rpc.mockResolvedValueOnce({
+      data: [{ like_count: 7, liked_by_me: true }],
+      error: null,
+    });
+    const { Wrapper, client } = createQueryWrapper();
+    client.setQueryData<InfiniteData<FeedPost[], unknown>>(venuePostsKey('v1'), {
+      pages: [[post('p1')]],
+      pageParams: [undefined],
+    });
+    const { result } = await renderHook(() => useToggleLike(), { wrapper: Wrapper });
+    await act(async () => result.current.mutate({ postId: 'p1', liked: true }));
+    await waitFor(() =>
+      expect(
+        client.getQueryData<InfiniteData<FeedPost[]>>(venuePostsKey('v1'))?.pages[0]?.[0],
+      ).toMatchObject({ likedByMe: true, likeCount: 7 }),
+    );
   });
 });
 

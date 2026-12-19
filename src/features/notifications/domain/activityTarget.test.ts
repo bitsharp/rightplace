@@ -23,7 +23,9 @@ describe('activityRoute', () => {
   });
 
   it('le richieste portano alle richieste (nella tab Amici)', () => {
-    expect(activityRoute({ ...base, kind: 'follow_request', postId: null })).toBe('/friends');
+    expect(activityRoute({ ...base, kind: 'follow_request', postId: null })).toBe(
+      '/friends/people',
+    );
   });
 
   it('una richiesta accettata porta al profilo di chi ha accettato', () => {

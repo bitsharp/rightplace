@@ -2,7 +2,7 @@
   "appName": "RightPlace",
   "tabs": {
     "map": "Map",
-    "friends": "Friends",
+    "friends": "Places",
     "chat": "Chat",
     "feed": "Feed",
     "profile": "Profile",

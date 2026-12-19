@@ -8,8 +8,8 @@ const STATIC_ROUTES: Record<string, string> = {
   'post/new': '/post/new',
   feed: '/feed',
   creator: '/creator',
-  // follow requests live inside the Friends tab
-  'friends/requests': '/friends',
+  // follow requests live on the People screen (opened from the venue grid)
+  'friends/requests': '/friends/people',
   chat: '/chat',
   map: '/map',
   // the support inbox: the route itself redirects anyone who is not support

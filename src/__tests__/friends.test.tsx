@@ -40,7 +40,7 @@ async function search(text: string) {
 describe('amici: cerca e richiedi di seguire', () => {
   it('cerco "volpe": risultato con handle e fascia, nessun locale', async () => {
     seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('volpe');
     expect(await screen.findByText('@volpe.viola')).toBeOnTheScreen();
     expect(screen.queryByText('@gatto.blu')).toBeNull();
@@ -51,14 +51,14 @@ describe('amici: cerca e richiedi di seguire', () => {
 
   it('mostra il suggerimento sul perché seguire e il contatore dei seguiti', async () => {
     seedFriendsBackend({ users: USERS, accepted: ['u-gatto'] });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     expect(await screen.findByText('friends:hint')).toBeOnTheScreen();
     expect(await screen.findByText('friends:followingCount({"count":1})')).toBeOnTheScreen();
   });
 
   it('Richiedi → "Richiesta inviata"; il tap successivo ritira la richiesta', async () => {
     seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('volpe');
     await fireEvent.press(await requestButton('volpe.viola'));
     expect(await screen.findByText('ui:follow.requested')).toBeOnTheScreen();
@@ -74,7 +74,7 @@ describe('amici: cerca e richiedi di seguire', () => {
 
   it('con follow accettato compare "Stasera: <locale>" e non prima', async () => {
     seedFriendsBackend({ users: USERS, accepted: ['u-volpe'] });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('volpe');
     expect(await screen.findByText('friends:tonight({"venue":"Arena Club"})')).toBeOnTheScreen();
     expect(screen.getByText('ui:follow.following')).toBeOnTheScreen();
@@ -82,14 +82,14 @@ describe('amici: cerca e richiedi di seguire', () => {
 
   it('nessun risultato: messaggio dedicato', async () => {
     seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('zzz');
     expect(await screen.findByText('friends:noResults')).toBeOnTheScreen();
   });
 
   it('chi mi segue e io non seguo mostra "Ti segue"', async () => {
     seedFriendsBackend({ users: USERS, followers: ['u-gatto'] });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('gatto');
     expect(await screen.findByText('ui:follow.followsYou')).toBeOnTheScreen();
   });
@@ -99,11 +99,13 @@ describe('amici: richieste ricevute', () => {
   it('mostra le richieste con il badge sulla tab; Accetta lascia la riga con "Segui anche tu" e scala il badge', async () => {
     const backend = seedFriendsBackend({ users: USERS, requests: ['u-gatto', 'u-lupo'] });
     await renderApp('ready', '/friends');
-    expect(await screen.findByText('friends:requests.title')).toBeOnTheScreen();
     expect(await screen.findByTestId('tab-badge-friends')).toHaveProp(
       'accessibilityLabel',
       'common:tabBadge({"count":2})',
     );
+    expect(await screen.findByText('friends:explore.requests({"count":2})')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('link', { name: /friends:explore\.people/ }));
+    expect(await screen.findByText('friends:requests.title')).toBeOnTheScreen();
     await fireEvent.press(
       screen.getByRole('button', { name: 'friends:requests.a11yAccept({"handle":"@gatto.blu"})' }),
     );
@@ -112,6 +114,7 @@ describe('amici: richieste ricevute', () => {
     expect(screen.getByText('ui:follow.followBack')).toBeOnTheScreen();
     expect(rpcCalls('accept_follow')[0]?.[1]).toEqual({ p_follower_id: 'u-gatto' });
     expect(backend.followers.has('u-gatto')).toBe(true);
+    await fireEvent.press(screen.getByRole('button', { name: 'profile:lists.back' }));
     await waitFor(() =>
       expect(screen.getByTestId('tab-badge-friends')).toHaveProp(
         'accessibilityLabel',
@@ -122,7 +125,7 @@ describe('amici: richieste ricevute', () => {
 
   it('Rifiuta toglie la riga e chiama decline_follow', async () => {
     seedFriendsBackend({ users: USERS, requests: ['u-lupo'] });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await fireEvent.press(
       await screen.findByRole('button', {
         name: 'friends:requests.a11yDecline({"handle":"@lupo.verde"})',
@@ -137,7 +140,7 @@ describe('amici: richieste ricevute', () => {
 describe('amici: seguiti, blocco e segnalazione', () => {
   it('senza ricerca elenca i seguiti con dove vanno stasera', async () => {
     seedFriendsBackend({ users: USERS, accepted: ['u-volpe'] });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     expect(await screen.findByText('friends:following.title')).toBeOnTheScreen();
     expect(await screen.findByText('@volpe.viola')).toBeOnTheScreen();
     expect(screen.getByText('friends:tonight({"venue":"Arena Club"})')).toBeOnTheScreen();
@@ -145,7 +148,7 @@ describe('amici: seguiti, blocco e segnalazione', () => {
 
   it('il tap lungo apre il menu: Blocca con conferma e la persona sparisce', async () => {
     const backend = seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('gatto');
     await fireEvent(await screen.findByText('@gatto.blu'), 'longPress');
     await fireEvent.press(await screen.findByRole('button', { name: 'friends:person.block' }));
@@ -161,7 +164,7 @@ describe('amici: seguiti, blocco e segnalazione', () => {
 
   it('Segnala invia la segnalazione e conferma con un messaggio', async () => {
     const backend = seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await search('lupo');
     await fireEvent(await screen.findByText('@lupo.verde'), 'longPress');
     await fireEvent.press(await screen.findByRole('button', { name: 'friends:person.report' }));
@@ -195,7 +198,7 @@ describe('amici: suggeriti dai contatti', () => {
 
   it('senza opt-in contatti la sezione non esiste e il permesso non viene chiesto', async () => {
     seedFriendsBackend({ users: USERS });
-    await renderApp('ready', '/friends');
+    await renderApp('ready', '/friends/people');
     await screen.findByText('friends:hint');
     expect(screen.queryByText('friends:contacts.cta')).toBeNull();
     expect(Contacts.requestPermissionsAsync).not.toHaveBeenCalled();
@@ -204,7 +207,7 @@ describe('amici: suggeriti dai contatti', () => {
   it('con opt-in, il bottone chiede il permesso e mostra i match con "dalla tua rubrica"', async () => {
     seedFriendsBackend({ users: USERS, contactMatches: ['u-lupo'] });
     grant();
-    await renderApp('ready', '/friends', { contacts_opt_in: true });
+    await renderApp('ready', '/friends/people', { contacts_opt_in: true });
     expect(Contacts.requestPermissionsAsync).not.toHaveBeenCalled();
     await fireEvent.press(await screen.findByRole('button', { name: 'friends:contacts.cta' }));
     expect(await screen.findByText('@lupo.verde')).toBeOnTheScreen();
@@ -222,7 +225,7 @@ describe('amici: suggeriti dai contatti', () => {
       canAskAgain: false,
       expires: 'never',
     });
-    await renderApp('ready', '/friends', { contacts_opt_in: true });
+    await renderApp('ready', '/friends/people', { contacts_opt_in: true });
     await fireEvent.press(await screen.findByRole('button', { name: 'friends:contacts.cta' }));
     expect(await screen.findByText('friends:contacts.denied')).toBeOnTheScreen();
     expect(rpcCalls('match_contacts')).toHaveLength(0);
@@ -254,15 +257,22 @@ describe('profilo pubblico da link', () => {
   });
 });
 
-describe('amici: dati aggiornati quando si riapre la tab', () => {
-  it('A invia la richiesta, B accetta: riaprendo la tab Amici A vede B tra i seguiti', async () => {
+describe('amici: dati aggiornati quando si riapre la schermata Persone', () => {
+  const reopenPeople = async () => {
+    await fireEvent.press(screen.getByRole('button', { name: 'profile:lists.back' }));
+    await fireEvent.press(await screen.findByRole('tab', { name: 'common:tabs.map' }));
+    await fireEvent.press(await screen.findByRole('tab', { name: /common:tabs\.friends/ }));
+    await fireEvent.press(await screen.findByRole('link', { name: /friends:explore\.people/ }));
+  };
+
+  it('A invia la richiesta, B accetta: riaprendo Persone A vede B tra i seguiti', async () => {
     const world = seedFriendsBackend({ users: USERS });
     await renderApp('ready', '/friends');
+    await fireEvent.press(await screen.findByRole('link', { name: /friends:explore\.people/ }));
     expect(await screen.findByText('friends:followingCount({"count":0})')).toBeOnTheScreen();
 
     world.follow.set('u-gatto', 'accepted'); // B accepts on his own phone
-    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.map' }));
-    await fireEvent.press(await screen.findByRole('tab', { name: 'common:tabs.friends' }));
+    await reopenPeople();
 
     expect(await screen.findByText('friends:followingCount({"count":1})')).toBeOnTheScreen();
   });
@@ -270,12 +280,13 @@ describe('amici: dati aggiornati quando si riapre la tab', () => {
   it('riaprendo la tab ricarica anche le richieste ricevute', async () => {
     const world = seedFriendsBackend({ users: USERS });
     await renderApp('ready', '/friends');
+    await waitFor(() => expect(rpcCalls('count_follow_requests').length).toBeGreaterThan(0));
+    await fireEvent.press(await screen.findByRole('link', { name: /friends:explore\.people/ }));
     await waitFor(() => expect(rpcCalls('get_follow_requests').length).toBeGreaterThan(0));
     const before = rpcCalls('get_follow_requests').length;
 
     world.requests.add('u-lupo');
-    await fireEvent.press(screen.getByRole('tab', { name: 'common:tabs.map' }));
-    await fireEvent.press(await screen.findByRole('tab', { name: 'common:tabs.friends' }));
+    await reopenPeople();
 
     await waitFor(() => expect(rpcCalls('get_follow_requests').length).toBeGreaterThan(before));
   });

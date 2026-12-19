@@ -13,3 +13,5 @@ export const postKey = (postId: string) => [...POST_ROOT_KEY, postId] as const;
 export const postLikersKey = (postId: string) => ['postLikers', postId] as const;
 export const commentLikersKey = (commentId: string) => ['commentLikers', commentId] as const;
 export const postTagsKey = (postIds: string[]) => ['postTags', ...postIds] as const;
+export const VENUE_POSTS_ROOT_KEY = ['venuePosts'] as const;
+export const venuePostsKey = (venueId: string) => [...VENUE_POSTS_ROOT_KEY, venueId] as const;

@@ -10,13 +10,19 @@ import { useFeed, usePostPhotoUrls, useToggleLike } from './hooks';
 import type { PostNotice } from './components/PostActionsSheet';
 import type { FeedPost } from './domain/types';
 
+type PostList = ReturnType<typeof useFeed>;
+
 const NOTICE_MS = 3000;
 
 // Everything the feed screen needs: the paged list, signed photo URLs, likes and the sheets.
 export function useFeedScreen() {
+  return usePostListScreen(useFeed());
+}
+
+// The same for any paged list of posts (the feed, the posts of a venue).
+export function usePostListScreen(feed: PostList) {
   const router = useRouter();
   const openProfile = useOpenProfile();
-  const feed = useFeed();
   const toggleLike = useToggleLike();
   const [commentsFor, setCommentsFor] = useState<string | null>(null);
   const [actionsFor, setActionsFor] = useState<FeedPost | null>(null);
@@ -52,6 +58,6 @@ export function useFeedScreen() {
     setNotice,
     toggleLike: (post: FeedPost) => toggleLike.mutate({ postId: post.id, liked: !post.likedByMe }),
     openAuthor: (post: FeedPost) => openProfile({ handle: post.authorHandle, isMine: post.isMine }),
-    followMore: () => router.push('/friends'),
+    followMore: () => router.push('/friends/people'),
   };
 }

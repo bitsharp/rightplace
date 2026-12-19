@@ -101,7 +101,7 @@ export function useVenueScreen(venueId: string) {
     status: venue ? venueOpenStatus(venue.openingHours, new Date(), venue.timezone) : null,
     distanceKm: venue && you ? roundedDistanceKm(you, venue) : null,
     // The existing friends list (tab): where "Vedi tutti" goes.
-    openFriends: () => router.push('/friends'),
+    openFriends: () => router.push('/friends/people'),
     declaration,
     chatStatus: chatStatusOf(chatRoom !== undefined, declaration, chatRooms.isFetching),
     openChat: () =>

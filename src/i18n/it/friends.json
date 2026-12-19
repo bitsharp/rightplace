@@ -62,5 +62,27 @@
     "followingTitle": "Seguiti da {{handle}}",
     "closed": "Questa lista si vede solo se segui questa persona e ha accettato la tua richiesta.",
     "empty": "Nessuno, per ora."
+  },
+  "explore": {
+    "people": "Persone",
+    "peopleHint": "Richieste, chi segui e amici dai contatti",
+    "requests_one": "{{count}} richiesta",
+    "requests_other": "{{count}} richieste",
+    "events": "EVENTI E SERATE",
+    "sponsored": "SPONSORIZZATA",
+    "source": "DA XCEED",
+    "eventA11y": "{{title}}, {{venue}}, {{date}}",
+    "venues": "LOCALI",
+    "venuesHint": "Prima i locali con post nuovi. Dentro vedi i post pubblici e quelli di chi segui.",
+    "tileA11y_zero": "{{venue}}",
+    "tileA11y_one": "{{venue}}, {{count}} post nuovo",
+    "tileA11y_other": "{{venue}}, {{count}} post nuovi",
+    "empty": "Nessun locale in questa città per ora.",
+    "loadError": "Non riusciamo a caricare i locali. Riprova tra poco."
+  },
+  "venuePosts": {
+    "info": "Info locale",
+    "empty": "Ancora nessun post qui. Quando chi segui, o qualcuno con un post pubblico, racconta una serata in questo locale, lo vedi qui.",
+    "loadError": "Non riusciamo a caricare i post. Riprova tra poco."
   }
 }
