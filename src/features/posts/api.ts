@@ -87,6 +87,10 @@ function toPost(row: z.infer<typeof postSchema>): FeedPost {
   };
 }
 
+// Every list RPC of posts (feed, profile, venue) returns the same row shape.
+export const parsePosts = (data: unknown): FeedPost[] =>
+  z.array(postSchema).parse(data).map(toPost);
+
 function firstRow<T>(rows: T[]): T {
   const [row] = rows;
   if (!row) throw new RpcError('UNKNOWN');
