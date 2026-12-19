@@ -7,7 +7,7 @@ import { colors, heights, radius, spacing } from '@/theme/tokens';
 import { AnchorRegistryContext, createAnchorRegistry } from '@/features/tour/anchorRegistry';
 import { mockMeasureInWindow, resetMeasureInWindow } from '@/test/measure';
 
-import { BAR_TABS, TAB_NAMES, TabBar } from './TabBar';
+import { BAR_TABS, TAB_ICONS, TAB_NAMES, TabBar } from './TabBar';
 import { tabBarBottom } from './tabBarInset';
 
 const me = { initial: 'l' };
@@ -15,6 +15,10 @@ const me = { initial: 'l' };
 const HIDDEN = { includeHiddenElements: true } as const;
 
 describe('TabBar flottante', () => {
+  it('la tab dei locali ha la lente, come Esplora di Instagram', () => {
+    expect(TAB_ICONS.friends).toBe('search');
+  });
+
   it('ha 4 voci in ordine, solo icone: la chat è salita nella barra in alto (Miro, dic 2026)', async () => {
     await render(<TabBar active="map" onSelect={jest.fn()} me={me} />);
     expect(BAR_TABS).toEqual(['map', 'friends', 'feed', 'profile']);
