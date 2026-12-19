@@ -321,3 +321,50 @@ describe('CommentsSheet: emoji', () => {
     expect(screen.getByTestId('comment-text')).toHaveTextContent('👨‍👩‍👧 🇮🇹 ❤️ www.example.com🔥 😂');
   });
 });
+
+describe('CommentsSheet: tag @ di chi mi segue', () => {
+  const follower = (handle: string, userId: string) => ({
+    user_id: userId,
+    handle,
+    age_band: '25-34',
+    gender: 'female',
+    is_creator: false,
+    i_follow: false,
+    followed_at: '2026-12-01T10:00:00Z',
+  });
+
+  beforeEach(() => {
+    setFakeRpc({
+      get_post_comments: [],
+      get_followers: [follower('lince.rosso', 'u5'), follower('lupo.nero', 'u6')],
+    });
+  });
+
+  it('scrivendo @ suggerisce chi mi segue, filtrato da quello che scrivo', async () => {
+    await open();
+    const input = await screen.findByLabelText('feed:comments.placeholder');
+    await fireEvent.changeText(input, 'ciao @li');
+    expect(await screen.findByRole('button', { name: '@lince.rosso' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: '@lupo.nero' })).toBeNull();
+    expect(screen.getByText('feed:comments.mentionHint')).toBeOnTheScreen();
+  });
+
+  it('toccando un suggerimento il @tag entra nel commento e si invia', async () => {
+    await open();
+    const input = await screen.findByLabelText('feed:comments.placeholder');
+    await fireEvent.changeText(input, 'ciao @li');
+    await fireEvent.press(await screen.findByRole('button', { name: '@lince.rosso' }));
+    expect(input).toHaveDisplayValue('ciao @lince.rosso ');
+    expect(screen.queryByRole('button', { name: '@lince.rosso' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'feed:comments.send' }));
+    await waitFor(() => expect(rpcCalls('add_post_comment')).toHaveLength(1));
+    expect(rpcCalls('add_post_comment')[0]?.[1]).toMatchObject({ p_text: 'ciao @lince.rosso' });
+  });
+
+  it('senza @ non mostra suggerimenti', async () => {
+    await open();
+    const input = await screen.findByLabelText('feed:comments.placeholder');
+    await fireEvent.changeText(input, 'ciao li');
+    expect(screen.queryByText('feed:comments.mentionHint')).toBeNull();
+  });
+});

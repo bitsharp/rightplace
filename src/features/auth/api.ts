@@ -4,7 +4,7 @@ import { logLogin } from '@/features/usage/api';
 import { TERMS_VERSION } from '@/features/legal/termsVersion';
 import type { Language } from '@/i18n/domain/pickLanguage';
 import { authCallbackUrl } from '@/lib/deepLinks';
-import { supabase } from '@/lib/supabase';
+import { clearStoredSession, supabase } from '@/lib/supabase';
 
 import { toAuthErrorCode, type AuthErrorCode } from './domain/authErrors';
 
@@ -64,10 +64,28 @@ export function signIn({ email, password, captchaToken }: Credentials) {
   );
 }
 
-export async function signOut() {
-  await endActiveUsageSession();
-  await prepareForSignOut();
-  return outcome(() => supabase.auth.signOut());
+// The steps before sign-out are best effort: a slow network must never keep the person signed in.
+export const SIGN_OUT_STEP_TIMEOUT_MS = 4000;
+
+function withinTime(step: Promise<void>): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<void>((resolve) => {
+    timer = setTimeout(resolve, SIGN_OUT_STEP_TIMEOUT_MS);
+  });
+  return Promise.race([step.catch(() => undefined), timeout]).finally(() => clearTimeout(timer));
+}
+
+// "Esci" always works. Scope local: only this phone, the other devices of the account stay signed in.
+// Supabase keeps the session when it cannot read it (e.g. expired token and no network to refresh it):
+// then the stored session is deleted from the phone and the sign-out runs again, which notifies the app.
+export async function signOut(): Promise<AuthOutcome> {
+  await withinTime(endActiveUsageSession());
+  await withinTime(prepareForSignOut());
+  const first = await outcome(() => supabase.auth.signOut({ scope: 'local' }));
+  if (first.ok) return first;
+  console.warn(`sign-out: ${first.error}, clearing the stored session`);
+  await clearStoredSession();
+  return outcome(() => supabase.auth.signOut({ scope: 'local' }));
 }
 
 export function resendConfirmation(email: string, captchaToken: string | null) {

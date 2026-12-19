@@ -73,6 +73,7 @@ jest.mock(
 // The Supabase client is the external boundary: every test gets a fresh in-memory fake.
 jest.mock('@/lib/supabase', () => ({
   supabase: jest.requireActual('@/test/fakeSupabase').fakeSupabase,
+  clearStoredSession: jest.fn(async () => undefined),
 }));
 beforeEach(() =>
   jest

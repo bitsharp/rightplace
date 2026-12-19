@@ -1,6 +1,7 @@
 import { endActiveUsageSession } from '@/features/usage/activeTracker';
 import { useNotificationStore } from '@/features/notifications/store/notificationStore';
 import { TERMS_VERSION } from '@/features/legal/termsVersion';
+import { clearStoredSession } from '@/lib/supabase';
 import { fakeSupabase, fakeUserSession } from '@/test/fakeSupabase';
 
 import {
@@ -11,6 +12,7 @@ import {
   resendConfirmation,
   sendPasswordReset,
   signIn,
+  SIGN_OUT_STEP_TIMEOUT_MS,
   signOut,
   signUp,
   updatePassword,
@@ -165,6 +167,31 @@ describe('signOut', () => {
       p_token: 'ExponentPushToken[abc]',
     });
     expect(unregisterOrder).toBeLessThan(signOutOrder ?? 0);
+  });
+
+  it('esce solo da questo dispositivo, non dagli altri telefoni dello stesso account', async () => {
+    await signOut();
+    expect(fakeSupabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+
+  it('esce anche se la chiusura della sessione di utilizzo non risponde mai', async () => {
+    jest.useFakeTimers();
+    jest.mocked(endActiveUsageSession).mockImplementationOnce(() => new Promise(() => undefined));
+    const pending = signOut();
+    await jest.advanceTimersByTimeAsync(SIGN_OUT_STEP_TIMEOUT_MS);
+    await expect(pending).resolves.toEqual({ ok: true });
+    expect(fakeSupabase.auth.signOut).toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('se Supabase non chiude la sessione, la cancella dal telefono e riprova', async () => {
+    jest.mocked(clearStoredSession).mockClear();
+    fakeSupabase.auth.signOut.mockResolvedValueOnce({
+      error: { name: 'AuthRetryableFetchError', status: 0 },
+    });
+    await expect(signOut()).resolves.toEqual({ ok: true });
+    expect(clearStoredSession).toHaveBeenCalledTimes(1);
+    expect(fakeSupabase.auth.signOut).toHaveBeenCalledTimes(2);
   });
 });
 
