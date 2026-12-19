@@ -1,0 +1,99 @@
+name: release
+
+# Al merge su main: controlli, migration, Edge Function, poi `eas update`.
+# Le build native NON partono mai da qui (CLAUDE.md: serve il via di Luca).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force_update:
+        description: 'Pubblica gli update OTA anche se sono cambiate dipendenze native'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GIT_CLONE_PROTECTION_ACTIVE: 'false'
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run i18n:check
+      - run: npm test -- --ci
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+
+      - name: Commit di partenza
+        id: range
+        run: |
+          before="${{ github.event.before }}"
+          if [ -z "$before" ] || [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            before="$(git rev-parse HEAD~1)"
+          fi
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.122.0
+
+      - name: Migration
+        run: |
+          supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          echo y | supabase db push --linked
+
+      - name: Edge Function cambiate
+        run: |
+          for fn in $(scripts/ci/changed-functions.sh "${{ steps.range.outputs.before }}" "$GITHUB_SHA"); do
+            supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          done
+
+      - name: Servono dipendenze native nuove?
+        id: native
+        run: echo "changed=$(node scripts/ci/native-changed.mjs '${{ steps.range.outputs.before }}' "$GITHUB_SHA")" >> "$GITHUB_OUTPUT"
+
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+
+      - name: eas update (Android preview, poi iOS production)
+        if: steps.native.outputs.changed != 'true' || inputs.force_update
+        run: |
+          msg="$(git log -1 --format=%s)"
+          eas update --channel preview --environment preview --platform android --message "$msg" --non-interactive
+          eas update --channel production --environment production --platform ios --message "$msg" --non-interactive
+
+      - name: Serve una build nativa
+        if: steps.native.outputs.changed == 'true' && !inputs.force_update
+        run: |
+          {
+            echo "### ⚠️ Update OTA NON pubblicato: sono cambiate dipendenze native"
+            echo "Migration e funzioni sono state applicate. Serve una build (iOS/Android) con il via di Luca."
+            echo "Dopo la build, lancia di nuovo questo workflow con *force_update*."
+          } >> "$GITHUB_STEP_SUMMARY"
