@@ -40,7 +40,7 @@ type Props = {
   // Creators' nights tonight ("stasera" layer), already placed so they never overlap a hot spot.
   events?: readonly EventSpotPlacement[];
   onOpenEvent?: (eventId: string) => void;
-  // Tonight's Xceed nights (third party, not declarations), already placed around the venues' hot spots.
+  // Venues of the upcoming Xceed nights (third party, not declarations), placed beside the venues' hot spots.
   xceedEvents?: readonly XceedSpotPlacement[];
   onOpenXceed?: (event: ExternalEvent) => void;
   // My own declaration tonight, drawn whatever the turnout ("stasera" layer); null when I have none.

@@ -175,7 +175,6 @@
     "tooBig": "Video troppo grande: massimo 50 MB."
   },
   "xceedSpot": {
-    "label": "XCEED",
     "a11y": "Serata {{title}} da Xceed, {{venue}}. Apri il dettaglio"
   }
 }

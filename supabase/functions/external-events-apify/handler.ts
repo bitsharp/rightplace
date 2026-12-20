@@ -1,5 +1,6 @@
 import { json, safeEqual } from '../_shared/auth.ts';
 import { type ExternalEventRow, parseXceedEvents } from '../_shared/xceed/events.ts';
+import type { LocateResult } from '../_shared/xceed/locate.ts';
 
 export type ExternalEventsDeps = {
   key: string;
@@ -7,6 +8,8 @@ export type ExternalEventsDeps = {
   fetchItems: (datasetId: string | null) => Promise<unknown[]>;
   importRows: (rows: ExternalEventRow[]) => Promise<number>;
   log: (message: string) => void;
+  // Looks up on Google the venues not in our catalogue (absent: skipped).
+  locate?: () => Promise<LocateResult>;
 };
 
 const DATASET_ID = /^[A-Za-z0-9]{1,64}$/;
@@ -45,9 +48,23 @@ export async function handleExternalEvents(
     const rows = parseXceedEvents(await deps.fetchItems(datasetId));
     const imported = rows.length > 0 ? await deps.importRows(rows) : 0;
     deps.log(`external-events received=${rows.length} imported=${imported}`);
-    return json({ received: rows.length, imported });
+    const venues = await locate(deps);
+    return json(venues ? { received: rows.length, imported, venues } : { received: rows.length, imported });
   } catch {
     deps.log('external-events failed');
     return json({ error: 'IMPORT_FAILED' }, 502);
+  }
+}
+
+// The nights are already saved: a failed lookup only leaves some venues off the map until the next import.
+async function locate(deps: ExternalEventsDeps): Promise<LocateResult | null> {
+  if (!deps.locate) return null;
+  try {
+    const venues = await deps.locate();
+    deps.log(`external-events venues looked_up=${venues.looked_up} found=${venues.found} linked=${venues.linked}`);
+    return venues;
+  } catch {
+    deps.log('external-events venues failed');
+    return null;
   }
 }
