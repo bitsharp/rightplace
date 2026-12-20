@@ -7,6 +7,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import {
   createQueryClient,
+  PERSIST_BUSTER,
   PERSIST_MAX_AGE_MS,
   queryPersister,
   shouldPersistQuery,
@@ -35,6 +36,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       persistOptions={{
         persister: queryPersister,
         maxAge: PERSIST_MAX_AGE_MS,
+        buster: PERSIST_BUSTER,
         dehydrateOptions: { shouldDehydrateQuery: shouldPersistQuery },
       }}
     >

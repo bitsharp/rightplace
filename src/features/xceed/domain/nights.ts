@@ -10,8 +10,12 @@ export type XceedTarget =
   | { kind: 'venue'; venueId: string; point: LatLng | null }
   | { kind: 'event'; eventId: string; point: LatLng | null };
 
+const isCoordinate = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isFinite(value);
+
+// A copy saved by an older version may lack the coordinates: a point is drawn only with two real numbers.
 const pointOf = (event: ExternalEvent): LatLng | null =>
-  event.lat !== null && event.lng !== null ? { lat: event.lat, lng: event.lng } : null;
+  isCoordinate(event.lat) && isCoordinate(event.lng) ? { lat: event.lat, lng: event.lng } : null;
 
 // Tonight's Xceed nights with a point (Luca, Dec 20). The venue's own hot spot keeps the centre: the nights of the
 // same venue go around it, like the creators' ones.

@@ -39,6 +39,12 @@ describe('placeXceedSpots', () => {
     expect(spots[0]).toMatchObject({ lat: 45.46, lng: 9.19 });
   });
 
+  it('ignora una serata senza coordinate numeriche (copia salvata da una versione vecchia)', () => {
+    const old = { ...event('old'), lat: undefined, lng: undefined } as unknown as ExternalEvent;
+    expect(placeXceedSpots([old], NOW, TZ, new Set())).toEqual([]);
+    expect(xceedTarget(old).point).toBeNull();
+  });
+
   it('dopo mezzanotte la serata è ancora quella di stasera', () => {
     const late = new Date('2026-12-20T02:00:00Z');
     expect(placeXceedSpots([event('a')], late, TZ, new Set())).toHaveLength(1);

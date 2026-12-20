@@ -1,4 +1,5 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import { renderApp } from '@/test/appFlows';
@@ -158,6 +159,18 @@ describe('tab Locali: griglia stile Instagram', () => {
     await waitFor(() => expect(screen).toHavePathname('/venue/arena'), { timeout: 3000 });
     expect(screen).toHaveSearchParams({ id: 'arena', xceed: 'x1' });
     expect(open).not.toHaveBeenCalled();
+  });
+
+  it('tornando indietro la mappa non ha più la serata da aprire', async () => {
+    seed({ event: { ...xceed, venue_id: 'arena', lat: 45.46, lng: 9.19 } });
+    await renderApp('ready', '/friends');
+    await fireEvent.press(
+      await screen.findByRole('button', { name: /explore\.eventA11y.*Friday Night/ }),
+    );
+    await waitFor(() => expect(screen).toHavePathname('/venue/arena'), { timeout: 3000 });
+    await act(async () => router.back());
+    await waitFor(() => expect(screen).toHavePathname('/map'));
+    expect(screen).toHaveSearchParams({});
   });
 
   it('una serata Xceed senza locale apre la sua pagina', async () => {

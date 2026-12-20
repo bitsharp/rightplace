@@ -53,7 +53,8 @@ export function VenueCoverPager({ pages, onPageError }: Props) {
             accessibilityLabel={page.label}
             accessibilityHint={t('xceed.page', { current: index + 1, total: pages.length })}
             onPress={() => setViewer(index)}
-            style={{ width }}
+            // Explicit size: a horizontal ScrollView does not stretch its pages to its own height.
+            style={{ width, height: width * PAGE_RATIO }}
           >
             <Image
               testID={page.id === 'poster' ? 'venue-cover-image-poster' : 'venue-cover-image'}
@@ -91,6 +92,8 @@ export function VenueCoverPager({ pages, onPageError }: Props) {
 }
 
 const DOT = 6;
+// Same frame as the venue hero (4:3).
+const PAGE_RATIO = 3 / 4;
 
 const styles = StyleSheet.create({
   caption: { position: 'absolute', right: spacing.xl, bottom: spacing.sm },
