@@ -3,6 +3,10 @@ import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persi
 import { defaultShouldDehydrateQuery, QueryClient, type Query } from '@tanstack/react-query';
 
 export const PERSIST_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+// Change it whenever the shape of a persisted query changes: copies saved by an older version are dropped on
+// restore instead of reaching code that expects the new shape (Dec 20 2026: Xceed nights without coordinates made
+// the map crash on launch, before the fresh data could replace them).
+export const PERSIST_BUSTER = '2026-12-20';
 
 export function createQueryClient(): QueryClient {
   return new QueryClient({
