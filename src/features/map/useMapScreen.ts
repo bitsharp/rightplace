@@ -125,12 +125,17 @@ export function useMapScreen() {
       recommended.data,
     ],
   );
+  // The hot spots of venues with an Xceed night carry a badge (their own Xceed dot would hide under them).
+  const shownLayers = useMemo(
+    () => ({ ...layers, hotSpots: xceed.hotSpots }),
+    [layers, xceed.hotSpots],
+  );
   // The point chosen with a 3 s press: while set, the "serata in questo punto" sheet is open.
   const [spotPoint, setSpotPoint] = useState<LatLng | null>(null);
 
   return {
     city: cities.data?.find((city) => city.slug === citySlug) ?? null,
-    layers,
+    layers: shownLayers,
     eventSpots,
     xceedSpots: xceed.spots,
     openXceed: xceed.open,

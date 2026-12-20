@@ -4,9 +4,9 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useExternalEvents } from '@/features/explore/hooks';
 import type { ExternalEvent } from '@/features/explore/domain/types';
 import type { LatLng } from '@/features/profile/domain/coarsen';
-import { placeXceedSpots, xceedTarget } from '@/features/xceed/domain/nights';
+import { placeXceedSpots, withXceedBadges, xceedTarget } from '@/features/xceed/domain/nights';
 
-import type { MapVenue } from './domain/mapLayers';
+import type { HotSpotVenue } from './domain/mapLayers';
 
 type Select = (venueId: string, point: LatLng | null, open: () => void) => void;
 
@@ -29,13 +29,17 @@ export function useOpenXceed() {
 
 // The venues of the upcoming Xceed nights on the map (Luca, Dec 20). A night tapped in the event strip arrives here as ?xceed=<id>:
 // like a card of the carousel, the map first shows where it is, then opens its page.
-export function useMapXceed(citySlug: string, hotSpots: readonly MapVenue[], select: Select) {
+export function useMapXceed(citySlug: string, hotSpots: readonly HotSpotVenue[], select: Select) {
   const router = useRouter();
   const events = useExternalEvents(citySlug);
   const open = useOpenXceed();
   const spots = useMemo(
     () => placeXceedSpots(events.data ?? [], new Set(hotSpots.map((spot) => spot.venueId))),
     [events.data, hotSpots],
+  );
+  const markedHotSpots = useMemo(
+    () => withXceedBadges(hotSpots, events.data ?? []),
+    [hotSpots, events.data],
   );
   const { xceed } = useLocalSearchParams<{ xceed?: string }>();
   useEffect(() => {
@@ -48,5 +52,5 @@ export function useMapXceed(citySlug: string, hotSpots: readonly MapVenue[], sel
     const key = target.kind === 'venue' ? target.venueId : `xceed:${event.eventId}`;
     select(key, target.point, () => open(event));
   }, [xceed, events.data, router, select, open]);
-  return { spots, open };
+  return { spots, hotSpots: markedHotSpots, open };
 }

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 
 import { Glow } from '@/components/ui/Glow';
 import { gradientStops } from '@/test/svgGradient';
@@ -202,5 +203,20 @@ describe('HotSpot: fascia su una riga', () => {
     expect(label.props.numberOfLines).toBe(1);
     expect(label.props.adjustsFontSizeToFit).toBe(true);
     expect(label.props.minimumFontScale).toBeGreaterThanOrEqual(0.6);
+  });
+});
+
+describe('HotSpot: serata Xceed nel locale', () => {
+  it('ha un pallino viola sul bordo quando il locale ha una serata Xceed', async () => {
+    await render(<HotSpot venueName="Gate" goingBand="10–20" maybeBand="pochi" xceed />);
+    const badge = screen.getByTestId('hot-spot-xceed', { includeHiddenElements: true });
+    expect(StyleSheet.flatten(badge.props.style).backgroundColor).toBe(colors.going);
+  });
+
+  it('senza serata Xceed non ha il pallino', async () => {
+    await render(<HotSpot venueName="Gate" goingBand="10–20" maybeBand="pochi" />);
+    expect(
+      screen.queryByTestId('hot-spot-xceed', { includeHiddenElements: true }),
+    ).not.toBeOnTheScreen();
   });
 });
