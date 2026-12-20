@@ -6,6 +6,21 @@ Decisione di Luca (19 dic 2026, "Usa apify"), rischio accettato: le serate dei l
 sopra la griglia dei locali (tab ex Amici), con l'etichetta **DA XCEED**. **SPONSORIZZATA** resta solo per le serate
 dei creator che pagano (principio 9): quelle vengono prima.
 
+Dal 20 dic 2026 (Luca):
+
+- le serate **di stasera** sono anche **sulla mappa** (etichetta neutra `XCEED`, sotto i punti caldi, mai numeri):
+  un tocco apre il **dettaglio del locale** su quella serata;
+- un riquadro della striscia eventi riporta alla **mappa**, che mostra il locale e poi ne apre il dettaglio, come una
+  card del carosello; il link a Xceed sta nel dettaglio;
+- nel dettaglio del locale la **locandina** della serata è la prima foto (si vede intera), la foto del locale segue da
+  scorrere; sotto le fasce c'è la scheda **"La serata · da Xceed"**: orari, generi musicali, line-up (solo nomi),
+  qualche riga di descrizione, link "Apri su Xceed";
+- una serata il cui locale non è nel nostro catalogo ha una sua pagina (`/xceed/[id]`) con gli stessi dati.
+
+Il locale si trova vicino alle coordinate dell'evento oppure, se l'attore non le dà, dal **nome**: uguale o contenuto
+nell'altro a parole intere ("Alcatraz" in "Alcatraz Milano"), ignorando maiuscole e accenti, mai con un nome più corto
+di 5 lettere. Una serata senza locale e senza coordinate resta solo nella striscia.
+
 ## Rischi
 
 - Xceed non autorizza lo scraping né il riuso dei suoi contenuti: possibili richieste di rimozione. Le immagini non
@@ -24,13 +39,16 @@ dei creator che pagano (principio 9): quelle vengono prima.
        { "url": "https://xceed.me/en/las-palmas-de-gran-canaria/events" }
      ],
      "maxEvents": 150,
-     "getEventDetails": false
+     "getEventDetails": true
    }
    ```
-   Costo indicativo: meno di 1 $ al mese (verificare sulla pagina prezzi dell'attore).
+   `getEventDetails: true` (dal 20 dic) apre la pagina di ogni evento: servono le **coordinate** (per la mappa),
+   la **descrizione** e la **line-up**. Costa di più e dura di più della sola lista: controllare il costo della prima
+   run sulla pagina prezzi dell'attore.
 2. A run riuscita un **webhook** Apify chiama la Edge Function `external-events-apify` con l'header `x-events-key`.
-   La funzione legge il dataset della run (`APIFY_TOKEN`), tiene solo nome, link, orari, nome e coordinate del locale e
-   un link immagine, e li scrive con `import_external_events` (solo service role).
+   La funzione legge il dataset della run (`APIFY_TOKEN`), tiene solo nome, link, orari, nome e coordinate del locale,
+   un link immagine, generi musicali (max 6), nomi della line-up (max 12) e la descrizione senza HTML (max 600
+   caratteri), e li scrive con `import_external_events` (solo service role).
 3. Il database trova la città dalle coordinate e collega il locale se ha lo stesso nome entro 300 m.
 4. L'app legge le prossime serate (14 giorni) con `get_external_events`. Le serate finite da un giorno vengono
    cancellate ogni notte (`purge-external-events`).
@@ -48,7 +66,9 @@ dei creator che pagano (principio 9): quelle vengono prima.
 4. Nella Task → **Integrations → Webhook**: evento _Run succeeded_, URL
    `https://<progetto>.supabase.co/functions/v1/external-events-apify`, header `x-events-key: <la stessa chiave>`
    (payload di default: contiene `resource.defaultDatasetId`).
-5. Prima prova a mano: lancia la Task, poi controlla `select title, venue_name, venue_id, image_url from external_events;`.
+5. Prima prova a mano: lancia la Task, poi controlla
+   `select title, venue_name, venue_id, lat, image_url, genres from external_events;`. Se `image_url` è sempre vuoto
+   l'attore chiama il campo immagine in un altro modo: dirlo a Claude con un esempio di elemento del dataset.
    In alternativa, con una run già finita: `curl -X POST <url funzione> -H "x-events-key: ..." -d '{}'` legge l'ultima
    run riuscita dell'attore.
 

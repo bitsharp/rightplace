@@ -81,6 +81,7 @@ function seedBackend(
     stats?: (segment: string) => unknown;
     mine?: 'going' | 'maybe';
     detail?: Record<string, unknown>;
+    xceed?: Record<string, unknown>[];
   } = {},
 ) {
   let mine: ReturnType<typeof declarationRow> | null = options.mine
@@ -108,11 +109,54 @@ function seedBackend(
     get_city_map: [mapRow],
     get_stories: [],
     get_recommended_venue: [],
+    get_external_events: options.xceed ?? [],
   });
 }
 
 const pillName = (intent: 'going' | 'maybe') =>
   `map:cards.own.a11y({"venue":"Arena Club","intent":"map:own.${intent}"})`;
+
+const XCEED_NIGHT = {
+  event_id: 'x1',
+  title: 'Techno Night',
+  venue_name: 'Arena Club',
+  venue_id: 'arena',
+  starts_at: '2026-12-22T22:00:00+00:00',
+  ends_at: '2026-12-23T04:00:00+00:00',
+  image_url: 'https://images.xceed.me/poster.jpg',
+  url: 'https://xceed.me/x1',
+  source: 'xceed',
+  genres: ['Techno'],
+  lineup: ['Anna'],
+  about: null,
+  lat: 45.46,
+  lng: 9.19,
+};
+
+describe('serata Xceed nel dettaglio del locale', () => {
+  it('la serata scelta porta la sua locandina come prima foto e i suoi dettagli', async () => {
+    seedBackend({
+      detail: { photo_url: 'https://lh3.googleusercontent.com/p/a' },
+      xceed: [XCEED_NIGHT],
+    });
+    await renderApp('ready', '/venue/arena?xceed=x1');
+    expect(await screen.findByText('venue:xceed.label')).toBeOnTheScreen();
+    expect(screen.getByText('Techno Night')).toBeOnTheScreen();
+    expect(screen.getByText('Techno')).toBeOnTheScreen();
+    const pages = screen.getAllByTestId(/^venue-cover-page-/);
+    expect(pages.map((page) => page.props.testID)).toEqual([
+      'venue-cover-page-poster',
+      'venue-cover-page-photo',
+    ]);
+  });
+
+  it('senza serata il locale resta com’era', async () => {
+    seedBackend({ xceed: [XCEED_NIGHT] });
+    await renderApp('ready', '/venue/arena');
+    expect(await screen.findByText('venue:who.hidden.going')).toBeOnTheScreen();
+    expect(screen.queryByText('venue:xceed.label')).toBeNull();
+  });
+});
 
 describe('dettaglio locale e dichiarazione', () => {
   beforeEach(() => {

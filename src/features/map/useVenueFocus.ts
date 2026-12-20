@@ -17,7 +17,7 @@ export type HighlightTarget = { venueId: string; point: LatLng; animated: boolea
 
 // Any card of the carousel: a tap first shows the venue on the map (camera + ring), then opens its detail; the
 // last tap wins. Coordinates come from the rows of get_city_map, else from the card; without them the detail
-// opens at once.
+// opens at once. `open` replaces the venue detail (an Xceed night opens the venue page on that night).
 export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: string) => void) {
   const reduceMotion = useReduceMotion();
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -26,12 +26,12 @@ export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: 
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const select = useCallback(
-    (venueId: string, cardPoint: LatLng | null = null) => {
+    (venueId: string, cardPoint: LatLng | null = null, open = () => onOpenVenue(venueId)) => {
       clearTimeout(timer.current);
       const point = coordsOfVenue(rows, venueId) ?? cardPoint;
       if (!point) {
         setHighlight(null);
-        onOpenVenue(venueId);
+        open();
         return;
       }
       const animated = !reduceMotion;
@@ -41,7 +41,7 @@ export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: 
         () => {
           // The ring goes off as the detail covers the map: on return the map is plain again.
           setHighlight(null);
-          onOpenVenue(venueId);
+          open();
         },
         animated ? OPEN_DELAY_MS : REDUCED_OPEN_DELAY_MS,
       );

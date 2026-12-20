@@ -41,6 +41,8 @@ export function MapScreen() {
         city={map.city}
         layers={map.layers}
         events={map.eventSpots}
+        xceedEvents={map.xceedSpots}
+        onOpenXceed={map.openXceed}
         ownSpot={map.ownSpot}
         me={map.me}
         you={map.you}

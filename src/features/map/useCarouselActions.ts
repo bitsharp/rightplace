@@ -12,6 +12,7 @@ export function useCarouselActions(
   return {
     focus,
     highlight,
+    select,
     openCard: (item: CarouselItem) => select(item.venueId, item.point),
   };
 }

@@ -29,7 +29,15 @@ const eventSchema = z.object({
   ends_at: z.string().nullable(),
   image_url: z.string().nullable(),
   url: z.string(),
+  genres: z.array(z.string()).catch([]),
+  lineup: z.array(z.string()).catch([]),
+  about: z.string().nullable().catch(null),
+  lat: z.number().nullable().catch(null),
+  lng: z.number().nullable().catch(null),
 });
+
+// Tonight's nights come first (the server orders by start): 100 covers the city's next days.
+const EXTERNAL_EVENTS_LIMIT = 100;
 
 // Every venue of the city with counts of the posts I may see there; new ones first (the server orders).
 export async function fetchVenueGrid(citySlug: string): Promise<VenueTile[]> {
@@ -68,9 +76,12 @@ export async function markVenueSeen(venueId: string): Promise<void> {
 }
 
 export async function fetchExternalEvents(citySlug: string): Promise<ExternalEvent[]> {
-  const rows = z
-    .array(eventSchema)
-    .parse(await callRpc<unknown>('get_external_events', { p_city_slug: citySlug }));
+  const rows = z.array(eventSchema).parse(
+    await callRpc<unknown>('get_external_events', {
+      p_city_slug: citySlug,
+      p_limit: EXTERNAL_EVENTS_LIMIT,
+    }),
+  );
   return rows.map((row) => ({
     eventId: row.event_id,
     title: row.title,
@@ -80,5 +91,10 @@ export async function fetchExternalEvents(citySlug: string): Promise<ExternalEve
     endsAt: row.ends_at,
     imageUrl: row.image_url,
     url: row.url,
+    genres: row.genres,
+    lineup: row.lineup,
+    about: row.about,
+    lat: row.lat,
+    lng: row.lng,
   }));
 }

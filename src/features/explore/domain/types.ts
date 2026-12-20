@@ -23,6 +23,13 @@ export type ExternalEvent = {
   endsAt: string | null;
   imageUrl: string | null;
   url: string;
+  // The type of night (Dec 20, Luca): music genres, line-up names, a short description; empty when Xceed has none.
+  genres: string[];
+  lineup: string[];
+  about: string | null;
+  // Where to draw it: the venue's point, else the event's own; null when Xceed gave neither.
+  lat: number | null;
+  lng: number | null;
 };
 
 // The strip above the grid: creator events that pay to be shown first (SPONSORIZZATA), then the Xceed ones.

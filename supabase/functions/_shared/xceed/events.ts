@@ -1,5 +1,6 @@
 // Items of the Apify actor hypebridge/xceed-events-scraper (Dec 2026). Only public event data is read: name, link,
-// times, venue name and coordinates (to find the city and the venue), one image link. Line-ups, prices and anything
+// times, venue name and coordinates (to find the city and the venue), one image link, and (Dec 20, Luca: the type of
+// night in the venue page) music genres, the names of the line-up and a short description. Prices, offers and anything
 // else are ignored. The image field is not documented by the actor, so a few usual names are tried.
 export type ExternalEventRow = {
   url: string;
@@ -12,7 +13,15 @@ export type ExternalEventRow = {
   lng: number | null;
   // The actor leaves the coordinates empty unless it opens each event page: the city slug is always there.
   city_slug: string | null;
+  genres: string[];
+  lineup: string[];
+  about: string | null;
 };
+
+const MAX_GENRES = 6;
+const MAX_LINEUP = 12;
+const MAX_ABOUT = 600;
+const MAX_NAME = 80;
 
 type Item = Record<string, unknown>;
 
@@ -53,6 +62,25 @@ function firstImage(item: Item): string | null {
   return null;
 }
 
+// Strings or {name} objects, trimmed, without duplicates, at most `max`.
+function names(value: unknown, max: number): string[] {
+  if (!Array.isArray(value)) return [];
+  const found = value.map((entry) => (isItem(entry) ? text(entry.name) : text(entry)));
+  const unique = [...new Set(found.filter((name): name is string => name !== null))];
+  return unique.map((name) => name.slice(0, MAX_NAME)).slice(0, max);
+}
+
+// The description can carry HTML: only its text, on one paragraph.
+function plainText(value: unknown): string | null {
+  const raw = text(value);
+  if (!raw) return null;
+  const clean = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return clean === '' ? null : clean.slice(0, MAX_ABOUT);
+}
+
 function toRow(item: Item): ExternalEventRow | null {
   if (item.type !== undefined && item.type !== 'event') return null;
   const url = text(item.url);
@@ -70,6 +98,9 @@ function toRow(item: Item): ExternalEventRow | null {
     lat: num(venue.latitude),
     lng: num(venue.longitude),
     city_slug: citySlug(venue.citySlug),
+    genres: names(item.genres, MAX_GENRES),
+    lineup: names(item.lineup, MAX_LINEUP),
+    about: plainText(item.about),
   };
 }
 

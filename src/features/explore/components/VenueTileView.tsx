@@ -1,9 +1,11 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PhotoFrame } from '@/components/app/PhotoFrame';
 import { Text } from '@/components/ui/Text';
+import { isVideoUri } from '@/lib/videos/mediaKind';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { newBadge, placeholderIndex } from '../domain/explore';
@@ -31,9 +33,12 @@ type Props = {
 
 // One square of the grid: the newest photo of the place (or its own cover), its name, and how many posts I have not
 // seen yet. A place with nothing to show still has its square, with a stock night photo: every venue is always there.
+// A photo link that does not load (an old or broken Google link: Alcatraz, Dec 2026) gets the stock photo too.
 export function VenueTileView({ tile, size, coverUri, onOpen }: Props) {
   const { t } = useTranslation('friends');
   const badge = newBadge(tile.newCount);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const photo = coverUri && coverUri !== failedUri ? coverUri : undefined;
   return (
     <Pressable
       accessibilityRole="button"
@@ -41,8 +46,19 @@ export function VenueTileView({ tile, size, coverUri, onOpen }: Props) {
       onPress={() => onOpen(tile)}
       style={{ width: size, height: size }}
     >
-      {coverUri ? (
-        <PhotoFrame height={size} uri={coverUri} cacheKey={tile.coverPostId ?? undefined} />
+      {photo && isVideoUri(photo) ? (
+        <PhotoFrame height={size} uri={photo} cacheKey={tile.coverPostId ?? undefined} />
+      ) : photo ? (
+        <Image
+          testID="venue-tile-photo"
+          source={tile.coverPostId ? { uri: photo, cacheKey: tile.coverPostId } : { uri: photo }}
+          // A post photo is ephemeral (principle 5): memory only. The venue's own cover is public.
+          cachePolicy={tile.coverPostId ? 'memory' : 'memory-disk'}
+          contentFit="cover"
+          accessible={false}
+          onError={() => setFailedUri(photo)}
+          style={[styles.empty, { width: size, height: size }]}
+        />
       ) : (
         <Image
           testID="venue-tile-placeholder"

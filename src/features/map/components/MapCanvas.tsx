@@ -7,6 +7,9 @@ import { YouMarker } from '@/components/app/YouMarker';
 import type { LatLng } from '@/features/profile/domain/coarsen';
 import { SpotPressSurface } from '@/features/spots/components/SpotPressSurface';
 
+import type { ExternalEvent } from '@/features/explore/domain/types';
+import type { XceedSpotPlacement } from '@/features/xceed/domain/nights';
+
 import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot as OwnSpotData } from '../domain/ownSpot';
@@ -19,6 +22,7 @@ import { HighlightMarker } from './HighlightMarker';
 import { MapVignette } from './MapVignette';
 import { OwnMarker, type OwnIdentity } from './OwnMarker';
 import { EventMarkers, HotSpotMarkers, MapMarker, SpotMarkers, Z_INDEX } from './MapMarkers';
+import { XceedMarkers } from './XceedMarkers';
 
 const NO_URLS: Record<string, string> = {};
 
@@ -36,6 +40,9 @@ type Props = {
   // Creators' nights tonight ("stasera" layer), already placed so they never overlap a hot spot.
   events?: readonly EventSpotPlacement[];
   onOpenEvent?: (eventId: string) => void;
+  // Tonight's Xceed nights (third party, not declarations), already placed around the venues' hot spots.
+  xceedEvents?: readonly XceedSpotPlacement[];
+  onOpenXceed?: (event: ExternalEvent) => void;
   // My own declaration tonight, drawn whatever the turnout ("stasera" layer); null when I have none.
   ownSpot?: OwnSpotData | null;
   // Whose face the own marker draws; without it the declaration has no marker.
@@ -64,6 +71,7 @@ const FOCUS_DELTA = 0.02;
 const FOCUS_MS = 400;
 
 const NO_EVENTS: readonly EventSpotPlacement[] = [];
+const NO_XCEED: readonly XceedSpotPlacement[] = [];
 
 export function MapCanvas({
   city,
@@ -74,6 +82,8 @@ export function MapCanvas({
   onOpenVenue,
   events = NO_EVENTS,
   onOpenEvent,
+  xceedEvents = NO_XCEED,
+  onOpenXceed,
   ownSpot = null,
   me = null,
   onPickSpot,
@@ -112,6 +122,7 @@ export function MapCanvas({
     >
       <FriendOnlyMarkers venues={layers.friendOnly} urls={avatarUrls} onOpenVenue={onOpenVenue} />
       <SpotMarkers spots={layers.spots} urls={avatarUrls} onOpenVenue={onOpenVenue} />
+      <XceedMarkers events={xceedEvents} onOpen={onOpenXceed} />
       <EventMarkers events={events} onOpenEvent={onOpenEvent} />
       <HotSpotMarkers hotSpots={layers.hotSpots} urls={avatarUrls} onOpenVenue={onOpenVenue} />
       {highlight ? <HighlightMarker target={highlight} /> : null}

@@ -21,6 +21,7 @@ import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } 
 import { useCarouselActions } from './useCarouselActions';
 import { useCurrentCity } from './useCurrentCity';
 import { useMapLiveRefresh } from './useMapLiveRefresh';
+import { useMapXceed } from './useMapXceed';
 
 const NO_ROWS: readonly MapVenue[] = [];
 const NO_BUSIEST: readonly BusiestVenue[] = [];
@@ -102,6 +103,7 @@ export function useMapScreen() {
   usePrecisePosition(profile?.locationOptIn === true);
   const openVenue = useOpenVenue();
   const cards = useCarouselActions(rows, openVenue);
+  const xceed = useMapXceed(citySlug, layers.hotSpots, cards.select);
   const carousel = useMemo(
     () =>
       buildCarouselItems({
@@ -130,6 +132,8 @@ export function useMapScreen() {
     city: cities.data?.find((city) => city.slug === citySlug) ?? null,
     layers,
     eventSpots,
+    xceedSpots: xceed.spots,
+    openXceed: xceed.open,
     ownSpot,
     // My own face on the marker of the night I declared: the handle initial, and my photo from the batch.
     me: userId && profile ? { userId, handle: profile.handle } : null,

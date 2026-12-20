@@ -7,6 +7,8 @@ import { Text } from '@/components/ui/Text';
 import type { Band } from '@/features/nights/domain/band';
 import { TourAnchor } from '@/features/tour/components/TourAnchor';
 import { TourOverlay } from '@/features/tour/components/TourOverlay';
+import { XceedNightCard } from '@/features/xceed/components/XceedNightCard';
+import { useVenueXceedNight } from '@/features/xceed/hooks';
 import { colors, spacing } from '@/theme/tokens';
 
 import { AttendanceTiles } from '../components/AttendanceTiles';
@@ -25,7 +27,7 @@ import { useVenueScreen } from '../useVenueScreen';
 import { useVibeEvent } from '../vibe/useVibeEvent';
 import { VibeEventCard } from '../vibe/VibeEventCard';
 
-export function VenueScreen({ venueId }: { venueId: string }) {
+export function VenueScreen({ venueId, xceedId }: { venueId: string; xceedId?: string }) {
   const { t } = useTranslation('venue');
   const screen = useVenueScreen(venueId);
   const { venue } = screen;
@@ -36,7 +38,7 @@ export function VenueScreen({ venueId }: { venueId: string }) {
           <VenueTopBar onBack={screen.goBack} />
           {screen.loadFailed ? <EmptyState message={t('loadError')} /> : null}
         </View>
-        {venue ? <VenueBody screen={screen} /> : null}
+        {venue ? <VenueBody screen={screen} xceedId={xceedId} /> : null}
       </ScrollView>
       {venue ? (
         <>
@@ -73,7 +75,7 @@ export function VenueScreen({ venueId }: { venueId: string }) {
 }
 
 type Screen = ReturnType<typeof useVenueScreen>;
-type BodyProps = { screen: Screen };
+type BodyProps = { screen: Screen; xceedId?: string };
 
 // Until the answer arrives a venue honestly reads "pochi"; a spot reads nothing (it has no such number).
 function bandOrDefault(band: Band | null | undefined, isSpot: boolean): Band | null {
@@ -106,15 +108,24 @@ function VibeNight({ venueId, isSpot }: { venueId: string; isSpot: boolean }) {
   return <VibeEventCard event={data} />;
 }
 
-function VenueBody({ screen }: BodyProps) {
+function VenueBody({ screen, xceedId }: BodyProps) {
   const { venue } = screen;
+  const timeZone = venue?.timezone ?? 'Europe/Rome';
+  // Luca, Dec 20: tonight's Xceed night (or the one chosen) brings its poster first and its details.
+  const night = useVenueXceedNight(venue?.venueId ?? '', xceedId, timeZone);
   if (!venue) return null;
   return (
     <>
-      <VenueCoverPhoto photoUrl={venue.photoUrl} bannerUrl={screen.bannerUrl} kind={venue.kind} />
+      <VenueCoverPhoto
+        photoUrl={venue.photoUrl}
+        bannerUrl={screen.bannerUrl}
+        kind={venue.kind}
+        poster={night?.imageUrl ? { uri: night.imageUrl, title: night.title } : null}
+      />
       <View style={[styles.pad, styles.body]}>
         <VenueHeader detail={venue} status={screen.status} distanceKm={screen.distanceKm} />
         <Bands screen={screen} />
+        <XceedNightCard event={night} timeZone={timeZone} />
         <VibeNight venueId={venue.venueId} isSpot={screen.isSpot} />
         <FriendsStrip
           friends={screen.friends}
