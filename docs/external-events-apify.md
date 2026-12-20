@@ -78,6 +78,14 @@ di 5 lettere. Una serata senza locale e senza coordinate resta solo nella strisc
    In alternativa, con una run già finita: `curl -X POST <url funzione> -H "x-events-key: ..." -d '{}'` legge l'ultima
    run riuscita dell'attore.
 
+## Rilascio automatico
+
+La GitHub Action `release` (al merge su `main`), dopo un deploy di `external-events-apify`, chiama la funzione da sola:
+rilegge l'ultima run riuscita di Apify e cerca su Google i locali mancanti. Serve il secret GitHub
+`EXTERNAL_EVENTS_KEY` (GitHub → Settings → Secrets and variables → Actions), con lo stesso valore del secret Supabase;
+senza, il passo si salta con un avviso. Per lanciarla a mano: Actions → release → Run workflow → *reimport_events*.
+Un errore in questo passo non blocca l'`eas update`.
+
 ## Interruttore
 
 - Spegnere per tutti, subito: `update private.feature_flags set enabled = false where name = 'external_events';`
