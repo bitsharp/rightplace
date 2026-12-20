@@ -8,8 +8,8 @@ dei creator che pagano (principio 9): quelle vengono prima.
 
 Dal 20 dic 2026 (Luca):
 
-- le serate **di stasera** sono anche **sulla mappa** (etichetta neutra `XCEED`, sotto i punti caldi, mai numeri):
-  un tocco apre il **dettaglio del locale** su quella serata;
+- ogni locale con serate Xceed in arrivo è un **pallino bianco sulla mappa** (sotto i punti caldi, mai numeri): un
+  tocco apre il **dettaglio del locale** sulla sua prima serata;
 - un riquadro della striscia eventi riporta alla **mappa**, che mostra il locale e poi ne apre il dettaglio, come una
   card del carosello; il link a Xceed sta nel dettaglio;
 - nel dettaglio del locale la **locandina** della serata è la prima foto (si vede intera), la foto del locale segue da
@@ -17,7 +17,13 @@ Dal 20 dic 2026 (Luca):
   qualche riga di descrizione, link "Apri su Xceed";
 - una serata il cui locale non è nel nostro catalogo ha una sua pagina (`/xceed/[id]`) con gli stessi dati.
 
-Il locale si trova vicino alle coordinate dell'evento oppure, se l'attore non le dà, dal **nome**: uguale o contenuto
+Se il locale non è nel nostro catalogo, dopo ogni importazione la funzione lo **cerca su Google Places** (Text Search
+"nome locale + città", 1 risultato, al massimo 25 ricerche per importazione), lo salva come locale normale
+(`upsert_search_place`) e ricorda il collegamento nome Xceed → locale (`private.external_venue_links`), così il giorno
+dopo non lo cerca di nuovo. Un nome non trovato si ricorda e si riprova dopo 25 giorni. Serve il secret
+`GOOGLE_PLACES_API_KEY` (lo stesso di `places-sync`): senza, la ricerca non parte. Costo: pochi centesimi al giorno.
+
+Altrimenti il locale si trova vicino alle coordinate dell'evento oppure, se l'attore non le dà, dal **nome**: uguale o contenuto
 nell'altro a parole intere ("Alcatraz" in "Alcatraz Milano"), ignorando maiuscole e accenti, mai con un nome più corto
 di 5 lettere. Una serata senza locale e senza coordinate resta solo nella striscia.
 
@@ -58,7 +64,7 @@ di 5 lettere. Una serata senza locale e senza coordinate resta solo nella strisc
 1. Token Apify: console Apify → Settings → API & Integrations → copia il Personal API token.
 2. Secret della funzione (scegli una chiave lunga a caso per `EXTERNAL_EVENTS_KEY`):
    ```bash
-   supabase secrets set APIFY_TOKEN=... EXTERNAL_EVENTS_KEY=...
+   supabase secrets set APIFY_TOKEN=... EXTERNAL_EVENTS_KEY=...   # GOOGLE_PLACES_API_KEY c'è già (places-sync)
    supabase functions deploy external-events-apify --no-verify-jwt
    ```
 3. Apify → attore `hypebridge/xceed-events-scraper` → **Create task** con l'input sopra → **Schedule** giornaliero

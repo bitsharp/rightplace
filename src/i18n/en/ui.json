@@ -175,7 +175,6 @@
     "tooBig": "Video too big: 50 MB max."
   },
   "xceedSpot": {
-    "label": "XCEED",
     "a11y": "Night {{title}} from Xceed, {{venue}}. Open the details"
   }
 }

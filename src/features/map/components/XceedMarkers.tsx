@@ -10,7 +10,7 @@ type Props = {
   onOpen?: (event: ExternalEvent) => void;
 };
 
-// Tonight's Xceed nights (Luca, Dec 20): below the hot spots, which stay the main thing on the map.
+// The venues of the upcoming Xceed nights (Luca, Dec 20): below the hot spots, which stay the main thing on the map.
 export function XceedMarkers({ events, onOpen }: Props) {
   return events.map(({ event, lat, lng }) => {
     const testID = `marker-xceed-${event.eventId}`;

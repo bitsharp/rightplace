@@ -10,8 +10,6 @@ import type { MapVenue } from './domain/mapLayers';
 
 type Select = (venueId: string, point: LatLng | null, open: () => void) => void;
 
-const deviceTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
-
 // The Xceed page of a night: its venue's page on that night, or the night's own page when no venue matched.
 export function useOpenXceed() {
   const router = useRouter();
@@ -29,20 +27,14 @@ export function useOpenXceed() {
   );
 }
 
-// Tonight's Xceed nights on the map (Luca, Dec 20). A night tapped in the event strip arrives here as ?xceed=<id>:
+// The venues of the upcoming Xceed nights on the map (Luca, Dec 20). A night tapped in the event strip arrives here as ?xceed=<id>:
 // like a card of the carousel, the map first shows where it is, then opens its page.
 export function useMapXceed(citySlug: string, hotSpots: readonly MapVenue[], select: Select) {
   const router = useRouter();
   const events = useExternalEvents(citySlug);
   const open = useOpenXceed();
   const spots = useMemo(
-    () =>
-      placeXceedSpots(
-        events.data ?? [],
-        new Date(),
-        deviceTimeZone(),
-        new Set(hotSpots.map((spot) => spot.venueId)),
-      ),
+    () => placeXceedSpots(events.data ?? [], new Set(hotSpots.map((spot) => spot.venueId))),
     [events.data, hotSpots],
   );
   const { xceed } = useLocalSearchParams<{ xceed?: string }>();

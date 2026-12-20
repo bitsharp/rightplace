@@ -75,3 +75,22 @@ Deno.test('se Apify non risponde dice 502 e non importa nulla', async () => {
   assertEquals((await handleExternalEvents(post({}), deps)).status, 502);
   assertEquals(imported, []);
 });
+
+Deno.test('dopo l’importazione cerca i locali mancanti e lo dice', async () => {
+  const { deps } = makeDeps({
+    locate: () => Promise.resolve({ looked_up: 3, found: 2, linked: 5 }),
+  });
+  const response = await handleExternalEvents(post({}), deps);
+  assertEquals(await response.json(), {
+    received: 1,
+    imported: 1,
+    venues: { looked_up: 3, found: 2, linked: 5 },
+  });
+});
+
+Deno.test('se la ricerca dei locali fallisce le serate restano importate', async () => {
+  const { deps } = makeDeps({ locate: () => Promise.reject(new Error('x')) });
+  const response = await handleExternalEvents(post({}), deps);
+  assertEquals(response.status, 200);
+  assertEquals((await response.json()).imported, 1);
+});

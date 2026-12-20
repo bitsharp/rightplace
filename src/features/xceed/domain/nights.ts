@@ -17,22 +17,20 @@ const isCoordinate = (value: unknown): value is number =>
 const pointOf = (event: ExternalEvent): LatLng | null =>
   isCoordinate(event.lat) && isCoordinate(event.lng) ? { lat: event.lat, lng: event.lng } : null;
 
-// Tonight's Xceed nights with a point (Luca, Dec 20). The venue's own hot spot keeps the centre: the nights of the
-// same venue go around it, like the creators' ones.
+// Every venue with an upcoming Xceed night is a dot on the map (Luca, Dec 20): one per venue, for its first night
+// (the list comes ordered by start). The venue's own hot spot keeps the centre: the dot goes beside it.
 export function placeXceedSpots(
   events: readonly ExternalEvent[],
-  now: Date,
-  timeZone: string,
   hotSpotVenueIds: ReadonlySet<string>,
 ): XceedSpotPlacement[] {
-  const taken = new Map<string, number>();
+  const placed = new Set<string>();
   return events.flatMap((event) => {
     const point = pointOf(event);
-    if (!point || !isTonight(event.startsAt, now, timeZone)) return [];
+    if (!point) return [];
     const key = event.venueId ?? `${point.lat}:${point.lng}`;
-    const before = taken.get(key) ?? 0;
-    taken.set(key, before + 1);
-    const slot = before + (event.venueId && hotSpotVenueIds.has(event.venueId) ? 1 : 0);
+    if (placed.has(key)) return [];
+    placed.add(key);
+    const slot = event.venueId && hotSpotVenueIds.has(event.venueId) ? 1 : 0;
     return [{ event, ...fanOutPoint(point, slot) }];
   });
 }

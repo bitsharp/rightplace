@@ -24,37 +24,37 @@ const event = (eventId: string, over: Partial<ExternalEvent> = {}): ExternalEven
 });
 
 describe('placeXceedSpots', () => {
-  it('disegna solo le serate di stasera che hanno un punto', () => {
+  it('un pallino per ogni locale con serate in arrivo, anche nei prossimi giorni', () => {
     const spots = placeXceedSpots(
       [
         event('tonight'),
-        event('tomorrow', { startsAt: '2026-12-20T22:00:00Z' }),
-        event('nowhere', { lat: null, lng: null }),
+        event('tomorrow', { startsAt: '2026-12-20T22:00:00Z', venueId: 'v2', lat: 45.5, lng: 9.2 }),
+        event('nowhere', { venueId: null, lat: null, lng: null }),
       ],
-      NOW,
-      TZ,
       new Set(),
     );
-    expect(spots.map((spot) => spot.event.eventId)).toEqual(['tonight']);
+    expect(spots.map((spot) => spot.event.eventId)).toEqual(['tonight', 'tomorrow']);
     expect(spots[0]).toMatchObject({ lat: 45.46, lng: 9.19 });
+  });
+
+  it('un locale con più serate ha un solo pallino, quello della prima serata', () => {
+    const spots = placeXceedSpots(
+      [event('first'), event('later', { startsAt: '2026-12-21T22:00:00Z' })],
+      new Set(),
+    );
+    expect(spots.map((spot) => spot.event.eventId)).toEqual(['first']);
   });
 
   it('ignora una serata senza coordinate numeriche (copia salvata da una versione vecchia)', () => {
     const old = { ...event('old'), lat: undefined, lng: undefined } as unknown as ExternalEvent;
-    expect(placeXceedSpots([old], NOW, TZ, new Set())).toEqual([]);
+    expect(placeXceedSpots([old], new Set())).toEqual([]);
     expect(xceedTarget(old).point).toBeNull();
   });
 
-  it('dopo mezzanotte la serata è ancora quella di stasera', () => {
-    const late = new Date('2026-12-20T02:00:00Z');
-    expect(placeXceedSpots([event('a')], late, TZ, new Set())).toHaveLength(1);
-  });
-
-  it('si sposta accanto al punto caldo del locale e alle altre serate dello stesso locale', () => {
-    const [first, second] = placeXceedSpots([event('a'), event('b')], NOW, TZ, new Set(['v1']));
-    expect(first?.lat).not.toBe(45.46);
-    expect([second?.lat, second?.lng]).not.toEqual([first?.lat, first?.lng]);
-    expect(Math.abs((first?.lat ?? 0) - 45.46)).toBeLessThan(0.002);
+  it('si sposta accanto al punto caldo del locale', () => {
+    const [spot] = placeXceedSpots([event('a')], new Set(['v1']));
+    expect(spot?.lat).not.toBe(45.46);
+    expect(Math.abs((spot?.lat ?? 0) - 45.46)).toBeLessThan(0.002);
   });
 });
 
