@@ -11,6 +11,10 @@ on:
         description: 'Pubblica gli update OTA anche se sono cambiate dipendenze native'
         type: boolean
         default: false
+      reimport_events:
+        description: 'Reimporta subito le serate Xceed (e cerca su Google i locali mancanti)'
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -67,12 +71,32 @@ jobs:
           echo y | supabase db push --linked
 
       - name: Edge Function cambiate
+        id: functions
         run: |
           # Prima l'elenco, poi il ciclo: se lo script fallisce il passo deve diventare rosso.
           functions="$(bash scripts/ci/changed-functions.sh "${{ steps.range.outputs.before }}" "$GITHUB_SHA")"
           for fn in $functions; do
             supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
           done
+          echo "list=$(echo $functions)" >> "$GITHUB_OUTPUT"
+
+      # Dopo un deploy di external-events-apify: rilegge l'ultima run riuscita di Apify, così serate e locali
+      # (anche quelli cercati su Google) si aggiornano subito invece che alla prossima importazione.
+      # Serve il secret GitHub EXTERNAL_EVENTS_KEY (lo stesso valore del secret Supabase): senza, il passo si salta.
+      - name: Reimporta le serate Xceed
+        if: contains(format(' {0} ', steps.functions.outputs.list), ' external-events-apify ') || inputs.reimport_events
+        # Un errore qui (Apify o Google giù) non deve fermare l'eas update che segue.
+        continue-on-error: true
+        env:
+          EXTERNAL_EVENTS_KEY: ${{ secrets.EXTERNAL_EVENTS_KEY }}
+        run: |
+          if [ -z "$EXTERNAL_EVENTS_KEY" ]; then
+            echo "::warning::Secret EXTERNAL_EVENTS_KEY assente: serate Xceed non reimportate"
+            exit 0
+          fi
+          curl --fail-with-body -sS -X POST \
+            "https://${{ secrets.SUPABASE_PROJECT_REF }}.supabase.co/functions/v1/external-events-apify" \
+            -H "x-events-key: $EXTERNAL_EVENTS_KEY" -H "Content-Type: application/json" -d '{}'
 
       - name: Servono dipendenze native nuove?
         id: native

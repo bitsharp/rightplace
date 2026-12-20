@@ -8,7 +8,7 @@ dei creator che pagano (principio 9): quelle vengono prima.
 
 Dal 20 dic 2026 (Luca):
 
-- ogni locale con serate Xceed in arrivo è un **pallino bianco sulla mappa** (sotto i punti caldi, mai numeri): un
+- ogni locale con serate Xceed in arrivo è un **pallino viola sulla mappa** (stesso colore dei punti caldi) (sotto i punti caldi, mai numeri): un
   tocco apre il **dettaglio del locale** sulla sua prima serata;
 - un riquadro della striscia eventi riporta alla **mappa**, che mostra il locale e poi ne apre il dettaglio, come una
   card del carosello; il link a Xceed sta nel dettaglio;
@@ -77,6 +77,14 @@ di 5 lettere. Una serata senza locale e senza coordinate resta solo nella strisc
    l'attore chiama il campo immagine in un altro modo: dirlo a Claude con un esempio di elemento del dataset.
    In alternativa, con una run già finita: `curl -X POST <url funzione> -H "x-events-key: ..." -d '{}'` legge l'ultima
    run riuscita dell'attore.
+
+## Rilascio automatico
+
+La GitHub Action `release` (al merge su `main`), dopo un deploy di `external-events-apify`, chiama la funzione da sola:
+rilegge l'ultima run riuscita di Apify e cerca su Google i locali mancanti. Serve il secret GitHub
+`EXTERNAL_EVENTS_KEY` (GitHub → Settings → Secrets and variables → Actions), con lo stesso valore del secret Supabase;
+senza, il passo si salta con un avviso. Per lanciarla a mano: Actions → release → Run workflow → *reimport_events*.
+Un errore in questo passo non blocca l'`eas update`.
 
 ## Interruttore
 
