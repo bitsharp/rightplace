@@ -82,4 +82,4 @@ scripts/               i18n-check
 - **Stile**: `StyleSheet` + token di `src/theme`; niente Tailwind/NativeWind.
 - **Permessi** dichiarati solo in `app.config.ts`, con test in `app.config.test.ts`: posizione solo in uso, fotocamera, foto, contatti, notifiche. Niente background location, microfono o Face ID.
 - **Commit convenzionali**: `feat(NN): …`, `fix: …`, `chore: …`.
-- **Build EAS**: mai senza conferma di Luca; Android solo `--local`. Regole in `CLAUDE.md`.
+- **Build EAS**: mai senza conferma di Luca; si lanciano dal workflow GitHub `build` (Android APK + iOS TestFlight). Regole in `CLAUDE.md`.
