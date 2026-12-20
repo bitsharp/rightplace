@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import { useCityEvents } from '@/features/events/hooks';
 import { useCurrentCity } from '@/features/map/useCurrentCity';
 import { usePostPhotoUrls } from '@/features/posts/hooks';
-import { openLink } from '@/lib/links/links';
 
 import { exploreEvents, tileCover } from './domain/explore';
 import type { ExploreEvent, VenueTile } from './domain/types';
@@ -32,7 +31,9 @@ export function useExploreScreen() {
     openEvent: (event: ExploreEvent) => {
       if (event.kind === 'sponsored')
         router.push({ pathname: '/event/[id]', params: { id: event.id } });
-      else void openLink(event.event.url);
+      // Luca, Dec 20: back to the map, which shows the venue and opens its page on that night (the Xceed link
+      // is in there).
+      else router.navigate({ pathname: '/map', params: { xceed: event.event.eventId } });
     },
     openPeople: () => router.push('/friends/people'),
   };

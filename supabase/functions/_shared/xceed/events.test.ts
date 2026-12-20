@@ -24,6 +24,9 @@ Deno.test("legge solo i dati pubblici dell'evento", () => {
       lat: 45.45,
       lng: 9.2,
       city_slug: 'milano',
+      genres: [],
+      lineup: ['DJ'],
+      about: null,
     },
   ]);
 });
@@ -64,7 +67,10 @@ Deno.test('senza tipo un elemento con nome e data è un evento', () => {
 
 Deno.test("senza coordinate (come nell'output reale) tiene la città dello slug", () => {
   const row = parseXceedEvents([
-    { ...event, venue: { name: 'Pineta Milano', citySlug: 'milano', latitude: null, longitude: null } },
+    {
+      ...event,
+      venue: { name: 'Pineta Milano', citySlug: 'milano', latitude: null, longitude: null },
+    },
   ])[0];
   assertEquals([row.lat, row.lng, row.city_slug], [null, null, 'milano']);
 });
@@ -72,4 +78,32 @@ Deno.test("senza coordinate (come nell'output reale) tiene la città dello slug"
 Deno.test('uno slug città strano non passa', () => {
   const row = parseXceedEvents([{ ...event, venue: { name: 'X', citySlug: 'Mi lano; drop' } }])[0];
   assertEquals(row.city_slug, null);
+});
+
+Deno.test('tiene generi musicali, nomi della line-up e descrizione, ripuliti', () => {
+  const row = parseXceedEvents([
+    {
+      ...event,
+      genres: ['Techno', { name: 'House' }, 'Techno', '', 7],
+      lineup: [{ name: 'Anna' }, 'Bob', { url: 'https://x' }],
+      about: '  <p>Una notte <b>lunga</b></p>\n\n',
+    },
+  ])[0];
+  assertEquals(row.genres, ['Techno', 'House']);
+  assertEquals(row.lineup, ['Anna', 'Bob']);
+  assertEquals(row.about, 'Una notte lunga');
+});
+
+Deno.test('limita generi, line-up e descrizione', () => {
+  const row = parseXceedEvents([
+    {
+      ...event,
+      genres: Array.from({ length: 20 }, (_, i) => `G${i}`),
+      lineup: Array.from({ length: 30 }, (_, i) => ({ name: `A${i}` })),
+      about: 'x'.repeat(2000),
+    },
+  ])[0];
+  assertEquals(row.genres.length, 6);
+  assertEquals(row.lineup.length, 12);
+  assertEquals(row.about?.length, 600);
 });

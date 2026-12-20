@@ -15,12 +15,16 @@ export function placeEventSpots(
     const taken = seenPerVenue.get(event.venueId) ?? 0;
     seenPerVenue.set(event.venueId, taken + 1);
     const slot = taken + (hotSpotVenueIds.has(event.venueId) ? 1 : 0);
-    if (slot === 0) return { event, lat: event.lat, lng: event.lng };
-    const angle = (slot - 1) * (Math.PI / 2) + Math.PI / 4;
-    return {
-      event,
-      lat: event.lat + Math.sin(angle) * OFFSET_DEGREES,
-      lng: event.lng + Math.cos(angle) * OFFSET_DEGREES,
-    };
+    return { event, ...fanOutPoint({ lat: event.lat, lng: event.lng }, slot) };
   });
+}
+
+// Slot 0 is the venue itself; the next ones go around it, a quarter turn apart.
+export function fanOutPoint(point: { lat: number; lng: number }, slot: number) {
+  if (slot === 0) return point;
+  const angle = (slot - 1) * (Math.PI / 2) + Math.PI / 4;
+  return {
+    lat: point.lat + Math.sin(angle) * OFFSET_DEGREES,
+    lng: point.lng + Math.cos(angle) * OFFSET_DEGREES,
+  };
 }

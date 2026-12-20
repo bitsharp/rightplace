@@ -132,5 +132,15 @@ describe('useVenueFocus', () => {
       expect(onOpenVenue).toHaveBeenCalledWith('fuori');
       expect(result.current.focus).toBeUndefined();
     });
+
+    it('con una sua apertura (serata Xceed) mostra il punto e poi apre quella, non il locale', async () => {
+      const { result, onOpenVenue } = await setup();
+      const open = jest.fn();
+      await act(async () => result.current.select('a', null, open));
+      expect(result.current.highlight).toMatchObject({ venueId: 'a' });
+      await advance(OPEN_DELAY_MS);
+      expect(open).toHaveBeenCalledTimes(1);
+      expect(onOpenVenue).not.toHaveBeenCalled();
+    });
   });
 });

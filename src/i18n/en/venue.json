@@ -169,5 +169,18 @@
     "cta": "Open on Vibe Events",
     "photo": "Photo of the night {{title}}",
     "source": "From vibeevents.it"
+  },
+  "xceed": {
+    "label": "THE NIGHT · FROM XCEED",
+    "times": "Time {{times}}",
+    "genres": "Music",
+    "lineup": "Line-up: {{names}}",
+    "cta": "Open on Xceed",
+    "open": "Open the night on Xceed: {{title}}",
+    "poster": "Poster of the night {{title}}",
+    "posterCaption": "Poster from Xceed",
+    "page": "Page {{current}} of {{total}}",
+    "missing": "This night is no longer listed.",
+    "title": "Night"
   }
 }

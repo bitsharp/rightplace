@@ -62,7 +62,10 @@ const xceed = {
 const rpcCalls = (name: string) =>
   fakeSupabase.rpc.mock.calls.filter(([called]) => called === name);
 
-function seed({ posts = [post('p1', 'Che serata')] } = {}) {
+function seed({
+  posts = [post('p1', 'Che serata')],
+  event = xceed as Record<string, unknown>,
+} = {}) {
   setFakeRpc({
     get_active_cities: [
       { slug: 'milano', name: 'Milano', country: 'IT', lat: 45.46, lng: 9.19, default_zoom: 13 },
@@ -72,7 +75,7 @@ function seed({ posts = [post('p1', 'Che serata')] } = {}) {
       creatorEvent(true),
       { ...creatorEvent(false), event_id: 'c2', name: 'Non pagata' },
     ],
-    get_external_events: [xceed],
+    get_external_events: [event],
     get_venue_posts: posts,
     mark_venue_feed_seen: null,
     get_following: [],
@@ -144,14 +147,26 @@ describe('tab Locali: griglia stile Instagram', () => {
     expect(screen.queryByText('Non pagata')).toBeNull();
   });
 
-  it('una serata Xceed si apre nel browser', async () => {
+  it('una serata Xceed riporta alla mappa e apre il locale su quella serata', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    seed({ event: { ...xceed, venue_id: 'arena', lat: 45.46, lng: 9.19 } });
+    await renderApp('ready', '/friends');
+    await fireEvent.press(
+      await screen.findByRole('button', { name: /explore\.eventA11y.*Friday Night/ }),
+    );
+    await waitFor(() => expect(screen).toHavePathname('/map'));
+    await waitFor(() => expect(screen).toHavePathname('/venue/arena'), { timeout: 3000 });
+    expect(screen).toHaveSearchParams({ id: 'arena', xceed: 'x1' });
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it('una serata Xceed senza locale apre la sua pagina', async () => {
     seed();
     await renderApp('ready', '/friends');
     await fireEvent.press(
       await screen.findByRole('button', { name: /explore\.eventA11y.*Friday Night/ }),
     );
-    expect(open).toHaveBeenCalledWith('https://xceed.me/en/milano/event/friday-night/1');
+    await waitFor(() => expect(screen).toHavePathname('/xceed/x1'), { timeout: 3000 });
   });
 
   it('dalla riga Persone arrivo a richieste, seguiti e contatti', async () => {

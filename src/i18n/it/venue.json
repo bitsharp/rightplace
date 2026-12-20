@@ -169,5 +169,18 @@
     "cta": "Apri su Vibe Events",
     "photo": "Foto della serata {{title}}",
     "source": "Da vibeevents.it"
+  },
+  "xceed": {
+    "label": "LA SERATA · DA XCEED",
+    "times": "Orario {{times}}",
+    "genres": "Musica",
+    "lineup": "Line-up: {{names}}",
+    "cta": "Apri su Xceed",
+    "open": "Apri la serata su Xceed: {{title}}",
+    "poster": "Locandina della serata {{title}}",
+    "posterCaption": "Locandina da Xceed",
+    "page": "Pagina {{current}} di {{total}}",
+    "missing": "Questa serata non c'è più.",
+    "title": "Serata"
   }
 }

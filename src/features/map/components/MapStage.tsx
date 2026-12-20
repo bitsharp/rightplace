@@ -5,6 +5,9 @@ import { Alert, StyleSheet, View } from 'react-native';
 import { useTabBarInset } from '@/components/app/tabBarInset';
 import { colors, spacing } from '@/theme/tokens';
 
+import type { ExternalEvent } from '@/features/explore/domain/types';
+import type { XceedSpotPlacement } from '@/features/xceed/domain/nights';
+
 import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
@@ -25,6 +28,8 @@ type Props = {
   onOpenVenue: (venueId: string) => void;
   events?: readonly EventSpotPlacement[];
   onOpenEvent?: (eventId: string) => void;
+  xceedEvents?: readonly XceedSpotPlacement[];
+  onOpenXceed?: (event: ExternalEvent) => void;
   ownSpot?: OwnSpot | null;
   me?: OwnIdentity | null;
   onPickSpot?: (point: { lat: number; lng: number }) => void;

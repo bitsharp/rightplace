@@ -17,6 +17,7 @@ import { MarkerTapArea, markerPress } from './MarkerTapArea';
 // Coloured "stasera" hot spots, "Tu" above everything.
 export const Z_INDEX = {
   spot: 2,
+  xceed: 2.2,
   friendDot: 2.5,
   event: 3,
   hotSpot: 4,

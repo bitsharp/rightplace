@@ -81,7 +81,45 @@ describe('explore api', () => {
         endsAt: null,
         imageUrl: 'https://i/x.jpg',
         url: 'https://xceed.me/e',
+        genres: [],
+        lineup: [],
+        about: null,
+        lat: null,
+        lng: null,
       },
     ]);
+  });
+
+  it('legge anche il tipo di serata e il punto dove disegnarla', async () => {
+    respondWith([
+      {
+        event_id: 'e1',
+        title: 'Friday',
+        venue_name: 'Arena',
+        venue_id: 'v1',
+        starts_at: '2026-12-19T22:00:00+00:00',
+        ends_at: null,
+        image_url: null,
+        url: 'https://xceed.me/e',
+        source: 'xceed',
+        genres: ['Techno'],
+        lineup: ['Anna'],
+        about: 'Lunga',
+        lat: 45.4,
+        lng: 9.1,
+      },
+    ]);
+    const [event] = await fetchExternalEvents('milano');
+    expect(event).toMatchObject({
+      genres: ['Techno'],
+      lineup: ['Anna'],
+      about: 'Lunga',
+      lat: 45.4,
+      lng: 9.1,
+    });
+    expect(fakeSupabase.rpc).toHaveBeenCalledWith('get_external_events', {
+      p_city_slug: 'milano',
+      p_limit: 100,
+    });
   });
 });

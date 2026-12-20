@@ -10,6 +10,7 @@ import { MonoLabel } from '@/components/ui/MonoLabel';
 import { colors, spacing } from '@/theme/tokens';
 
 import { HeroFade } from './HeroGradients';
+import { VenueCoverPager, type CoverPage } from './VenueCoverPager';
 
 const ASPECT_RATIO = 4 / 3;
 const PLACEHOLDER_HEIGHT = 240;
@@ -19,13 +20,46 @@ type Props = {
   kind: string;
   // Banner of a night created by a user (signed URL, 1 h): their photo, not Google's.
   bannerUrl?: string | null;
+  // The poster of the night shown (Xceed, Luca Dec 20): first page, the venue's photo after it.
+  poster?: { uri: string; title: string } | null;
 };
 
 // Full-width cover of the venue page. The photo is public and third party (switchable server-side, caption
 // "Foto da Google Maps"); it can be cached on disk, unlike the ephemeral user photos (principle 5).
 // Absent or broken: the illustration of the venue kind (no caption: it is not a photo), never an empty box.
 // A user's banner is ephemeral UGC: memory cache only and no "Google Maps" caption.
-export function VenueCoverPhoto({ photoUrl: googleUrl, kind, bannerUrl = null }: Props) {
+export function VenueCoverPhoto({ poster = null, ...props }: Props) {
+  const { t } = useTranslation('venue');
+  const [failed, setFailed] = useState<ReadonlySet<CoverPage['id']>>(new Set());
+  if (!poster || failed.has('poster')) return <SingleCover {...props} />;
+  const pages: CoverPage[] = [
+    {
+      id: 'poster',
+      uri: poster.uri,
+      caption: t('xceed.posterCaption'),
+      fit: 'contain',
+      label: t('xceed.poster', { title: poster.title }),
+    },
+  ];
+  if (props.photoUrl && !failed.has('photo'))
+    pages.push({
+      id: 'photo',
+      uri: props.photoUrl,
+      caption: t('cover.caption'),
+      fit: 'cover',
+      label: t('cover.open'),
+    });
+  return (
+    <View testID="venue-hero" style={styles.hero}>
+      <VenueCoverPager
+        pages={pages}
+        onPageError={(id) => setFailed((before) => new Set(before).add(id))}
+      />
+    </View>
+  );
+}
+
+function SingleCover({ photoUrl: googleUrl, kind, bannerUrl = null }: Omit<Props, 'poster'>) {
   const photoUrl = googleUrl ?? bannerUrl;
   const isBanner = !googleUrl && Boolean(bannerUrl);
   const { t } = useTranslation('venue');
