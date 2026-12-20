@@ -96,6 +96,7 @@ Il progetto EAS esiste già: **non** eseguire `eas init` né crearne un altro. R
 Il piano Free di EAS dà 30 build cloud/mese a bassa priorità, **di cui al massimo 15 iOS**. EAS Update è gratis fino a 1.000 utenti attivi. Regole vincolanti:
 
 - **Mai lanciare `eas build` nel cloud senza chiedere conferma esplicita a Luca.**
+- **La priorità resta sempre `eas update`** (Luca, 20/12/2026): la build si fa solo quando Luca la conferma in chat.
 - **Dal 20/12/2026 (scelta di Luca) le build si lanciano dal workflow GitHub `build`** (`.github/workflows/build.yml`, solo a mano): Android `preview` nel cloud EAS con link diretto all'APK, iOS `production` inviata da sola a TestFlight. Claude lo lancia (`gh api … /actions/workflows/build.yml/dispatches`) solo quando Luca lo chiede in chat, poi gli manda il link all'APK e lo avvisa quando iOS è su TestFlight. Ogni lancio consuma la quota Free (30/mese, max 15 iOS).
 - **Android in locale** (`eas build --platform android --local`, gratis) resta possibile per le prove sul PC di Luca.
 - **iOS cloud: solo build `preview` o `production` richieste esplicitamente.** Obiettivo: ≤ 2 build iOS al mese.
