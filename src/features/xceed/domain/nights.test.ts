@@ -1,6 +1,12 @@
 import type { ExternalEvent } from '@/features/explore/domain/types';
 
-import { placeXceedSpots, venueXceedNight, xceedTarget, xceedTimes } from './nights';
+import {
+  placeXceedSpots,
+  venueXceedNight,
+  withXceedBadges,
+  xceedTarget,
+  xceedTimes,
+} from './nights';
 
 const TZ = 'Europe/Rome';
 // Sat 19 Dec 2026, 20:00 in Milano.
@@ -51,10 +57,21 @@ describe('placeXceedSpots', () => {
     expect(xceedTarget(old).point).toBeNull();
   });
 
-  it('si sposta accanto al punto caldo del locale', () => {
-    const [spot] = placeXceedSpots([event('a')], new Set(['v1']));
-    expect(spot?.lat).not.toBe(45.46);
-    expect(Math.abs((spot?.lat ?? 0) - 45.46)).toBeLessThan(0.002);
+  it('un locale che ha già un punto caldo non ha un pallino a parte: lo stesso viola sparirebbe sotto', () => {
+    const spots = placeXceedSpots(
+      [event('hot'), event('quiet', { venueId: 'v2', lat: 45.5, lng: 9.2 })],
+      new Set(['v1']),
+    );
+    expect(spots.map((spot) => spot.event.eventId)).toEqual(['quiet']);
+  });
+});
+
+describe('withXceedBadges', () => {
+  const hotSpot = (venueId: string) => ({ venueId, name: venueId }) as never;
+
+  it('segna i punti caldi dei locali con una serata Xceed in arrivo', () => {
+    const marked = withXceedBadges([hotSpot('v1'), hotSpot('v9')], [event('a')]);
+    expect(marked.map((spot: { hasXceed?: boolean }) => spot.hasXceed)).toEqual([true, false]);
   });
 });
 

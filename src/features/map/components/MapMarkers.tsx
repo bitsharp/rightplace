@@ -183,14 +183,23 @@ export function HotSpotMarkers({
       key={venue.venueId}
       venue={venue}
       urls={urls}
-      contentKey={[venue.venueId, venue.goingBand, venue.maybeBand, venue.friendsCount ?? ''].join(
-        ':',
-      )}
+      contentKey={[
+        venue.venueId,
+        venue.goingBand,
+        venue.maybeBand,
+        venue.friendsCount ?? '',
+        venue.hasXceed === true,
+      ].join(':')}
       testID={`marker-hot-${venue.venueId}`}
       zIndex={Z_INDEX.hotSpot + TIER_Z_OFFSET[hotSpotTier(venue.goingBand, venue.maybeBand)]}
       onOpenVenue={onOpenVenue}
     >
-      <HotSpot venueName={venue.name} goingBand={venue.goingBand} maybeBand={venue.maybeBand} />
+      <HotSpot
+        venueName={venue.name}
+        goingBand={venue.goingBand}
+        maybeBand={venue.maybeBand}
+        xceed={venue.hasXceed === true}
+      />
     </VenueMarker>
   ));
 }

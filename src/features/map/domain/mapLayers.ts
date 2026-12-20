@@ -24,7 +24,8 @@ export type MapVenue = {
 };
 
 // A hot spot always has bands: the type says so, so no marker can print a made-up "pochi".
-export type HotSpotVenue = MapVenue & { goingBand: Band; maybeBand: Band };
+// hasXceed: the venue has an upcoming Xceed night, shown as a badge on the hot spot's edge.
+export type HotSpotVenue = MapVenue & { goingBand: Band; maybeBand: Band; hasXceed?: boolean };
 
 export type FriendVenue = {
   venueId: string;
