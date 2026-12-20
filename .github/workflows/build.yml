@@ -1,0 +1,98 @@
+name: build
+
+# Build native nel cloud EAS. Parte SOLO a mano (Actions → build → Run workflow, o Claude su richiesta esplicita
+# di Luca in chat): ogni lancio consuma la quota del piano Free (30 build/mese, max 15 iOS). Vedi CLAUDE.md.
+# - Android: profilo preview, APK con link diretto (stampato nel riepilogo e nel log come "APK: …").
+# - iOS: profilo production, inviata da sola a TestFlight (--auto-submit).
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Piattaforma'
+        type: choice
+        options: [all, android, ios]
+        default: all
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+env:
+  GIT_CLONE_PROTECTION_ACTIVE: 'false'
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+  BUILDS_PAGE: https://expo.dev/accounts/bitsharp-slu/projects/rightplace/builds
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test -- --ci
+      # Le due verifiche che CLAUDE.md chiede prima di ogni build cloud.
+      - run: npx expo-doctor
+      - run: npx expo prebuild --no-install --clean
+
+  android:
+    needs: check
+    if: inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    # Le build Free restano in coda anche più di un'ora.
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build Android (APK preview)
+        run: |
+          eas build --platform android --profile preview --non-interactive --json > build.json
+          id="$(jq -r '.[0].id' build.json)"
+          apk="$(jq -r '.[0].artifacts.buildUrl // empty' build.json)"
+          echo "BUILD: $BUILDS_PAGE/$id"
+          echo "APK: $apk"
+          {
+            echo "### Android pronta"
+            echo "- APK da scaricare: $apk"
+            echo "- Pagina della build (con QR): $BUILDS_PAGE/$id"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ios:
+    needs: check
+    if: inputs.platform != 'android'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      # L'invio a TestFlight lo fa EAS dopo la build: serve la chiave App Store Connect salvata su EAS
+      # (eas credentials → App Store Connect API Key). Apple manda la mail quando la build è in TestFlight.
+      - name: Build iOS (production) e invio a TestFlight
+        run: |
+          eas build --platform ios --profile production --auto-submit --non-interactive --json > build.json
+          id="$(jq -r '.[0].id' build.json)"
+          echo "BUILD: $BUILDS_PAGE/$id"
+          {
+            echo "### iOS pronta, inviata a TestFlight"
+            echo "- Pagina della build: $BUILDS_PAGE/$id"
+            echo "- Invii: https://expo.dev/accounts/bitsharp-slu/projects/rightplace/submissions"
+          } >> "$GITHUB_STEP_SUMMARY"
