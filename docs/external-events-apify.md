@@ -8,7 +8,7 @@ dei creator che pagano (principio 9): quelle vengono prima.
 
 Dal 20 dic 2026 (Luca):
 
-- ogni locale con serate Xceed in arrivo è un **pallino bianco sulla mappa** (sotto i punti caldi, mai numeri): un
+- ogni locale con serate Xceed in arrivo è un **pallino viola sulla mappa** (stesso colore dei punti caldi) (sotto i punti caldi, mai numeri): un
   tocco apre il **dettaglio del locale** sulla sua prima serata;
 - un riquadro della striscia eventi riporta alla **mappa**, che mostra il locale e poi ne apre il dettaglio, come una
   card del carosello; il link a Xceed sta nel dettaglio;

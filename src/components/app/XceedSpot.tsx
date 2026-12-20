@@ -14,8 +14,9 @@ type Props = {
 
 const DIAMETER = 22;
 
-// A venue with a night listed on Xceed (Luca, Dec 20: "un pallino come gli altri"). A dot like the hot spots, but
-// white and without a number: it is not a declaration (principle 11) nor a sponsored night (principle 9).
+// A venue with a night listed on Xceed (Luca, Dec 20: "un pallino come gli altri", "dello stesso colore degli altri").
+// Same purple as the hot spots but without a number: it is not a declaration (principle 11) nor a sponsored night
+// (principle 9), so no band and no SPONSORIZZATA label.
 export function XceedSpot({ title, venueName, onPress }: Props) {
   const { t } = useTranslation('ui');
   return (
@@ -42,8 +43,8 @@ const styles = StyleSheet.create({
     height: DIAMETER,
     borderRadius: DIAMETER / 2,
     borderWidth: 2,
-    borderColor: colors.text,
-    backgroundColor: colors.surface,
-    shadowColor: colors.text,
+    borderColor: colors.going,
+    backgroundColor: colors.goingTint,
+    shadowColor: colors.going,
   },
 });
