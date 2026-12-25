@@ -1,4 +1,5 @@
-import { json, safeEqual } from '../_shared/auth.ts';
+import { datasetIdOf, hasEventsKey } from '../_shared/apify/webhook.ts';
+import { json } from '../_shared/auth.ts';
 import { type ExternalEventRow, parseXceedEvents } from '../_shared/xceed/events.ts';
 import type { LocateResult } from '../_shared/xceed/locate.ts';
 
@@ -10,40 +11,21 @@ export type ExternalEventsDeps = {
   log: (message: string) => void;
   // Looks up on Google the venues not in our catalogue (absent: skipped).
   locate?: () => Promise<LocateResult>;
+  // Asks Apify for the cover photos whose link is expiring and says how many (absent: skipped).
+  refreshPhotos?: () => Promise<number>;
 };
-
-const DATASET_ID = /^[A-Za-z0-9]{1,64}$/;
-
-// Fail closed: an unset EXTERNAL_EVENTS_KEY or a missing header never authorizes.
-function isAuthorized(request: Request, key: string): boolean {
-  const provided = request.headers.get('x-events-key');
-  if (key === '' || provided === null || provided === '') return false;
-  return safeEqual(provided, key);
-}
-
-async function datasetIdOf(request: Request): Promise<string | null | undefined> {
-  const body: unknown = await request.json().catch(() => ({}));
-  const resource =
-    typeof body === 'object' && body !== null
-      ? (body as { resource?: unknown }).resource
-      : undefined;
-  const id =
-    typeof resource === 'object' && resource !== null
-      ? (resource as { defaultDatasetId?: unknown }).defaultDatasetId
-      : undefined;
-  if (id === undefined || id === null) return null;
-  return typeof id === 'string' && DATASET_ID.test(id) ? id : undefined;
-}
 
 // Called by an Apify webhook (run succeeded) or by hand: there is no user JWT, the credential is `x-events-key`.
 export async function handleExternalEvents(
   request: Request,
   deps: ExternalEventsDeps,
 ): Promise<Response> {
-  if (!isAuthorized(request, deps.key)) return json({ error: 'UNAUTHORIZED' }, 401);
+  if (!hasEventsKey(request, deps.key)) return json({ error: 'UNAUTHORIZED' }, 401);
   if (request.method !== 'POST') return json({ error: 'METHOD_NOT_ALLOWED' }, 405);
   const datasetId = await datasetIdOf(request);
   if (datasetId === undefined) return json({ error: 'INVALID_DATASET' }, 400);
+  // The daily tick of the photos too: it must not depend on Xceed.
+  await refreshPhotos(deps);
   try {
     const rows = parseXceedEvents(await deps.fetchItems(datasetId));
     const imported = rows.length > 0 ? await deps.importRows(rows) : 0;
@@ -66,5 +48,15 @@ async function locate(deps: ExternalEventsDeps): Promise<LocateResult | null> {
   } catch {
     deps.log('external-events venues failed');
     return null;
+  }
+}
+
+// A failure only delays the photos: the venues asked are retried after a few days.
+async function refreshPhotos(deps: ExternalEventsDeps): Promise<void> {
+  if (!deps.refreshPhotos) return;
+  try {
+    deps.log(`venue-photos asked=${await deps.refreshPhotos()}`);
+  } catch (error) {
+    deps.log(`venue-photos start failed: ${error instanceof Error ? error.message : 'unknown'}`);
   }
 }
