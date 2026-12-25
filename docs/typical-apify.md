@@ -81,9 +81,27 @@ Eccezione estesa del principio 11 / "nessuno scraping" di `CLAUDE.md`: solo ques
 - Le colonne non sono leggibili dai client (grant per colonna del prompt 20): la foto arriva solo da `get_venue_detail`, che
   la restituisce solo se il flag server `venue_photo_apify` è acceso **e** `photo_fetched_at` è più recente di 60 giorni.
 - Il job giornaliero `purge-stale-venue-photos` (04:45 UTC) azzera `photo_url` e `photo_fetched_at` oltre i 60 giorni.
-- Se l'immagine non carica, il client nasconde la foto (nessun box rotto); se manca, il layout è quello di prima.
+- Se l'immagine non carica o manca, il client mostra l'illustrazione (nessun box rotto).
+
+### Rinnovo automatico (25 dic 2026)
+
+I link `googleusercontent.com` presi da Apify **smettono di funzionare dopo qualche settimana**: le foto importate a
+novembre erano sparite dall'app a dicembre. Ora si rinnovano da sole:
+
+1. il webhook giornaliero delle serate Xceed chiama `external-events-apify`, che prende con `claim_venue_photos` i locali
+   senza foto o con un link più vecchio di **10 giorni** (max 200 al giorno, prima chi aveva già una foto) e avvia
+   l'attore `compass~crawler-google-places`;
+2. a run finita Apify chiama `venue-photos-apify`, che salva solo i link con `import_venue_photos_apify`.
+
+Nessun secret nuovo (`APIFY_TOKEN` ed `EXTERNAL_EVENTS_KEY` ci sono già). Costo: ~0,004 $ a locale ogni 10 giorni
+(200 locali ≈ 2,4 $ al mese), con un tetto di **1 $ per run** (`maxTotalChargeUsd`). Dopo una run fallita si riprova dopo
+3 giorni; un locale senza foto su Google si richiede dopo 10. Se la Task Xceed viene spenta, anche le foto si fermano.
+Controllo: `select count(*) filter (where photo_fetched_at > now() - interval '10 days'), count(*) from venues where is_active;`
+e i log delle due funzioni (`venue-photos asked=…`, `venue-photos received=… imported=…`).
 
 ### Interruttori
+
+- Rinnovo automatico: segue il flag `venue_photo_apify` qui sotto (spento = nessuna run).
 
 - Script: `VENUE_PHOTOS_APIFY_ENABLED=true` (default **spento**, separato da `TYPICAL_APIFY_ENABLED`). Spento, lo script non
   legge né scrive nessuna foto.

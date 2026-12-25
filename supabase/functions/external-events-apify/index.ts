@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { buildPhotosRun } from '../_shared/apify/venuePhotos.ts';
 import type { ExternalEventRow } from '../_shared/xceed/events.ts';
 import {
   buildPlaceLookup,
@@ -19,6 +20,8 @@ const MAX_ITEMS = 1000;
 const placesKey = Deno.env.get('GOOGLE_PLACES_API_KEY') ?? '';
 // At most this many Text Search calls per import (cost cap): the rest wait for the next day.
 const MAX_LOOKUPS = 25;
+// At most this many venues per photo run (cost cap): the rest wait for the next day.
+const MAX_PHOTOS = 200;
 
 const admin = createClient(supabaseUrl, serviceRoleKey, { auth: { persistSession: false } });
 
@@ -69,6 +72,22 @@ async function link(citySlug: string, venueName: string, venueId: string | null)
   return typeof data === 'number' ? data : 0;
 }
 
+// The answer comes later, to venue-photos-apify.
+async function refreshPhotos(): Promise<number> {
+  const { data, error } = await admin.rpc('claim_venue_photos', { p_limit: MAX_PHOTOS });
+  if (error) throw new Error('CLAIM_FAILED');
+  const placeIds = Array.isArray(data) ? (data as string[]) : [];
+  if (placeIds.length === 0) return 0;
+  const { url, init } = buildPhotosRun(placeIds, {
+    token: apifyToken,
+    callbackUrl: `${supabaseUrl}/functions/v1/venue-photos-apify`,
+    key,
+  });
+  const response = await fetch(url, init);
+  if (!response.ok) throw new Error(`APIFY_${response.status}`);
+  return placeIds.length;
+}
+
 Deno.serve((request) =>
   handleExternalEvents(request, {
     key,
@@ -76,5 +95,6 @@ Deno.serve((request) =>
     importRows,
     log: (m) => console.log(m),
     locate: placesKey === '' ? undefined : () => locateVenues({ toLocate, lookup, save, link }),
+    refreshPhotos: apifyToken === '' ? undefined : refreshPhotos,
   }),
 );

@@ -94,3 +94,20 @@ Deno.test('se la ricerca dei locali fallisce le serate restano importate', async
   assertEquals(response.status, 200);
   assertEquals((await response.json()).imported, 1);
 });
+
+Deno.test('ogni importazione rinnova anche le foto dei locali, pure se Xceed non risponde', async () => {
+  let asked = 0;
+  const refreshPhotos = () => Promise.resolve(++asked);
+  await handleExternalEvents(post({}), makeDeps({ refreshPhotos }).deps);
+  const down = makeDeps({ refreshPhotos, fetchItems: () => Promise.reject(new Error('down')) });
+  assertEquals((await handleExternalEvents(post({}), down.deps)).status, 502);
+  assertEquals(asked, 2);
+  await handleExternalEvents(post({}, 'no'), makeDeps({ refreshPhotos }).deps);
+  assertEquals(asked, 2);
+});
+
+Deno.test('se le foto non partono le serate restano importate', async () => {
+  const { deps, logs } = makeDeps({ refreshPhotos: () => Promise.reject(new Error('APIFY_402')) });
+  assertEquals((await handleExternalEvents(post({}), deps)).status, 200);
+  assertEquals(logs.some((line) => line.includes('APIFY_402')), true);
+});
