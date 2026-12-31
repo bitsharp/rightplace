@@ -5,6 +5,7 @@ import { useSession } from '@/features/auth/useSession';
 import { useMyChatRooms } from '@/features/chat/hooks';
 import { roundedDistanceKm } from '@/features/map/domain/distance';
 import { useMyDeclaration } from '@/features/map/hooks';
+import { useShowOnMap } from '@/features/map/useShowOnMap';
 import { isGooglePlaceId } from '@/features/venues/domain/googleMaps';
 
 import { useAvatarUrls } from '@/features/profile/avatar/hooks';
@@ -63,6 +64,7 @@ export function useVenueScreen(venueId: string) {
     (room) => room.venueId === venueId && room.eventId === null,
   );
   const openFriend = useOpenFriend();
+  const showOnMap = useShowOnMap();
   const [direction, setDirection] = useState<TransportDirection>('there');
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -109,6 +111,7 @@ export function useVenueScreen(venueId: string) {
     sheetOpen,
     openSheet: () => setSheetOpen(true),
     closeSheet: () => setSheetOpen(false),
+    showOnMap: () => showOnMap(venueId),
     goBack: () => (router.canGoBack() ? router.back() : router.replace('/map')),
   };
 }

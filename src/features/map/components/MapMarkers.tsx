@@ -22,6 +22,7 @@ export const Z_INDEX = {
   event: 3,
   hotSpot: 4,
   highlight: 4.5,
+  found: 4.6,
   own: 5,
   you: 6,
 } as const;

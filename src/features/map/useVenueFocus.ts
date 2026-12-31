@@ -14,6 +14,7 @@ export const REDUCED_OPEN_DELAY_MS = 300;
 export const VENUE_FOCUS_DELTA = 0.008;
 
 export type HighlightTarget = { venueId: string; point: LatLng; animated: boolean };
+export type FoundVenue = { venueId: string; name: string; point: LatLng };
 
 // Any card of the carousel: a tap first shows the venue on the map (camera + ring), then opens its detail; the
 // last tap wins. Coordinates come from the rows of get_city_map, else from the card; without them the detail
@@ -23,11 +24,13 @@ export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: 
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [focus, setFocus] = useState<MapFocus | undefined>(undefined);
   const [highlight, setHighlight] = useState<HighlightTarget | null>(null);
+  const [found, setFound] = useState<FoundVenue | null>(null);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const select = useCallback(
     (venueId: string, cardPoint: LatLng | null = null, open = () => onOpenVenue(venueId)) => {
       clearTimeout(timer.current);
+      setFound(null);
       const point = coordsOfVenue(rows, venueId) ?? cardPoint;
       if (!point) {
         setHighlight(null);
@@ -49,5 +52,16 @@ export function useVenueFocus(rows: readonly MapVenue[], onOpenVenue: (venueId: 
     [rows, onOpenVenue, reduceMotion],
   );
 
-  return { focus, highlight, select };
+  // A venue looked up with the search: the map goes there and stays, the venue keeps its tag until a card is chosen.
+  const show = useCallback(
+    (venue: FoundVenue) => {
+      clearTimeout(timer.current);
+      setHighlight(null);
+      setFound(venue);
+      setFocus({ point: venue.point, delta: VENUE_FOCUS_DELTA, animated: !reduceMotion });
+    },
+    [reduceMotion],
+  );
+
+  return { focus, highlight, found, select, show };
 }

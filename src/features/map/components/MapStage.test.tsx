@@ -194,6 +194,18 @@ describe('MapStage: all’apertura si vedono tutti gli amici', () => {
     expect(animateToRegion).toHaveBeenCalledTimes(1);
   });
 
+  it('gli amici arrivati dopo non spostano la mappa dal locale trovato con la ricerca', async () => {
+    const point = { lat: 45.47, lng: 9.2 };
+    const shown = {
+      venueFocus: { point },
+      found: { venueId: 'v1', name: 'Bar Brera', point },
+    };
+    const { rerender } = await render(<MapStage {...baseProps} {...shown} />);
+    await rerender(<MapStage {...baseProps} {...shown} layers={withFriend} />);
+    expect(animateToRegion).toHaveBeenCalledTimes(1);
+    expect(animateToRegion.mock.calls[0]?.[0]).toMatchObject({ latitude: 45.47 });
+  });
+
   it('senza amici la mappa resta sulla vista della città', async () => {
     await render(<MapStage {...baseProps} />);
     expect(animateToRegion).not.toHaveBeenCalled();

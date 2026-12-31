@@ -56,6 +56,7 @@ export function MapScreen() {
         onEnableLocation={map.openLocationSettings}
         venueFocus={map.venueFocus}
         highlight={map.highlight}
+        found={map.found}
       />
       <SpotSheet point={map.spotPoint} onClose={map.closeSpot} />
       <TourOverlay screen="map" />

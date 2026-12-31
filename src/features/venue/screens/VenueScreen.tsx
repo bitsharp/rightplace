@@ -123,7 +123,12 @@ function VenueBody({ screen, xceedId }: BodyProps) {
         poster={night?.imageUrl ? { uri: night.imageUrl, title: night.title } : null}
       />
       <View style={[styles.pad, styles.body]}>
-        <VenueHeader detail={venue} status={screen.status} distanceKm={screen.distanceKm} />
+        <VenueHeader
+          detail={venue}
+          status={screen.status}
+          distanceKm={screen.distanceKm}
+          onShowOnMap={screen.showOnMap}
+        />
         <Bands screen={screen} />
         <XceedNightCard event={night} timeZone={timeZone} />
         <VibeNight venueId={venue.venueId} isSpot={screen.isSpot} />

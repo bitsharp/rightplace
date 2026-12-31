@@ -20,6 +20,7 @@ import { buildCarouselItems } from './domain/carousel';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
 import { useCarouselActions } from './useCarouselActions';
 import { useCurrentCity } from './useCurrentCity';
+import { useFoundVenue } from './useFoundVenue';
 import { useMapLiveRefresh } from './useMapLiveRefresh';
 import { useMapXceed } from './useMapXceed';
 
@@ -103,6 +104,7 @@ export function useMapScreen() {
   usePrecisePosition(profile?.locationOptIn === true);
   const openVenue = useOpenVenue();
   const cards = useCarouselActions(rows, openVenue);
+  useFoundVenue(cards.show);
   const xceed = useMapXceed(citySlug, layers.hotSpots, cards.select);
   const carousel = useMemo(
     () =>
@@ -150,6 +152,7 @@ export function useMapScreen() {
     openCard: cards.openCard,
     venueFocus: cards.focus,
     highlight: cards.highlight,
+    found: cards.found,
     topBar,
     avatarUrls: topBar.avatarUrls,
     openVenue,
