@@ -14,7 +14,23 @@
     "going": "Ci vado",
     "maybe": "Forse",
     "close": "Chiudi",
-    "a11y": "Dichiara una serata nel punto scelto sulla mappa"
+    "a11y": "Dichiara una serata nel punto scelto sulla mappa",
+    "hoursLabel": "Orario (facoltativo)",
+    "hoursRemove": "Togli",
+    "start": {
+      "add": "Aggiungi orario di inizio",
+      "label": "Inizio",
+      "earlier": "Anticipa l’inizio di 30 minuti",
+      "later": "Posticipa l’inizio di 30 minuti",
+      "remove": "Togli l’orario di inizio"
+    },
+    "end": {
+      "add": "Aggiungi orario di fine",
+      "label": "Fine",
+      "earlier": "Anticipa la fine di 30 minuti",
+      "later": "Posticipa la fine di 30 minuti",
+      "remove": "Togli l’orario di fine"
+    }
   },
   "nameError": {
     "tooShort": "Almeno 3 caratteri.",
@@ -24,5 +40,10 @@
   },
   "ring": {
     "a11y": "Tieni premuto per creare una serata in questo punto"
+  },
+  "hours": {
+    "range": "{{start}}–{{end}}",
+    "from": "dalle {{start}}",
+    "until": "fino alle {{end}}"
   }
 }

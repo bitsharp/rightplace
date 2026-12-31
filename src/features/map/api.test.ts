@@ -53,6 +53,12 @@ describe('fetchCityMap: forma precedente della RPC', () => {
 });
 
 describe('fetchCityMap', () => {
+  it('porta gli orari di una serata creata sulla mappa', async () => {
+    respondWith([mapRow({ spot_starts_at: '21:00', spot_ends_at: null })]);
+    const rows = await fetchCityMap('milano', 'general');
+    expect(rows[0]?.hours).toEqual({ startsAt: '21:00', endsAt: null });
+  });
+
   it('chiama get_city_map con città e vista e converte le righe', async () => {
     respondWith([
       mapRow({

@@ -47,6 +47,15 @@ describe('VenueCarouselCard', () => {
     expect(screen.queryByText(/\d/)).toBeNull();
   });
 
+  it.each([
+    [{ startsAt: '21:00', endsAt: '02:00' }, 'spots:hours.range({"start":"21:00","end":"02:00"})'],
+    [{ startsAt: '21:00', endsAt: null }, 'spots:hours.from({"start":"21:00"})'],
+    [{ startsAt: null, endsAt: '02:00' }, 'spots:hours.until({"end":"02:00"})'],
+  ])('scrive gli orari scelti da chi ha creato la serata: %j', async (hours, text) => {
+    await render(<VenueCarouselCard {...props} item={item({ category: 'own', hours })} />);
+    expect(screen.getByText(text)).toBeOnTheScreen();
+  });
+
   it('la mia serata dice se ci vado o forse', async () => {
     await render(
       <VenueCarouselCard {...props} item={item({ category: 'own', intent: 'maybe' })} />,

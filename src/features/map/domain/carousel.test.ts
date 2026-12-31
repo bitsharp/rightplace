@@ -66,6 +66,13 @@ describe('buildCarouselItems', () => {
     expect(buildCarouselItems(none)).toEqual([]);
   });
 
+  it('la card della mia serata e quella degli amici portano gli orari della riga della mappa', () => {
+    const hours = { startsAt: '21:00', endsAt: null };
+    const rows = [row('own', { hours }), row('fr', { hours })];
+    const items = buildCarouselItems({ ...none, own, rows, friendVenues: [friendVenue('fr')] });
+    expect(items.map((item) => item.hours)).toEqual([hours, hours]);
+  });
+
   it('la mia serata è sempre la prima, anche se il suo locale è poco affollato', () => {
     const items = buildCarouselItems({
       ...none,

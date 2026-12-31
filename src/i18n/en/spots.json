@@ -14,7 +14,23 @@
     "going": "I'm going",
     "maybe": "Maybe",
     "close": "Close",
-    "a11y": "Declare a night at the point you chose on the map"
+    "a11y": "Declare a night at the point you chose on the map",
+    "hoursLabel": "Time (optional)",
+    "hoursRemove": "Remove",
+    "start": {
+      "add": "Add a start time",
+      "label": "Start",
+      "earlier": "Start 30 minutes earlier",
+      "later": "Start 30 minutes later",
+      "remove": "Remove the start time"
+    },
+    "end": {
+      "add": "Add an end time",
+      "label": "End",
+      "earlier": "End 30 minutes earlier",
+      "later": "End 30 minutes later",
+      "remove": "Remove the end time"
+    }
   },
   "nameError": {
     "tooShort": "At least 3 characters.",
@@ -24,5 +40,10 @@
   },
   "ring": {
     "a11y": "Press and hold to create a night at this point"
+  },
+  "hours": {
+    "range": "{{start}}–{{end}}",
+    "from": "from {{start}}",
+    "until": "until {{end}}"
   }
 }

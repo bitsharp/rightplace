@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BANDS, type Band, type Intent } from '@/features/nights/domain/band';
+import { parseSpotHours, type SpotHours } from '@/features/spots/domain/spotHours';
 import { VENUE_KINDS, type VenueKind } from '@/features/venues/domain/venueList';
 import { callRpc } from '@/lib/callRpc';
 import { supabase } from '@/lib/supabase';
@@ -26,6 +27,8 @@ const detailRowSchema = z.object({
   // Cover photo URL: null when absent, stale or switched off server-side; tolerated missing on an older RPC.
   photo_url: z.string().nullish(),
   website_uri: z.string().nullish(),
+  spot_starts_at: z.string().nullish(),
+  spot_ends_at: z.string().nullish(),
 });
 
 export type VenueDetail = {
@@ -44,6 +47,8 @@ export type VenueDetail = {
   taxiNumber: string | null;
   photoUrl: string | null;
   websiteUri: string | null;
+  // Only a night created on the map whose author chose them.
+  hours?: SpotHours;
 };
 
 // Catalog data only (no per-user fields): the RPC exists because PostgREST returns `location` as EWKB.
@@ -69,6 +74,7 @@ export async function fetchVenueDetail(venueId: string): Promise<VenueDetail> {
     taxiNumber: row.taxi_number,
     photoUrl: row.photo_url ?? null,
     websiteUri: row.website_uri ?? null,
+    hours: parseSpotHours(row.spot_starts_at, row.spot_ends_at),
   };
 }
 

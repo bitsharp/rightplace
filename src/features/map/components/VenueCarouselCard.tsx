@@ -9,6 +9,7 @@ import { Text } from '@/components/ui/Text';
 import { useBandLabel } from '@/components/ui/useBandLabel';
 import { formatHandle } from '@/features/profile/domain/handle';
 import type { LatLng } from '@/features/profile/domain/coarsen';
+import { useSpotHoursLabel } from '@/features/spots/useSpotHoursLabel';
 import { colors, radius, spacing } from '@/theme/tokens';
 
 import { friendFacesOf } from '../domain/mapLayers';
@@ -100,6 +101,10 @@ export function VenueCarouselCard({ item, photoUrl, bannerUrl = null, you, urls,
   const detail = useDetailText()(item);
   const label = t(LABEL_KEY[item.category]);
   const km = shownDistanceKm(you, item.point);
+  const distance =
+    km === null ? null : t('card.distance', { km: formatDistanceKm(km, i18n.language) });
+  // Hours first: they matter more than the distance when the line is cut.
+  const metaLine = [useSpotHoursLabel()(item.hours), distance].filter(Boolean).join(' · ');
   const catalogUrl = photoUrl ?? item.photoUrl;
   const a11y =
     item.category === 'own' && item.intent
@@ -144,16 +149,17 @@ export function VenueCarouselCard({ item, photoUrl, bannerUrl = null, you, urls,
           </Text>
         ) : null}
         <View style={styles.meta}>
-          {km === null ? null : (
+          {metaLine ? (
             <Text
               variant="body12"
               color="textSecondary"
               numberOfLines={1}
               maxFontSizeMultiplier={MAX_FONT_SCALE}
+              style={styles.metaText}
             >
-              {t('card.distance', { km: formatDistanceKm(km, i18n.language) })}
+              {metaLine}
             </Text>
-          )}
+          ) : null}
           {item.kind ? (
             <View style={styles.tag}>
               <Text
@@ -191,6 +197,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   friends: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   meta: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: spacing.sm },
+  metaText: { flexShrink: 1 },
   tag: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,

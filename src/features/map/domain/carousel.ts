@@ -1,5 +1,6 @@
 import { bandRank, type Band } from '@/features/nights/domain/band';
 import type { LatLng } from '@/features/profile/domain/coarsen';
+import type { SpotHours } from '@/features/spots/domain/spotHours';
 import type { VenueKind } from '@/features/venues/domain/venueList';
 
 import type { BusiestVenue, MyDeclaration, RecommendedVenue } from '../api';
@@ -23,6 +24,7 @@ export type CarouselItem = {
   reason?: RecommendedVenue['reason'];
   handles?: string[];
   friendIds?: string[];
+  hours?: SpotHours;
 };
 
 export type CarouselSources = {
@@ -41,6 +43,7 @@ function lookup(rows: readonly MapVenue[], venueId: string) {
   return {
     kind: row?.kind ?? null,
     point: row ? { lat: row.lat, lng: row.lng } : null,
+    hours: row?.hours,
   };
 }
 

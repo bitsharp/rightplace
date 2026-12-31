@@ -1612,10 +1612,12 @@ export type Database = {
       declare_at_spot: {
         Args: {
           p_audience?: string;
+          p_ends_at?: string;
           p_intent: string;
           p_lat: number;
           p_lng: number;
           p_name: string;
+          p_starts_at?: string;
         };
         Returns: {
           declaration_id: string;
@@ -1732,6 +1734,8 @@ export type Database = {
           lng: number;
           maybe_band: string;
           name: string;
+          spot_ends_at: string;
+          spot_starts_at: string;
           typical_level: number;
           venue_id: string;
         }[];
@@ -2162,6 +2166,8 @@ export type Database = {
           name: string;
           opening_hours: Json;
           photo_url: string;
+          spot_ends_at: string;
+          spot_starts_at: string;
           taxi_number: string;
           timezone: string;
           venue_id: string;
