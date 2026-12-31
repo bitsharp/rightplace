@@ -5,6 +5,9 @@ const MAP_KEYS = [
   'cards.history',
   'cards.hot',
   'cards.tonightBand',
+  'friendsHot.a11y',
+  'friendsHot.label',
+  'friendsHot.empty',
   'loadError',
   'mapA11y',
 ];

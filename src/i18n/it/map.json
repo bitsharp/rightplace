@@ -13,6 +13,11 @@
     "enable": "Attiva",
     "cancel": "Annulla"
   },
+  "friendsHot": {
+    "a11y": "Mostra solo i locali dove vanno gli amici e i punti caldi",
+    "label": "Solo amici e punti caldi",
+    "empty": "Per ora nessun amico in giro e nessun punto caldo stasera."
+  },
   "legend": {
     "tonight": "Stasera",
     "event": "Serata",
