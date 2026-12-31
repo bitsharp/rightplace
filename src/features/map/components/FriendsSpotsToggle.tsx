@@ -11,18 +11,18 @@ type Props = { on: boolean; onToggle: () => void };
 
 // Left side of the map, under the title. Off it is a round button like the ones on the right; on it grows into
 // a pill that says what the map is showing, so nobody wonders where the other venues went.
-export function FriendsHotToggle({ on, onToggle }: Props) {
+export function FriendsSpotsToggle({ on, onToggle }: Props) {
   const { t } = useTranslation('map');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t('friendsHot.a11y')}
+      accessibilityLabel={t('friendsSpots.a11y')}
       accessibilityState={{ selected: on }}
       onPress={onToggle}
       style={[styles.button, on ? styles.on : null]}
     >
       <Icon name="contacts" size={CONTROL_ICON_SIZE} color={on ? 'going' : 'text'} />
-      {on ? <Text variant="body13">{t('friendsHot.label')}</Text> : null}
+      {on ? <Text variant="body13">{t('friendsSpots.label')}</Text> : null}
     </Pressable>
   );
 }

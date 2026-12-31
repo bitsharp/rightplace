@@ -1,5 +1,5 @@
 import type { CarouselItem } from './carousel';
-import { filterFriendsAndHot, type MapContent } from './friendsHotFilter';
+import { filterFriendsAndSpots, type MapContent } from './friendsSpotsFilter';
 import { buildMapLayers, type MapVenue } from './mapLayers';
 
 const venue = (venueId: string, overrides: Partial<MapVenue> = {}): MapVenue => ({
@@ -34,6 +34,8 @@ const card = (venueId: string, category: CarouselItem['category']): CarouselItem
 const content = (overrides: Partial<MapContent> = {}): MapContent => ({
   layers: buildMapLayers([
     venue('hot', { isHotSpot: true, goingBand: '3–10' }),
+    venue('hot-friends', { isHotSpot: true, goingBand: '3–10', ...withFriend }),
+    venue('hot-spot', { isSpot: true, isHotSpot: true, goingBand: '3–10' }),
     venue('friends', withFriend),
     venue('spot', { isSpot: true, goingBand: null, maybeBand: null }),
     venue('friend-spot', { isSpot: true, goingBand: null, maybeBand: null, ...withFriend }),
@@ -46,16 +48,16 @@ const content = (overrides: Partial<MapContent> = {}): MapContent => ({
 
 const ids = (rows: readonly { venueId: string }[]) => rows.map((row) => row.venueId);
 
-describe('filterFriendsAndHot', () => {
-  it('tiene i punti caldi e i locali dove vanno gli amici, spot compresi', () => {
-    const { layers } = filterFriendsAndHot(content());
-    expect(ids(layers.hotSpots)).toEqual(['hot']);
+describe('filterFriendsAndSpots', () => {
+  it('tiene i locali dove vanno gli amici e le serate create sulla mappa, toglie i punti caldi senza amici', () => {
+    const { layers } = filterFriendsAndSpots(content());
+    expect(ids(layers.hotSpots)).toEqual(['hot-friends', 'hot-spot']);
     expect(ids(layers.friendOnly)).toEqual(['friends']);
-    expect(ids(layers.spots)).toEqual(['friend-spot']);
+    expect(ids(layers.spots)).toEqual(['spot', 'friend-spot']);
   });
 
   it('toglie le serate dei creator e i pallini Xceed', () => {
-    const shown = filterFriendsAndHot(content());
+    const shown = filterFriendsAndSpots(content());
     expect(shown.eventSpots).toEqual([]);
     expect(shown.xceedSpots).toEqual([]);
   });
@@ -64,11 +66,11 @@ describe('filterFriendsAndHot', () => {
     const carousel = [
       card('mine', 'own'),
       card('hot', 'busiest'),
-      card('friend-spot', 'friends'),
+      card('hot-friends', 'friends'),
       card('ad', 'sponsored'),
       card('spot', 'recommended'),
     ];
-    const shown = filterFriendsAndHot(content({ carousel }));
-    expect(ids(shown.carousel)).toEqual(['mine', 'hot', 'friend-spot']);
+    const shown = filterFriendsAndSpots(content({ carousel }));
+    expect(ids(shown.carousel)).toEqual(['mine', 'hot-friends', 'spot']);
   });
 });

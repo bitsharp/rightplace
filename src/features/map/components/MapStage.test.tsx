@@ -101,12 +101,12 @@ describe('MapStage compatta', () => {
     expect(onOpenSearch).toHaveBeenCalledTimes(1);
   });
 
-  it('il filtro amici e punti caldi sta a sinistra, fuori dalla colonna di destra', async () => {
+  it('il filtro amici e hotspot sta a sinistra, fuori dalla colonna di destra', async () => {
     const toggle = jest.fn();
-    await render(<MapStage {...baseProps} friendsHot={{ on: false, toggle }} />);
+    await render(<MapStage {...baseProps} friendsSpots={{ on: false, toggle }} />);
     const column = within(screen.getByTestId('map-controls'));
-    expect(column.queryByRole('button', { name: 'map:friendsHot.a11y' })).toBeNull();
-    await fireEvent.press(screen.getByRole('button', { name: 'map:friendsHot.a11y' }));
+    expect(column.queryByRole('button', { name: 'map:friendsSpots.a11y' })).toBeNull();
+    await fireEvent.press(screen.getByRole('button', { name: 'map:friendsSpots.a11y' }));
     expect(toggle).toHaveBeenCalledTimes(1);
   });
 

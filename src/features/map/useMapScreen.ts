@@ -20,7 +20,7 @@ import { buildCarouselItems } from './domain/carousel';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
 import { useCarouselActions } from './useCarouselActions';
 import { useCurrentCity } from './useCurrentCity';
-import { useFriendsHotFilter } from './useFriendsHotFilter';
+import { useFriendsSpotsFilter } from './useFriendsSpotsFilter';
 import { useFoundVenue } from './useFoundVenue';
 import { useMapLiveRefresh } from './useMapLiveRefresh';
 import { useMapXceed } from './useMapXceed';
@@ -133,7 +133,7 @@ export function useMapScreen() {
     () => ({ ...layers, hotSpots: xceed.hotSpots }),
     [layers, xceed.hotSpots],
   );
-  const { shown, filter } = useFriendsHotFilter({
+  const { shown, filter } = useFriendsSpotsFilter({
     layers: shownLayers,
     eventSpots,
     xceedSpots: xceed.spots,
@@ -145,7 +145,7 @@ export function useMapScreen() {
   return {
     city: cities.data?.find((city) => city.slug === citySlug) ?? null,
     ...shown,
-    friendsHot: filter,
+    friendsSpots: filter,
     openXceed: xceed.open,
     ownSpot,
     // My own face on the marker of the night I declared: the handle initial, and my photo from the batch.
