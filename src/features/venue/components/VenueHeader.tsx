@@ -6,6 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { MonoLabel } from '@/components/ui/MonoLabel';
 import { Text } from '@/components/ui/Text';
 import { formatDistanceKm } from '@/features/map/domain/distance';
+import { useSpotHoursLabel } from '@/features/spots/useSpotHoursLabel';
 import { googleMapsPlaceUrl, isGooglePlaceId } from '@/features/venues/domain/googleMaps';
 import { openLink } from '@/lib/links/links';
 import { colors, heights, radius, spacing } from '@/theme/tokens';
@@ -24,6 +25,7 @@ type Props = {
 
 export function VenueHeader({ detail, status, distanceKm, onShowOnMap }: Props) {
   const { t } = useTranslation('venue');
+  const hours = useSpotHoursLabel()(detail.hours);
   return (
     <View style={styles.block}>
       <Text accessibilityRole="header" variant="display30">
@@ -31,6 +33,7 @@ export function VenueHeader({ detail, status, distanceKm, onShowOnMap }: Props) 
       </Text>
       <MetaLine detail={detail} distanceKm={distanceKm} />
       <OpenStatusLine status={status} />
+      {hours ? <Text variant="body15Strong">{hours}</Text> : null}
       <View testID="venue-kind-chip" style={styles.chip}>
         <Text variant="label10" color="textSecondary">
           {t(`venues:kind.${detail.kind}`)}

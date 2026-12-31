@@ -4,6 +4,7 @@ import type { LatLng } from '@/features/profile/domain/coarsen';
 
 import type { SpotAudience } from './api';
 import { useSetSpotBanner } from './banner/hooks';
+import type { SpotHours } from './domain/spotHours';
 import { useDeclareAtSpot } from './hooks';
 
 type Submit = {
@@ -11,6 +12,7 @@ type Submit = {
   name: string;
   intent: Intent;
   audience: SpotAudience;
+  hours: SpotHours;
   bannerUri: string | null;
 };
 
@@ -21,9 +23,9 @@ export function useSpotSubmit(onDone: () => void) {
   const declare = useDeclareAtSpot();
   const banner = useSetSpotBanner();
 
-  const submit = ({ point, name, intent, audience, bannerUri }: Submit) =>
+  const submit = ({ point, name, intent, audience, hours, bannerUri }: Submit) =>
     declare.mutate(
-      { ...point, name, intent, audience },
+      { ...point, name, intent, audience, hours },
       {
         onSuccess: ({ venueId }) => {
           if (!bannerUri || !userId) return onDone();

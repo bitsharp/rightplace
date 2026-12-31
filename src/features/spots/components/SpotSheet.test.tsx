@@ -120,7 +120,7 @@ describe('SpotSheet', () => {
     expect(declareCalls()[0]?.[1]).toMatchObject({ p_intent: 'maybe' });
   });
 
-  it.each(['SPOT_LIMIT', 'OUT_OF_CITY', 'INVALID_SPOT_NAME'])(
+  it.each(['SPOT_LIMIT', 'OUT_OF_CITY', 'INVALID_SPOT_NAME', 'INVALID_SPOT_HOURS'])(
     "l'errore %s del server è tradotto e lo sheet resta aperto",
     async (code) => {
       fakeSupabase.rpc.mockImplementation(async (name: string) =>
@@ -144,6 +144,40 @@ describe('SpotSheet', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'spots:sheet.going' }));
     await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: ['cityMap'] }));
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ['myDeclaration'] });
+  });
+
+  describe('orari (facoltativi)', () => {
+    const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+    beforeEach(() =>
+      jest.useFakeTimers({ now: new Date(2026, 11, 31, 15), doNotFake: ['setTimeout'] }),
+    );
+    afterEach(() => jest.useRealTimers());
+
+    it('inizio e fine scelti arrivano al server come orari della città', async () => {
+      await renderSheet();
+      await typeName('Casa di Anna');
+      await press('spots:sheet.start.add');
+      await press('spots:sheet.start.later');
+      await press('spots:sheet.end.add');
+      expect(screen.getByText('21:30')).toBeOnTheScreen();
+      expect(screen.getByText('00:30')).toBeOnTheScreen();
+      await press('spots:sheet.going');
+      await waitFor(() => expect(declareCalls()).toHaveLength(1));
+      expect(declareCalls()[0]?.[1]).toMatchObject({ p_starts_at: '21:30', p_ends_at: '00:30' });
+    });
+
+    it('si può mettere solo l’inizio, e un orario tolto non viene inviato', async () => {
+      await renderSheet();
+      await typeName('Casa di Anna');
+      await press('spots:sheet.start.add');
+      await press('spots:sheet.end.add');
+      await press('spots:sheet.end.remove');
+      await press('spots:sheet.going');
+      await waitFor(() => expect(declareCalls()).toHaveLength(1));
+      expect(declareCalls()[0]?.[1]).toMatchObject({ p_starts_at: '21:00' });
+      expect(declareCalls()[0]?.[1]).not.toHaveProperty('p_ends_at');
+    });
   });
 
   describe('foto banner (facoltativa)', () => {

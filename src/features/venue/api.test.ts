@@ -46,6 +46,12 @@ const statsRow = (overrides: Record<string, unknown> = {}) => ({
 });
 
 describe('fetchVenueDetail', () => {
+  it('porta gli orari di una serata creata sulla mappa', async () => {
+    respondWith([detailRow({ spot_starts_at: '21:00', spot_ends_at: '02:00' })]);
+    const detail = await fetchVenueDetail('v1');
+    expect(detail.hours).toEqual({ startsAt: '21:00', endsAt: '02:00' });
+  });
+
   it('chiama get_venue_detail e converte la riga', async () => {
     respondWith([detailRow()]);
     await expect(fetchVenueDetail('v1')).resolves.toEqual({

@@ -1,4 +1,5 @@
 import type { Band } from '@/features/nights/domain/band';
+import type { SpotHours } from '@/features/spots/domain/spotHours';
 import type { VenueKind } from '@/features/venues/domain/venueList';
 
 import type { TypicalLevel } from './typical';
@@ -21,6 +22,8 @@ export type MapVenue = {
   friendIds: string[] | null;
   friendsCount: number | null;
   isSpot: boolean;
+  // Only a night created on the map whose author chose them.
+  hours?: SpotHours;
 };
 
 // A hot spot always has bands: the type says so, so no marker can print a made-up "pochi".

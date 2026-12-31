@@ -16,10 +16,12 @@ import { rpcErrorCodeOf } from '@/lib/rpcError';
 import { spacing } from '@/theme/tokens';
 
 import type { SpotAudience } from '../api';
+import { hoursOf, NO_HOURS } from '../domain/spotHours';
 import { SPOT_NAME_MAX, validateSpotName } from '../domain/spotName';
 import { useBannerPicker } from '../banner/hooks';
 import { useSpotSubmit } from '../useSpotSubmit';
 import { BannerPicker } from './BannerPicker';
+import { HoursPicker } from './HoursPicker';
 
 type Props = {
   // The point chosen with the long press; null keeps the sheet closed.
@@ -48,6 +50,7 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
   const [submitted, setSubmitted] = useState(false);
   // Friends first: the Miro feedback asked for nights among friends; the city is an explicit choice.
   const [audience, setAudience] = useState<SpotAudience>('friends');
+  const [hours, setHours] = useState(NO_HOURS);
   const check = validateSpotName(name);
   const nameError = submitted && check !== 'ok' ? t(`nameError.${check}`) : undefined;
   const serverCode = rpcErrorCodeOf(spot.declareError);
@@ -60,6 +63,7 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
       name,
       intent,
       audience: cityAllowed ? audience : 'friends',
+      hours: hoursOf(hours),
       bannerUri: picker.uri,
     });
   };
@@ -78,6 +82,7 @@ function SpotForm({ point, onClose }: { point: LatLng; onClose: () => void }) {
         autoCapitalize="sentences"
         returnKeyType="done"
       />
+      <HoursPicker value={hours} onChange={setHours} />
       {cityAllowed ? (
         <AudienceChoice value={audience} onChange={setAudience} />
       ) : (

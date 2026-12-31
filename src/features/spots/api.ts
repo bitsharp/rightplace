@@ -4,6 +4,8 @@ import type { Intent } from '@/features/nights/domain/band';
 import { callRpc } from '@/lib/callRpc';
 import { RpcError } from '@/lib/rpcError';
 
+import type { SpotHours } from './domain/spotHours';
+
 const declaredSchema = z.object({ venue_id: z.string(), declaration_id: z.string() });
 
 export type SpotDeclaration = { venueId: string; declarationId: string };
@@ -17,6 +19,7 @@ type DeclareAtSpotInput = {
   name: string;
   intent: Intent;
   audience: SpotAudience;
+  hours: SpotHours;
 };
 
 // The server rounds the point to ~10 m, validates the name, enforces one spot per night and the city radius.
@@ -28,6 +31,8 @@ export async function declareAtSpot(input: DeclareAtSpotInput): Promise<SpotDecl
     p_name: input.name.trim(),
     p_intent: input.intent,
     p_audience: input.audience,
+    ...(input.hours.startsAt ? { p_starts_at: input.hours.startsAt } : {}),
+    ...(input.hours.endsAt ? { p_ends_at: input.hours.endsAt } : {}),
   });
   const row = z.array(declaredSchema).parse(data)[0];
   if (!row) throw new RpcError('UNKNOWN');

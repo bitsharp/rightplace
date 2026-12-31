@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { BANDS, type Band } from '@/features/nights/domain/band';
+import { parseSpotHours } from '@/features/spots/domain/spotHours';
 import { VENUE_KINDS, type VenueKind } from '@/features/venues/domain/venueList';
 import { callRpc } from '@/lib/callRpc';
 
@@ -28,6 +29,9 @@ const mapRowSchema = z.object({
   friends_going_ids: z.array(z.string()).nullish(),
   friends_count: z.number().int().nullable(),
   is_spot: z.boolean().default(false),
+  // Optional: a database not yet migrated omits them.
+  spot_starts_at: z.string().nullish(),
+  spot_ends_at: z.string().nullish(),
 });
 
 // Bands and typical levels only: k-anonymity is enforced inside get_city_map (principles 2, 11).
@@ -52,6 +56,7 @@ export async function fetchCityMap(citySlug: string, source: MapSource): Promise
       friendIds: row.friends_going_ids ?? null,
       friendsCount: row.friends_count,
       isSpot: row.is_spot,
+      hours: parseSpotHours(row.spot_starts_at, row.spot_ends_at),
     }));
 }
 

@@ -67,6 +67,17 @@ describe('VenueHeader', () => {
     expect(screen.queryByText(/venue:status/)).toBeNull();
   });
 
+  it('una serata creata sulla mappa mostra i suoi orari, un locale no', async () => {
+    const hours = { startsAt: '21:00', endsAt: null };
+    const header = (shown: VenueDetail) => (
+      <VenueHeader detail={shown} status={null} distanceKm={null} onShowOnMap={onShowOnMap} />
+    );
+    await render(header({ ...detail, hours }));
+    expect(screen.getByText('spots:hours.from({"start":"21:00"})')).toBeOnTheScreen();
+    await screen.rerender(header(detail));
+    expect(screen.queryByText(/spots:hours/)).toBeNull();
+  });
+
   it('il tipo di locale è un chip', async () => {
     await render(
       <VenueHeader detail={detail} status={null} distanceKm={null} onShowOnMap={onShowOnMap} />,
