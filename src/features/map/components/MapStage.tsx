@@ -16,6 +16,7 @@ import { cityRegion, type MapRegion } from '../domain/region';
 import type { FoundVenue, HighlightTarget } from '../useVenueFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
+import { FriendsHotToggle } from './FriendsHotToggle';
 import { MapLegend } from './MapLegend';
 import type { OwnIdentity } from './OwnMarker';
 import { MapControls } from './MapControls';
@@ -46,6 +47,8 @@ type Props = {
   highlight?: HighlightTarget | null;
   // The venue of "Vedi sulla mappa": the camera stays on it.
   found?: FoundVenue | null;
+  // The "only friends and hot spots" button on the left, under the title.
+  friendsHot?: { on: boolean; toggle: () => void };
 };
 
 // Principle 3: the map never asks for a permission by itself. With the toggle on it recentres on the coarse cell;
@@ -84,7 +87,7 @@ function useFriendsFraming(
   if (framing) setFocus(framing);
 }
 
-// The map fills the screen: title on top, round buttons on the right, the carousel and the optional legend below.
+// The map fills the screen: title on top with the friends/hot spots filter under it, round buttons on the right, the carousel and the optional legend below.
 export function MapStage({
   city,
   layers,
@@ -97,6 +100,7 @@ export function MapStage({
   venueFocus,
   highlight,
   found = null,
+  friendsHot,
   ...eventProps
 }: Props) {
   const [legendShown, setLegendShown] = useState(false);
@@ -136,6 +140,9 @@ export function MapStage({
           />
           <View pointerEvents="box-none" style={styles.top}>
             {header}
+            {friendsHot ? (
+              <FriendsHotToggle on={friendsHot.on} onToggle={friendsHot.toggle} />
+            ) : null}
           </View>
           <MapControls
             onOpenFilters={onOpenSearch}

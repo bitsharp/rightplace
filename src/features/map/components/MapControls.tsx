@@ -51,7 +51,7 @@ export function MapControls({
 
 // Bigger than the 44 minimum: testers found the map icons too small (Miro, Dec 2026).
 export const CONTROLS_WIDTH = 52;
-const CONTROL_ICON_SIZE = 26;
+export const CONTROL_ICON_SIZE = 26;
 
 const styles = StyleSheet.create({
   column: { position: 'absolute', top: spacing.lg, right: spacing.lg, gap: spacing.sm },

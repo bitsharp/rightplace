@@ -15,14 +15,19 @@ import { useMapScreen } from '../useMapScreen';
 
 type Screen = ReturnType<typeof useMapScreen>;
 
-// The carousel over the map, with the load error above it when the map could not be fetched.
+// The carousel over the map, with a notice above it when the map could not be fetched or the filter leaves nothing.
 function MapBottom({ map, urls }: { map: Screen; urls: Record<string, string> }) {
   const { t } = useTranslation('map');
   return (
     <>
       {map.loadFailed ? (
-        <Text variant="body13" color="textSecondary" style={styles.error}>
+        <Text variant="body13" color="textSecondary" style={styles.notice}>
           {t('loadError')}
+        </Text>
+      ) : null}
+      {map.friendsHot.empty && !map.loadFailed ? (
+        <Text variant="body13" color="textSecondary" style={styles.notice}>
+          {t('friendsHot.empty')}
         </Text>
       ) : null}
       <VenueCarousel items={map.carousel} you={map.you} urls={urls} onOpen={map.openCard} />
@@ -57,6 +62,7 @@ export function MapScreen() {
         venueFocus={map.venueFocus}
         highlight={map.highlight}
         found={map.found}
+        friendsHot={map.friendsHot}
       />
       <SpotSheet point={map.spotPoint} onClose={map.closeSpot} />
       <TourOverlay screen="map" />
@@ -66,5 +72,5 @@ export function MapScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  error: { marginHorizontal: spacing.lg },
+  notice: { marginHorizontal: spacing.lg },
 });

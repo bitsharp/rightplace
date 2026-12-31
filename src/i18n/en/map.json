@@ -13,6 +13,11 @@
     "enable": "Turn on",
     "cancel": "Cancel"
   },
+  "friendsHot": {
+    "a11y": "Show only hot spots and places friends are going to",
+    "label": "Friends and hot spots only",
+    "empty": "No friends out and no hot spots tonight yet."
+  },
   "legend": {
     "tonight": "Tonight",
     "event": "Event",

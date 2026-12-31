@@ -20,6 +20,7 @@ import { buildCarouselItems } from './domain/carousel';
 import { useBusiestTonight, useCityMap, useMyDeclaration, useRecommendedVenue } from './hooks';
 import { useCarouselActions } from './useCarouselActions';
 import { useCurrentCity } from './useCurrentCity';
+import { useFriendsHotFilter } from './useFriendsHotFilter';
 import { useFoundVenue } from './useFoundVenue';
 import { useMapLiveRefresh } from './useMapLiveRefresh';
 import { useMapXceed } from './useMapXceed';
@@ -132,14 +133,19 @@ export function useMapScreen() {
     () => ({ ...layers, hotSpots: xceed.hotSpots }),
     [layers, xceed.hotSpots],
   );
+  const { shown, filter } = useFriendsHotFilter({
+    layers: shownLayers,
+    eventSpots,
+    xceedSpots: xceed.spots,
+    carousel,
+  });
   // The point chosen with a 3 s press: while set, the "serata in questo punto" sheet is open.
   const [spotPoint, setSpotPoint] = useState<LatLng | null>(null);
 
   return {
     city: cities.data?.find((city) => city.slug === citySlug) ?? null,
-    layers: shownLayers,
-    eventSpots,
-    xceedSpots: xceed.spots,
+    ...shown,
+    friendsHot: filter,
     openXceed: xceed.open,
     ownSpot,
     // My own face on the marker of the night I declared: the handle initial, and my photo from the batch.
@@ -148,7 +154,6 @@ export function useMapScreen() {
     // Only a user who turned the toggle on: the exact point while the app is open (on the phone only), else the
     // ~500 m cell the server knows.
     you: profile?.locationOptIn ? (precise ?? coarseCell) : null,
-    carousel,
     openCard: cards.openCard,
     venueFocus: cards.focus,
     highlight: cards.highlight,
