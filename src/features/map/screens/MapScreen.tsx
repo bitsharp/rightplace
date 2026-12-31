@@ -25,9 +25,9 @@ function MapBottom({ map, urls }: { map: Screen; urls: Record<string, string> })
           {t('loadError')}
         </Text>
       ) : null}
-      {map.friendsHot.empty && !map.loadFailed ? (
+      {map.friendsSpots.empty && !map.loadFailed ? (
         <Text variant="body13" color="textSecondary" style={styles.notice}>
-          {t('friendsHot.empty')}
+          {t('friendsSpots.empty')}
         </Text>
       ) : null}
       <VenueCarousel items={map.carousel} you={map.you} urls={urls} onOpen={map.openCard} />
@@ -62,7 +62,7 @@ export function MapScreen() {
         venueFocus={map.venueFocus}
         highlight={map.highlight}
         found={map.found}
-        friendsHot={map.friendsHot}
+        friendsSpots={map.friendsSpots}
       />
       <SpotSheet point={map.spotPoint} onClose={map.closeSpot} />
       <TourOverlay screen="map" />
