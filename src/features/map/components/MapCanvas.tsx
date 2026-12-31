@@ -14,10 +14,11 @@ import type { EventSpotPlacement } from '../domain/eventSpots';
 import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot as OwnSpotData } from '../domain/ownSpot';
 import { cityRegion, type CityCenter, type MapRegion } from '../domain/region';
-import type { HighlightTarget } from '../useVenueFocus';
+import type { FoundVenue, HighlightTarget } from '../useVenueFocus';
 import { mapAppearance } from '../mapStyle';
 
 import { FriendOnlyMarkers } from './FriendMarkers';
+import { FoundVenueMarker } from './FoundVenueMarker';
 import { HighlightMarker } from './HighlightMarker';
 import { MapVignette } from './MapVignette';
 import { OwnMarker, type OwnIdentity } from './OwnMarker';
@@ -54,6 +55,8 @@ type Props = {
   focus?: MapFocus;
   // The venue just picked from "I più animati": a ring on its coordinates.
   highlight?: HighlightTarget | null;
+  // The venue of "Vedi sulla mappa": its name and a ring, until another one is chosen.
+  found?: FoundVenue | null;
   // Height covered by the carousel: the map keeps its attribution (Apple "Maps / Legal") above it.
   bottomInset?: number;
 };
@@ -90,6 +93,7 @@ export function MapCanvas({
   avatarUrls,
   focus,
   highlight = null,
+  found = null,
   bottomInset = 0,
 }: Props) {
   const { t } = useTranslation('map');
@@ -126,6 +130,7 @@ export function MapCanvas({
       <EventMarkers events={events} onOpenEvent={onOpenEvent} />
       <HotSpotMarkers hotSpots={layers.hotSpots} urls={avatarUrls} onOpenVenue={onOpenVenue} />
       {highlight ? <HighlightMarker target={highlight} /> : null}
+      {found ? <FoundVenueMarker venue={found} onOpenVenue={onOpenVenue} /> : null}
       {ownSpot && me ? (
         <OwnMarker spot={ownSpot} me={me} urls={avatarUrls ?? NO_URLS} onOpenVenue={onOpenVenue} />
       ) : null}

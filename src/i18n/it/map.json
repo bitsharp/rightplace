@@ -52,6 +52,9 @@
     "label": "SPOT",
     "a11y": "Spot dichiarato: {{name}}. Apri la scheda"
   },
+  "found": {
+    "a11y": "{{name}}, il locale che hai cercato. Apri la scheda"
+  },
   "card": {
     "distance": "{{km}} km"
   }

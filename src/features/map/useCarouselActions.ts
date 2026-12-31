@@ -8,11 +8,13 @@ export function useCarouselActions(
   rows: readonly MapVenue[],
   onOpenVenue: (venueId: string) => void,
 ) {
-  const { focus, highlight, select } = useVenueFocus(rows, onOpenVenue);
+  const { focus, highlight, found, select, show } = useVenueFocus(rows, onOpenVenue);
   return {
     focus,
     highlight,
+    found,
     select,
+    show,
     openCard: (item: CarouselItem) => select(item.venueId, item.point),
   };
 }

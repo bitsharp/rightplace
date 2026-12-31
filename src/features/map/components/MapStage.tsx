@@ -13,7 +13,7 @@ import type { MapLayers } from '../domain/mapLayers';
 import type { OwnSpot } from '../domain/ownSpot';
 import { framingWithFriends, friendPoints } from '../domain/friendsFraming';
 import { cityRegion, type MapRegion } from '../domain/region';
-import type { HighlightTarget } from '../useVenueFocus';
+import type { FoundVenue, HighlightTarget } from '../useVenueFocus';
 
 import { MapCanvas, type MapCity, type MapFocus } from './MapCanvas';
 import { MapLegend } from './MapLegend';
@@ -44,6 +44,8 @@ type Props = {
   // A card of the carousel: move the camera there and ring the venue (when tapped, before its detail opens).
   venueFocus?: MapFocus;
   highlight?: HighlightTarget | null;
+  // The venue of "Vedi sulla mappa": the camera stays on it.
+  found?: FoundVenue | null;
 };
 
 // Principle 3: the map never asks for a permission by itself. With the toggle on it recentres on the coarse cell;
@@ -65,9 +67,11 @@ function useLocate(
 
 // Once per city, as soon as the friends' venues are known: zoom out so all of them are on screen (Luca, Dec 2026).
 // Adjusted while rendering (no effect); later updates of the layers never move the camera again.
+// Not while the map is showing a venue the user looked up: friends loading late must not take it away.
 function useFriendsFraming(
   city: MapCity | null,
   layers: MapLayers,
+  found: FoundVenue | null,
   setFocus: (focus: MapFocus) => void,
 ) {
   const [framedCity, setFramedCity] = useState<string | null>(null);
@@ -75,6 +79,7 @@ function useFriendsFraming(
   const points = friendPoints(layers);
   if (points.length === 0) return;
   setFramedCity(city.slug);
+  if (found) return;
   const framing = framingWithFriends(cityRegion(city), points);
   if (framing) setFocus(framing);
 }
@@ -91,6 +96,7 @@ export function MapStage({
   onEnableLocation,
   venueFocus,
   highlight,
+  found = null,
   ...eventProps
 }: Props) {
   const [legendShown, setLegendShown] = useState(false);
@@ -106,7 +112,7 @@ export function MapStage({
     setSeenFocus(venueFocus);
     if (venueFocus) setFocus(venueFocus);
   }
-  useFriendsFraming(city, layers, setFocus);
+  useFriendsFraming(city, layers, found, setFocus);
   const locate = useLocate(you, setFocus, onEnableLocation);
   // The map stays full screen behind the floating tab bar; carousel and attribution sit above it.
   const tabInset = useTabBarInset();
@@ -124,6 +130,7 @@ export function MapStage({
             onOpenVenue={onOpenVenue}
             focus={focus}
             highlight={highlight}
+            found={found}
             bottomInset={CAROUSEL_INSET + tabInset}
             {...eventProps}
           />

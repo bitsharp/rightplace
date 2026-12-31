@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { MonoLabel } from '@/components/ui/MonoLabel';
 import { Text } from '@/components/ui/Text';
 import { formatDistanceKm } from '@/features/map/domain/distance';
@@ -17,9 +19,10 @@ type Props = {
   status: OpenStatus | null;
   // Rounded to 500 m, only with the location toggle on (principle 3): null otherwise.
   distanceKm: number | null;
+  onShowOnMap: () => void;
 };
 
-export function VenueHeader({ detail, status, distanceKm }: Props) {
+export function VenueHeader({ detail, status, distanceKm, onShowOnMap }: Props) {
   const { t } = useTranslation('venue');
   return (
     <View style={styles.block}>
@@ -33,6 +36,14 @@ export function VenueHeader({ detail, status, distanceKm }: Props) {
           {t(`venues:kind.${detail.kind}`)}
         </Text>
       </View>
+      <Button
+        label={t('venues:showOnMap')}
+        variant="ghost"
+        size="md"
+        leading={<Icon name="map" />}
+        onPress={onShowOnMap}
+        style={styles.showOnMap}
+      />
       {isGooglePlaceId(detail.googlePlaceId) ? <GoogleLines detail={detail} /> : null}
     </View>
   );
@@ -85,6 +96,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
+  showOnMap: { alignSelf: 'flex-start' },
   google: { gap: spacing.xs },
   link: { minHeight: heights.minTapTarget, justifyContent: 'center' },
 });

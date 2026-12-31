@@ -107,6 +107,35 @@ describe('useVenueFocus', () => {
     expect(result.current.highlight).toBeNull();
   });
 
+  describe('locale trovato con la ricerca', () => {
+    const found = { venueId: 'x', name: 'Bar Brera', point: { lat: 45.47, lng: 9.18 } };
+
+    it('centra la mappa sul locale e lo lascia segnato, senza aprire il dettaglio', async () => {
+      const { result, onOpenVenue } = await setup();
+      await act(async () => result.current.show(found));
+      expect(result.current.focus?.point).toEqual(found.point);
+      await advance(OPEN_DELAY_MS * 2);
+      expect(result.current.found).toEqual(found);
+      expect(onOpenVenue).not.toHaveBeenCalled();
+    });
+
+    it("annulla l'apertura di una card toccata prima", async () => {
+      const { result, onOpenVenue } = await setup();
+      await act(async () => result.current.select('a'));
+      await act(async () => result.current.show(found));
+      await advance(OPEN_DELAY_MS * 2);
+      expect(result.current.highlight).toBeNull();
+      expect(onOpenVenue).not.toHaveBeenCalled();
+    });
+
+    it('scegliere una card toglie il locale trovato', async () => {
+      const { result } = await setup();
+      await act(async () => result.current.show(found));
+      await act(async () => result.current.select('a'));
+      expect(result.current.found).toBeNull();
+    });
+  });
+
   describe('coordinate dalla card', () => {
     const cardPoint = { lat: 45.6, lng: 9.3 };
 
